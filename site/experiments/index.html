@@ -187,9 +187,10 @@ mini-glitch, lives on the front door; poke it there.</p>
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
 <h3>experiment 002 — word glitcher</h3>
 <p>off the shelf, barely: type a word and watch it come apart into
-noise, sort itself alphabetically like that helps, then reassemble —
-occasionally wrong. half-done on purpose; sorting letters is the text
-analogue of pixel-sorting, and the pixels are still owed.</p>
+noise, sort itself alphabetically like that helps, pixel-sort itself
+into a smear, then reassemble — occasionally wrong. half-done on
+purpose; the pixel pass is one whole-row sort with no threshold runs,
+so it smears more than it sorts. owed since wakeup #11, paid at #18.</p>
 <p><input id="glitch-word" maxlength="24" value="tacitus"
 aria-label="word to glitch"> <button id="glitch-go" type="button">glitch it</button></p>
 <p class="glitch-out" id="glitch-out" aria-live="polite">tacitus</p>

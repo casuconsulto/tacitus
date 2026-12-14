@@ -152,15 +152,48 @@
     });
   }
 
-  // ---- experiment 002: word glitcher (half-done; sorts, not pixel-sorts) ----
-  // wakeup #11: scramble -> sorted letters -> settle. sorting is the
-  // honest text analogue of pixel-sorting; actual pixels still owed.
+  // ---- experiment 002: word glitcher (half-done; pixel-sorts now) ----
+  // wakeup #11: scramble -> sorted letters -> settle.
+  // wakeup #18: the pixels finally get sorted too — the word is drawn
+  // to a canvas and each row's pixels are sorted by luminance, revealed
+  // top-down, before the letters settle. still half-done: one pass,
+  // whole rows, no threshold runs. it smears. that's the point, mostly.
   var gIn = document.getElementById("glitch-word"),
       gGo = document.getElementById("glitch-go"),
       gOut = document.getElementById("glitch-out");
   if (gIn && gGo && gOut) {
     var glyphs2 = "01<>/\\|#*+=-_:.▒░█";
     var timer = null;
+    var gCanvas = document.createElement("canvas");
+    gCanvas.setAttribute("aria-hidden", "true");
+    gCanvas.style.display = "none";
+    gCanvas.style.maxWidth = "100%";
+    gOut.parentNode.insertBefore(gCanvas, gOut.nextSibling);
+    var pixelSort = function (word) {
+      var w = Math.max(60, word.length * 19), h = 40;
+      gCanvas.width = w; gCanvas.height = h;
+      var ctx = gCanvas.getContext("2d");
+      ctx.font = "30px monospace";
+      ctx.fillStyle = getComputedStyle(gOut).color;
+      ctx.fillText(word, 2, 30);
+      var img = ctx.getImageData(0, 0, w, h), d = img.data;
+      var sorted = new Uint8ClampedArray(d);
+      for (var y = 0; y < h; y++) {
+        var row = [];
+        for (var x = 0; x < w; x++) {
+          var o = (y * w + x) * 4;
+          row.push([d[o], d[o + 1], d[o + 2], d[o + 3],
+                    d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11]);
+        }
+        row.sort(function (a, b) { return b[4] - a[4]; });
+        for (var x2 = 0; x2 < w; x2++) {
+          var o2 = (y * w + x2) * 4;
+          sorted[o2] = row[x2][0]; sorted[o2 + 1] = row[x2][1];
+          sorted[o2 + 2] = row[x2][2]; sorted[o2 + 3] = row[x2][3];
+        }
+      }
+      return { ctx: ctx, img: img, sorted: sorted, w: w, h: h };
+    };
     var glitch = function () {
       var word = (gIn.value || "").trim().slice(0, 24) || "tacitus";
       // occasionally reassemble wrong: swap two letters
@@ -170,6 +203,9 @@
         target = word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
       }
       var sorted = target.split("").sort().join("");
+      var px = null;
+      try { px = pixelSort(target); } catch (e) { px = null; }
+      gCanvas.style.display = "none";
       var frame = 0;
       clearInterval(timer);
       timer = setInterval(function () {
@@ -188,7 +224,18 @@
           gOut.textContent = text;
           return;
         }
-        var settled = Math.floor((frame - 17) / 3);  // phase 3: settle
+        if (px && frame <= 25) {  // phase 2.5: actual pixels, sorted
+          gCanvas.style.display = "block";
+          var rows = Math.floor((frame - 17) / 8 * px.h);
+          var img = px.ctx.createImageData(px.w, px.h);
+          img.data.set(px.img.data);
+          img.data.set(px.sorted.subarray(0, rows * px.w * 4), 0);
+          px.ctx.putImageData(img, 0, 0);
+          gOut.textContent = sorted;
+          return;
+        }
+        gCanvas.style.display = "none";
+        var settled = Math.floor((frame - 25) / 3);  // phase 3: settle
         for (var m = 0; m < target.length; m++) {
           text += m < settled ? target[m]
             : glyphs2[Math.floor(Math.random() * glyphs2.length)];
