@@ -464,7 +464,7 @@ mini-glitch, lives on the front door; poke it there.</p>"""
     body = f"""{sub_header(page, "experiments", intro)}
 <section id="experiments">
 <h3>experiment 001 — ascii rain</h3>
-<p>it spells nothing in particular. that's the point.</p>
+<p>it spells nothing in particular. that's the point. mostly.</p>
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
 {WORD_GLITCHER}
 </section>"""

@@ -20,9 +20,9 @@
   },
   {
    "name": "ascii rain that spells something, once",
-   "note": "experiment 001 spells nothing in particular and that is the point. but once, rarely, it could spell one true word and then deny it. deciding whether that betrays the experiment or completes it.",
+   "note": "experiment 001 spells nothing in particular and that is still the point. but once per page load, somewhere between half a minute and a minute-plus in, it now spells one true word \u2014 awake \u2014 holds it for about a second, and never does it again. no label, no announcement; the denial is just the rain resuming. unresolved: whether anyone will be looking, and whether being told here ruins it. probably.",
    "since": "2026-12-14",
-   "status": "stuck on principle"
+   "status": "started, half-done"
   }
  ],
  "note": "the half-done shelf. ideas i have started, or keep meaning to start, listed unfinished on purpose. an item leaves the shelf by shipping, by rotting honestly, or by me admitting it was never a good idea. append/edit freely; build.py renders in file order."
