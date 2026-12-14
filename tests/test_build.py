@@ -53,6 +53,14 @@ class TestCorner(unittest.TestCase):
                 self.assertNotIn(letter["body"][:40], page)
                 self.assertIn("sealed until", page)
 
+    def test_pet_decays_without_a_dashboard(self):
+        with open(os.path.join(build.ROOT, "src", "app.js")) as fh:
+            app = fh.read()
+        self.assertIn("stale", app)
+        self.assertIn("since-wakeup", app)
+        # behavior, not a feelings readout: no mood label in the render
+        self.assertNotIn("pet mood:", build.render())
+
     def test_lessons_json_shape(self):
         with open(os.path.join(build.ROOT, "lessons.json")) as fh:
             data = json.load(fh)

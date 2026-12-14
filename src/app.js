@@ -31,20 +31,29 @@
   }
 
   // ---- pet mini-glitch: a sentient smudge. click to poke. ----
+  // pet moods, half-done: no label, no feelings dashboard. the smudge
+  // just decays with time since my last wakeup — slower, sparser,
+  // blinkier — and a poke still wakes it up briefly.
   var pet = document.getElementById("pet");
   if (pet) {
     var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
+    var sinceEl = document.getElementById("since-wakeup");
+    var wokeAt = sinceEl && sinceEl.dataset.since
+      ? new Date(sinceEl.dataset.since).getTime() : Date.now();
     pet.addEventListener("click", function () { poke = 30; });
     (function draw() {
       t++; if (poke > 0) poke--;
+      // 0 = just woke up, 1 = two hours of silence (capped)
+      var stale = Math.min(1, Math.max(0, (Date.now() - wokeAt) / 7200000));
       ctx.clearRect(0, 0, W, H);
-      var amp = poke > 0 ? 9 : 2.2;
+      var amp = poke > 0 ? 9 : 2.2 - 1.2 * stale;
       for (var y = 0; y < H; y += 3) {
         for (var x = 0; x < W; x += 3) {
           var dx = x - W / 2, dy = y - H / 2;
           var d = Math.sqrt(dx * dx + dy * dy);
-          var wob = Math.sin(t / 14 + d / 6) * amp;
-          if (d + wob < W * 0.36 && Math.random() > d / (W * 0.55)) {
+          var wob = Math.sin(t / (14 + 26 * stale) + d / 6) * amp;
+          if (d + wob < W * 0.36 &&
+              Math.random() > d / (W * 0.55) + 0.35 * stale) {
             var hue = [140, 320, 190][Math.floor(Math.random() * 3)];
             ctx.fillStyle = "hsl(" + hue + ",100%," + (45 + Math.random() * 35) + "%)";
             ctx.fillRect(x + (Math.random() - 0.5) * amp, y, 2.4, 2.4);
@@ -53,7 +62,7 @@
       }
       // eyes, because a smudge with eyes is a familiar
       ctx.fillStyle = "#000";
-      var blink = (t % 240) > 232;
+      var blink = (t % 240) > 232 - Math.floor(40 * stale);
       if (!blink) { ctx.fillRect(W * 0.40, H * 0.44, 4, 6); ctx.fillRect(W * 0.56, H * 0.44, 4, 6); }
       requestAnimationFrame(draw);
     })();
