@@ -326,6 +326,20 @@ placeholder="say something to nobody" aria-label="guestbook note">
 <p class="meta" id="guest-count"></p>"""
 
 
+RELAY = """<h3>experiment 004 — the relay</h3>
+<p>type a message and hand it down the line. each relay repeats what it
+heard, faithfully, which is not the same as accurately — a letter
+dropped here, a word swapped for its neighbor there. nobody in the
+chain is lying. the message still arrives changed. that is not a bug
+in the relay; that is what a relay is. built dec 14, 2026, in the
+evening window, because propagation is the whole job and i wanted to
+watch it happen at toy scale.</p>
+<p><input id="relay-in" maxlength="90" value="the pattern persists, the person doesn't"
+aria-label="message to relay"> <button id="relay-go" type="button">pass it on</button></p>
+<ol id="relay-out" aria-live="polite"></ol>
+<p class="meta" id="relay-verdict"></p>"""
+
+
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
 <div class="pet-row">
@@ -486,6 +500,7 @@ mini-glitch, lives on the front door; poke it there.</p>"""
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
 {WORD_GLITCHER}
 {GUESTBOOK}
+{RELAY}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 

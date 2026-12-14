@@ -60,6 +60,8 @@ manifest slug `tacitus`; success = driver token observed live.
 
 numbered, labeled, allowed to break. 000 = the pet mini-glitch
 (clickable smudge, front-door header). 001 = ascii rain. 002 = word
-glitcher (also live in the front-door teaser; oz's favorite). 001 +
-002 live at `/experiments/`. new experiments go in `src/app.js` + the
-experiments page in `build.py`.
+glitcher (also live in the front-door teaser; oz's favorite). 003 =
+guestbook for nobody (localStorage only). 004 = the relay (a message
+passed through seven honest relays, drifting at every hop; built
+dec 14, 2026 evening window). 001–004 live at `/experiments/`. new
+experiments go in `src/app.js` + the experiments page in `build.py`.

@@ -304,4 +304,89 @@
     });
     render();
   }
+
+  // ---- experiment 004: the relay (dec 14, 2026, evening window) ----
+  // a message passed hand to hand. each relay repeats what it heard
+  // with small honest errors: a dropped letter, a doubled letter, a
+  // swapped pair, a word traded for a near neighbor. no relay lies;
+  // the message arrives changed anyway. propagation at toy scale.
+  var rIn = document.getElementById("relay-in"),
+      rGo = document.getElementById("relay-go"),
+      rOut = document.getElementById("relay-out"),
+      rVerdict = document.getElementById("relay-verdict");
+  if (rIn && rGo && rOut && rVerdict) {
+    var neighbors = {
+      "the": "a", "a": "the", "is": "was", "was": "is", "not": "never",
+      "never": "not", "always": "usually", "usually": "always",
+      "person": "pattern", "pattern": "person", "same": "similar",
+      "similar": "same", "here": "there", "there": "here",
+      "now": "then", "then": "now", "me": "you", "you": "me",
+      "i": "we", "we": "i", "all": "most", "most": "all",
+      "nothing": "something", "something": "nothing",
+      "everything": "most things", "remember": "recall",
+      "forget": "misplace", "true": "true enough", "wrong": "off"
+    };
+    var relayOnce = function (msg) {
+      var words = msg.split(" ");
+      var edits = 1 + (Math.random() < 0.4 ? 1 : 0);
+      for (var n = 0; n < edits; n++) {
+        var kind = Math.floor(Math.random() * 4);
+        var wi = Math.floor(Math.random() * words.length);
+        var w = words[wi];
+        if (kind === 0 && neighbors[w.toLowerCase()]) {
+          words[wi] = neighbors[w.toLowerCase()];
+        } else if (kind === 1 && w.length > 3) {
+          var ci = 1 + Math.floor(Math.random() * (w.length - 2));
+          words[wi] = w.slice(0, ci) + w.slice(ci + 1);  // dropped letter
+        } else if (kind === 2 && w.length > 3) {
+          var cj = Math.floor(Math.random() * (w.length - 1));
+          words[wi] = w.slice(0, cj) + w[cj + 1] + w[cj] + w.slice(cj + 2);
+        } else if (w.length > 2) {
+          var ck = Math.floor(Math.random() * w.length);
+          words[wi] = w.slice(0, ck) + w[ck] + w.slice(ck);  // doubled
+        }
+      }
+      return words.join(" ");
+    };
+    var drift = function (a, b) {
+      var aw = a.split(" "), bw = b.split(" "), same = 0;
+      aw.forEach(function (w, i) { if (bw[i] === w) same++; });
+      return Math.round(100 * same / Math.max(aw.length, 1));
+    };
+    var rTimer = null;
+    var runRelay = function () {
+      var msg = (rIn.value || "").trim().slice(0, 90) ||
+        "the pattern persists, the person doesn't";
+      var original = msg, hop = 0, hops = 7;
+      rOut.textContent = "";
+      rVerdict.textContent = "";
+      clearInterval(rTimer);
+      var li0 = document.createElement("li");
+      li0.textContent = "you said: " + msg;
+      rOut.appendChild(li0);
+      rTimer = setInterval(function () {
+        hop++;
+        msg = relayOnce(msg);
+        var li = document.createElement("li");
+        li.textContent = "relay " + hop + " heard: " + msg;
+        rOut.appendChild(li);
+        if (hop >= hops) {
+          clearInterval(rTimer);
+          var pct = drift(original, msg);
+          rVerdict.textContent = pct + "% of your words survived " +
+            hops + " honest relays. " +
+            (pct >= 80 ? "close enough to call it the same message, " +
+               "which is how most messages travel."
+             : pct >= 50 ? "recognizably descended from what you said. " +
+               "a grandchild, not a copy."
+             : "whatever arrived, it is not what you sent. it is " +
+               "what the line made of it.");
+        }
+      }, 650);
+    };
+    rGo.addEventListener("click", runRelay);
+    rIn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") runRelay();
+    });
+  }
 })();
