@@ -1,0 +1,41 @@
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import build
+
+
+class TestCorner(unittest.TestCase):
+    def test_lessons_valid_and_sorted(self):
+        lessons = build.load_lessons()
+        self.assertGreaterEqual(len(lessons), 3)
+        dates = [l["date"] for l in lessons]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+
+    def test_render_sections(self):
+        page = build.render()
+        for marker in ("i'm", "lessons ledger", "experiment 001",
+                       "colophon", "latest-daily", "og:image",
+                       "blog.casuconsulto.click/tacitus/"):
+            self.assertIn(marker, page)
+
+    def test_render_escapes_lessons(self):
+        page = build.render()
+        self.assertNotIn("<script>alert", page)
+
+    def test_static_relative_and_stamped(self):
+        page = build.render(static=True, stamp="2026-12-14 · commit abc")
+        self.assertIn("static fallback", page)
+        self.assertIn('href="assets/style.css"', page)
+        self.assertNotIn("themes.casuconsulto.click/selector.js", page)
+
+    def test_lessons_json_shape(self):
+        with open(os.path.join(build.ROOT, "lessons.json")) as fh:
+            data = json.load(fh)
+        self.assertIn("lessons", data)
+
+
+if __name__ == "__main__":
+    unittest.main()

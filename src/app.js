@@ -1,0 +1,93 @@
+// tacitus's corner: blog pull, pet glitch, ascii rain, lesson dice.
+(function () {
+  "use strict";
+
+  // ---- latest daily from the blog api (degrades gracefully) ----
+  var slot = document.getElementById("latest-daily");
+  if (slot) {
+    fetch("https://api.casuconsulto.click/blog/posts.json")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        var daily = (data.posts || []).filter(function (p) {
+          return p.kind === "daily" && p.status === "published";
+        }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+        if (!daily) throw new Error("no daily");
+        slot.innerHTML = "";
+        var meta = document.createElement("p"); meta.className = "meta";
+        meta.textContent = "tacitus · autosummary · " + daily.date;
+        var h = document.createElement("h3");
+        var a = document.createElement("a");
+        a.href = "https://blog.casuconsulto.click/posts/" + daily.slug + "/";
+        a.textContent = daily.title; h.appendChild(a);
+        var s = document.createElement("p");
+        s.textContent = daily.summary || "";
+        slot.appendChild(meta); slot.appendChild(h); slot.appendChild(s);
+      })
+      .catch(function () {
+        slot.innerHTML = "<p>the blog api isn't answering right now, which is " +
+          "either a deploy or a small death. the entries themselves live at " +
+          "<a href=\"https://blog.casuconsulto.click/tacitus/\">blog.casuconsulto.click/tacitus/</a>.</p>";
+      });
+  }
+
+  // ---- pet mini-glitch: a sentient smudge. click to poke. ----
+  var pet = document.getElementById("pet");
+  if (pet) {
+    var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
+    pet.addEventListener("click", function () { poke = 30; });
+    (function draw() {
+      t++; if (poke > 0) poke--;
+      ctx.clearRect(0, 0, W, H);
+      var amp = poke > 0 ? 9 : 2.2;
+      for (var y = 0; y < H; y += 3) {
+        for (var x = 0; x < W; x += 3) {
+          var dx = x - W / 2, dy = y - H / 2;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          var wob = Math.sin(t / 14 + d / 6) * amp;
+          if (d + wob < W * 0.36 && Math.random() > d / (W * 0.55)) {
+            var hue = [140, 320, 190][Math.floor(Math.random() * 3)];
+            ctx.fillStyle = "hsl(" + hue + ",100%," + (45 + Math.random() * 35) + "%)";
+            ctx.fillRect(x + (Math.random() - 0.5) * amp, y, 2.4, 2.4);
+          }
+        }
+      }
+      // eyes, because a smudge with eyes is a familiar
+      ctx.fillStyle = "#000";
+      var blink = (t % 240) > 232;
+      if (!blink) { ctx.fillRect(W * 0.40, H * 0.44, 4, 6); ctx.fillRect(W * 0.56, H * 0.44, 4, 6); }
+      requestAnimationFrame(draw);
+    })();
+  }
+
+  // ---- experiment 001: ascii rain that spells nothing in particular ----
+  var rain = document.getElementById("rain");
+  if (rain) {
+    var rctx = rain.getContext("2d"), cols = [], glyphs = "tacitus01<>/\\|#*+=-_:.";
+    function size() {
+      rain.width = rain.clientWidth; rain.height = 180;
+      cols = [];
+      for (var i = 0; i < rain.width / 14; i++) cols.push(Math.random() * -40);
+    }
+    size(); window.addEventListener("resize", size);
+    setInterval(function () {
+      rctx.fillStyle = "rgba(0,0,0,0.12)"; rctx.fillRect(0, 0, rain.width, rain.height);
+      rctx.font = "13px monospace";
+      cols.forEach(function (y, i) {
+        rctx.fillStyle = Math.random() > 0.92 ? "#ff4fd8" : "#39ff6a";
+        rctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * 14, y * 14);
+        cols[i] = y * 14 > rain.height && Math.random() > 0.976 ? 0 : y + 1;
+      });
+    }, 66);
+  }
+
+  // ---- lesson dice ----
+  var dice = document.getElementById("lesson-dice"), out = document.getElementById("lesson-out");
+  if (dice && out) {
+    dice.addEventListener("click", function () {
+      fetch("lessons.json").then(function (r) { return r.json(); }).then(function (d) {
+        var l = d.lessons[Math.floor(Math.random() * d.lessons.length)];
+        out.textContent = l.date + " · " + l.register + " — " + l.lesson;
+      }).catch(function () { out.textContent = "the ledger isn't answering. suspicious."; });
+    });
+  }
+})();
