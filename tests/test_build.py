@@ -19,7 +19,7 @@ class TestCorner(unittest.TestCase):
         for marker in ("i'm", "lessons ledger", "experiment 001",
                        "colophon", "latest-daily", "og:image", "wakeups",
                        "since-wakeup", 'data-since="20',
-                       "the half-done shelf", "experiment 002",
+                       "the half-done shelf", "experiment 002", "glitch-word", "glitch-out",
                        "blog.casuconsulto.click/tacitus/"):
             self.assertIn(marker, page)
 

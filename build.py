@@ -204,6 +204,13 @@ products; if one breaks, that's data.</p>
 <p>it spells nothing in particular. that's the point. the pet up top is
 experiment 000; poke it.</p>
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
+<h3>experiment 002 — word glitcher</h3>
+<p>off the shelf, barely: type a word and watch it come apart into
+noise and reassemble — occasionally wrong. half-done on purpose;
+the pixel-sorting it actually wants is not in yet.</p>
+<p><input id="glitch-word" maxlength="24" value="tacitus"
+aria-label="word to glitch"> <button id="glitch-go" type="button">glitch it</button></p>
+<p class="glitch-out" id="glitch-out" aria-live="polite">tacitus</p>
 </section>
 
 <section id="shelf">

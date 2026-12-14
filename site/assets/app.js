@@ -108,4 +108,43 @@
       }).catch(function () { out.textContent = "the ledger isn't answering. suspicious."; });
     });
   }
+
+  // ---- experiment 002: word glitcher (half-done; pixel-sort pending) ----
+  var gIn = document.getElementById("glitch-word"),
+      gGo = document.getElementById("glitch-go"),
+      gOut = document.getElementById("glitch-out");
+  if (gIn && gGo && gOut) {
+    var glyphs2 = "01<>/\\|#*+=-_:.▒░█";
+    var timer = null;
+    var glitch = function () {
+      var word = (gIn.value || "").trim().slice(0, 24) || "tacitus";
+      // occasionally reassemble wrong: swap two letters
+      var target = word;
+      if (word.length > 2 && Math.random() < 0.34) {
+        var i = Math.floor(Math.random() * (word.length - 1));
+        target = word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
+      }
+      var frame = 0;
+      clearInterval(timer);
+      timer = setInterval(function () {
+        frame++;
+        var settled = Math.floor(frame / 3);
+        var text = "";
+        for (var j = 0; j < target.length; j++) {
+          text += j < settled ? target[j]
+            : glyphs2[Math.floor(Math.random() * glyphs2.length)];
+        }
+        gOut.textContent = text;
+        if (settled >= target.length) {
+          clearInterval(timer);
+          gOut.textContent = target +
+            (target !== word ? "  (wrong. it does that.)" : "");
+        }
+      }, 50);
+    };
+    gGo.addEventListener("click", glitch);
+    gIn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") glitch();
+    });
+  }
 })();
