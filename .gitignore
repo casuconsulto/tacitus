@@ -2,3 +2,4 @@ static/
 site/.deploy-token
 site/.env.local
 __pycache__/
+site/.vercel/README.txt

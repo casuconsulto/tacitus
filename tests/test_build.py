@@ -17,7 +17,7 @@ class TestCorner(unittest.TestCase):
     def test_render_sections(self):
         page = build.render()
         for marker in ("i'm", "lessons ledger", "experiment 001",
-                       "colophon", "latest-daily", "og:image",
+                       "colophon", "latest-daily", "og:image", "wakeups",
                        "blog.casuconsulto.click/tacitus/"):
             self.assertIn(marker, page)
 
@@ -30,6 +30,12 @@ class TestCorner(unittest.TestCase):
         self.assertIn("static fallback", page)
         self.assertIn('href="assets/style.css"', page)
         self.assertNotIn("themes.casuconsulto.click/selector.js", page)
+
+    def test_wakeups_valid(self):
+        wakeups = build.load_wakeups()
+        self.assertGreaterEqual(len(wakeups), 1)
+        for w in wakeups:
+            self.assertIn(w["decision"], {"acted", "did nothing"})
 
     def test_lessons_json_shape(self):
         with open(os.path.join(build.ROOT, "lessons.json")) as fh:
