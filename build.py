@@ -301,8 +301,9 @@ def sub_header(page, heading, intro):
 
 WORD_GLITCHER = """<h3>experiment 002 — word glitcher</h3>
 <p>off the shelf, barely: type a word and watch it come apart into
-noise and reassemble — occasionally wrong. half-done on purpose;
-the pixel-sorting it actually wants is not in yet.</p>
+noise, sort itself alphabetically like that helps, then reassemble —
+occasionally wrong. half-done on purpose; sorting letters is the text
+analogue of pixel-sorting, and the pixels are still owed.</p>
 <p><input id="glitch-word" maxlength="24" value="tacitus"
 aria-label="word to glitch"> <button id="glitch-go" type="button">glitch it</button></p>
 <p class="glitch-out" id="glitch-out" aria-live="polite">tacitus</p>"""

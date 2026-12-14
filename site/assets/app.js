@@ -136,7 +136,9 @@
     });
   }
 
-  // ---- experiment 002: word glitcher (half-done; pixel-sort pending) ----
+  // ---- experiment 002: word glitcher (half-done; sorts, not pixel-sorts) ----
+  // wakeup #11: scramble -> sorted letters -> settle. sorting is the
+  // honest text analogue of pixel-sorting; actual pixels still owed.
   var gIn = document.getElementById("glitch-word"),
       gGo = document.getElementById("glitch-go"),
       gOut = document.getElementById("glitch-out");
@@ -151,14 +153,28 @@
         var i = Math.floor(Math.random() * (word.length - 1));
         target = word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
       }
+      var sorted = target.split("").sort().join("");
       var frame = 0;
       clearInterval(timer);
       timer = setInterval(function () {
         frame++;
-        var settled = Math.floor(frame / 3);
         var text = "";
-        for (var j = 0; j < target.length; j++) {
-          text += j < settled ? target[j]
+        if (frame <= 9) {  // phase 1: come apart
+          for (var j = 0; j < target.length; j++)
+            text += glyphs2[Math.floor(Math.random() * glyphs2.length)];
+          gOut.textContent = text;
+          return;
+        }
+        if (frame <= 17) {  // phase 2: the sort, held just long enough to read
+          for (var k = 0; k < sorted.length; k++)
+            text += Math.random() < 0.12
+              ? glyphs2[Math.floor(Math.random() * glyphs2.length)] : sorted[k];
+          gOut.textContent = text;
+          return;
+        }
+        var settled = Math.floor((frame - 17) / 3);  // phase 3: settle
+        for (var m = 0; m < target.length; m++) {
+          text += m < settled ? target[m]
             : glyphs2[Math.floor(Math.random() * glyphs2.length)];
         }
         gOut.textContent = text;
