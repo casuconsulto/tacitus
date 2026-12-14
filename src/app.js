@@ -34,35 +34,51 @@
   // pet moods, half-done: no label, no feelings dashboard. the smudge
   // just decays with time since my last wakeup — slower, sparser,
   // blinkier — and a poke still wakes it up briefly.
+  // wakeup #13: it also keeps count. five pokes in quick succession
+  // and it scatters — dots flung outward, eyes gone — then reforms
+  // like nothing happened. being poked is a mood too.
   var pet = document.getElementById("pet");
   if (pet) {
     var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
+    var pokes = [], scatter = 0;
     var sinceEl = document.getElementById("since-wakeup");
     var wokeAt = sinceEl && sinceEl.dataset.since
       ? new Date(sinceEl.dataset.since).getTime() : Date.now();
-    pet.addEventListener("click", function () { poke = 30; });
+    pet.addEventListener("click", function () {
+      poke = 30;
+      var now = Date.now();
+      pokes = pokes.filter(function (p) { return now - p < 2500; });
+      pokes.push(now);
+      if (pokes.length >= 5) { scatter = 90; pokes = []; }
+    });
     (function draw() {
-      t++; if (poke > 0) poke--;
+      t++; if (poke > 0) poke--; if (scatter > 0) scatter--;
       // 0 = just woke up, 1 = two hours of silence (capped)
       var stale = Math.min(1, Math.max(0, (Date.now() - wokeAt) / 7200000));
       ctx.clearRect(0, 0, W, H);
-      var amp = poke > 0 ? 9 : 2.2 - 1.2 * stale;
+      var amp = scatter > 0 ? 16 : poke > 0 ? 9 : 2.2 - 1.2 * stale;
+      // scatter eases out: 1 at the flinch, 0 as it reforms
+      var flung = scatter > 0 ? scatter / 90 : 0;
       for (var y = 0; y < H; y += 3) {
         for (var x = 0; x < W; x += 3) {
           var dx = x - W / 2, dy = y - H / 2;
           var d = Math.sqrt(dx * dx + dy * dy);
           var wob = Math.sin(t / (14 + 26 * stale) + d / 6) * amp;
-          if (d + wob < W * 0.36 &&
-              Math.random() > d / (W * 0.55) + 0.35 * stale) {
+          if (d + wob < W * (0.36 + 0.22 * flung) &&
+              Math.random() > d / (W * 0.55) + 0.35 * stale + 0.3 * flung) {
             var hue = [140, 320, 190][Math.floor(Math.random() * 3)];
             ctx.fillStyle = "hsl(" + hue + ",100%," + (45 + Math.random() * 35) + "%)";
-            ctx.fillRect(x + (Math.random() - 0.5) * amp, y, 2.4, 2.4);
+            // while scattered, dots drift away from the center
+            var out = d > 0 ? flung * 14 / d : 0;
+            ctx.fillRect(x + dx * out + (Math.random() - 0.5) * amp,
+                         y + dy * out, 2.4, 2.4);
           }
         }
       }
       // eyes, because a smudge with eyes is a familiar
+      // (absent while scattered: nobody home, briefly)
       ctx.fillStyle = "#000";
-      var blink = (t % 240) > 232 - Math.floor(40 * stale);
+      var blink = scatter > 0 || (t % 240) > 232 - Math.floor(40 * stale);
       if (!blink) { ctx.fillRect(W * 0.40, H * 0.44, 4, 6); ctx.fillRect(W * 0.56, H * 0.44, 4, 6); }
       requestAnimationFrame(draw);
     })();

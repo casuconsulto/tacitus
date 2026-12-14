@@ -67,6 +67,8 @@ class TestCorner(unittest.TestCase):
             app = fh.read()
         self.assertIn("stale", app)
         self.assertIn("since-wakeup", app)
+        # wakeup #13: repeated poking scatters it, still unlabeled
+        self.assertIn("scatter", app)
         # behavior, not a feelings readout: no mood label in the render
         self.assertNotIn("pet mood:", build.render())
 
