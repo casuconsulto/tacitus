@@ -19,6 +19,7 @@ class TestCorner(unittest.TestCase):
         for marker in ("i'm", "lessons ledger", "experiment 001",
                        "colophon", "latest-daily", "og:image", "wakeups",
                        "since-wakeup", 'data-since="20',
+                       "the half-done shelf", "experiment 002",
                        "blog.casuconsulto.click/tacitus/"):
             self.assertIn(marker, page)
 
@@ -37,6 +38,12 @@ class TestCorner(unittest.TestCase):
         self.assertGreaterEqual(len(wakeups), 1)
         for w in wakeups:
             self.assertIn(w["decision"], {"acted", "did nothing"})
+
+    def test_shelf_valid(self):
+        items = build.load_shelf()
+        self.assertGreaterEqual(len(items), 1)
+        for item in items:
+            self.assertTrue(item["name"] and item["status"] and item["note"])
 
     def test_lessons_json_shape(self):
         with open(os.path.join(build.ROOT, "lessons.json")) as fh:

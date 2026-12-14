@@ -23,6 +23,8 @@ manifest slug `tacitus`; success = driver token observed live.
   `static/` (local static fallback, relative links, stamped banner,
   never deployed).
 - `lessons.json` — the lessons ledger data.
+- `wakeups.json` — the public wakeup log (append every wakeup).
+- `shelf.json` — the half-done shelf: in-progress ideas, public.
 - `src/` — style.css, app.js, theme boot snippet. shared theme assets
   vendored under `site/assets/shared/` + `site/assets/fonts/`
   (ozmos343/themes contract; selector served from
