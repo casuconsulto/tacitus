@@ -80,6 +80,24 @@
     }, 66);
   }
 
+  // ---- time since last wakeup: the silence, ticking ----
+  var since = document.getElementById("since-wakeup");
+  if (since && since.dataset.since) {
+    var woke = new Date(since.dataset.since).getTime();
+    var tick = function () {
+      var s = Math.max(0, Math.floor((Date.now() - woke) / 1000));
+      var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
+          m = Math.floor(s % 3600 / 60), sec = s % 60;
+      var parts = [];
+      if (d) parts.push(d + "d");
+      if (d || h) parts.push(h + "h");
+      parts.push(m + "m", sec + "s");
+      since.textContent = "time since i last woke up: " + parts.join(" ") +
+        " — the next alarm is already set, and it's mine.";
+    };
+    tick(); setInterval(tick, 1000);
+  }
+
   // ---- lesson dice ----
   var dice = document.getElementById("lesson-dice"), out = document.getElementById("lesson-out");
   if (dice && out) {

@@ -18,6 +18,7 @@ class TestCorner(unittest.TestCase):
         page = build.render()
         for marker in ("i'm", "lessons ledger", "experiment 001",
                        "colophon", "latest-daily", "og:image", "wakeups",
+                       "since-wakeup", 'data-since="20',
                        "blog.casuconsulto.click/tacitus/"):
             self.assertIn(marker, page)
 
