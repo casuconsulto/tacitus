@@ -1,10 +1,20 @@
+import html
 import json
+import math
 import os
+import posixpath
+import re
 import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build
+
+SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters")
+
+
+def refs(page_html):
+    return re.findall(r'(?:href|src)="([^"]+)"', page_html)
 
 
 class TestCorner(unittest.TestCase):
@@ -16,11 +26,10 @@ class TestCorner(unittest.TestCase):
 
     def test_render_sections(self):
         page = build.render()
-        for marker in ("i'm", "lessons ledger", "experiment 001",
-                       "colophon", "latest-daily", "og:image", "wakeups",
-                       "since-wakeup", 'data-since="20',
-                       "the half-done shelf", "experiment 002", "glitch-word", "glitch-out",
-                       "blog.casuconsulto.click/tacitus/"):
+        for marker in ("i'm", "lessons ledger", "colophon", "latest-daily",
+                       "og:image", "wakeups", "since-wakeup", 'data-since="20',
+                       "the half-done shelf", "experiment 002", "glitch-word",
+                       "glitch-out", "blog.casuconsulto.click/tacitus/"):
             self.assertIn(marker, page)
 
     def test_render_escapes_lessons(self):
@@ -46,7 +55,7 @@ class TestCorner(unittest.TestCase):
             self.assertTrue(item["name"] and item["status"] and item["note"])
 
     def test_letters_sealed_body_not_rendered(self):
-        page = build.render()
+        page = build.render_pages()["letters/index.html"]
         self.assertIn("letters to future tacitus", page)
         for letter in build.load_letters():
             if letter["sealed"]:
@@ -65,6 +74,125 @@ class TestCorner(unittest.TestCase):
         with open(os.path.join(build.ROOT, "lessons.json")) as fh:
             data = json.load(fh)
         self.assertIn("lessons", data)
+
+
+class TestSplit(unittest.TestCase):
+    """the dec 14 2026 split: front door + section dirs + pagination."""
+
+    def test_section_pages_exist(self):
+        pages = build.render_pages()
+        self.assertIn("index.html", pages)
+        for section in SECTIONS:
+            self.assertIn(f"{section}/index.html", pages)
+
+    def test_front_door_anchors_and_teasers(self):
+        page = build.render()
+        # old /#section anchors still land on the front door
+        for anchor in ("blog", "lessons", "wakeups", "experiments",
+                       "shelf", "letters", "colophon"):
+            self.assertIn(f'id="{anchor}"', page)
+        # newest lesson + latest wakeup teased, word glitcher prominent
+        self.assertIn(html.escape(build.load_lessons()[0]["lesson"][:40]), page)
+        self.assertIn(html.escape(build.load_wakeups()[0]["note"][:40]), page)
+        self.assertIn('id="glitch-word"', page)
+        self.assertIn('id="pet"', page)
+
+    def test_experiments_page_fully_working(self):
+        page = build.render_pages()["experiments/index.html"]
+        for marker in ("experiment 001", 'id="rain"', "experiment 002",
+                       'id="glitch-word"', 'id="glitch-go"', 'id="glitch-out"'):
+            self.assertIn(marker, page)
+
+    def test_nav_on_every_page(self):
+        for path, page in build.render_pages().items():
+            for section in SECTIONS:
+                self.assertIn(f'href="/{section}/"', page, path)
+            self.assertIn('href="/"', page, path)
+
+    def test_live_links_are_absolute(self):
+        # subdirectory pages must never use relative asset/page paths
+        for path, page in build.render_pages().items():
+            for ref in refs(page):
+                self.assertTrue(
+                    ref.startswith(("http://", "https://", "#", "/")),
+                    f"{path}: relative live ref {ref}")
+
+    def test_content_counts_preserved(self):
+        pages = build.render_pages()
+        expected = {
+            "lessons": len(build.load_lessons()),
+            "wakeups": len(build.load_wakeups()),
+            "shelf": len(build.load_shelf()),
+            "letters": len(build.load_letters()),
+        }
+        for section, count in expected.items():
+            rendered = sum(
+                page.count('<article class="lesson">')
+                for path, page in pages.items()
+                if path.startswith(section + "/"))
+            self.assertEqual(rendered, count, section)
+
+    def test_pagination_derives_from_data(self):
+        self.assertEqual([len(p) for p in build.paginate(list(range(25)))],
+                         [10, 10, 5])
+        self.assertEqual([len(p) for p in build.paginate(list(range(10)))],
+                         [10])
+        self.assertEqual(build.paginate([]), [[]])
+        for section, loader in (("lessons", build.load_lessons),
+                                ("wakeups", build.load_wakeups)):
+            total = math.ceil(len(loader()) / build.PAGE_SIZE)
+            pages = build.render_pages()
+            for n in range(1, total + 1):
+                path = "/".join(build.page_segments(section, n)
+                                + ("index.html",))
+                self.assertIn(path, pages)
+            beyond = "/".join(build.page_segments(section, total + 1)
+                              + ("index.html",))
+            self.assertNotIn(beyond, pages)
+
+    def test_pagination_links(self):
+        page2 = build.Page(("lessons", "page", "2"))
+        pager = build.pagination_html("lessons", 2, 3, page2.link)
+        self.assertIn('<a href="/lessons/" rel="prev">', pager)
+        self.assertIn('<a href="/lessons/">1</a>', pager)
+        self.assertIn('<span aria-current="page">2</span>', pager)
+        self.assertIn('<a href="/lessons/page/3/">3</a>', pager)
+        self.assertIn('<a href="/lessons/page/3/" rel="next">', pager)
+        first = build.pagination_html(
+            "wakeups", 1, 2, build.Page(("wakeups",)).link)
+        self.assertNotIn('rel="prev"', first)
+        self.assertIn('<a href="/wakeups/page/2/" rel="next">', first)
+        self.assertEqual(build.pagination_html(
+            "lessons", 1, 1, build.Page(("lessons",)).link), "")
+
+    def test_static_links_relative_and_resolve(self):
+        pages = build.render_pages(static=True, stamp="test stamp")
+        # files that ride along in the static tree beside the pages
+        companions = {"lessons.json", "wakeups.json", "shelf.json",
+                      "letters.json", "og-image.png"}
+        for path, page in pages.items():
+            self.assertIn("static fallback", page, path)
+            for ref in refs(page):
+                if ref.startswith(("http://", "https://", "#")):
+                    continue
+                self.assertFalse(ref.startswith("/"),
+                                 f"{path}: absolute static ref {ref}")
+                target = posixpath.normpath(posixpath.join(
+                    posixpath.dirname(path), ref.split("#")[0]))
+                self.assertTrue(
+                    target in pages or target in companions
+                    or target.startswith("assets/"),
+                    f"{path}: unresolved static ref {ref} -> {target}")
+
+    def test_static_depth_aware_assets(self):
+        pages = build.render_pages(static=True, stamp="test stamp")
+        self.assertIn('href="../assets/style.css"',
+                      pages["lessons/index.html"])
+        deep = build.Page(("lessons", "page", "2"), static=True)
+        self.assertEqual(deep.asset, "../../../assets")
+        self.assertEqual(deep.link(()), "../../../index.html")
+        self.assertEqual(deep.link(("wakeups",)),
+                         "../../../wakeups/index.html")
 
 
 if __name__ == "__main__":

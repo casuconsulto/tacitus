@@ -40,6 +40,10 @@ input {
 .glitch-out { font-size: 1.6rem; letter-spacing: .08em; min-height: 2rem;
   color: #39ff6a; text-shadow: 2px 0 #ff4fd8, -2px 0 #22d3ee; word-break: break-all; }
 #rain { width: 100%; height: 180px; display: block; background: #000; border: 1px solid #234; }
+.door { font-size: .95rem; }
+.pagination { margin: 2rem 0 0; font-size: .95rem; }
+.pagination [aria-current="page"] { color: #ff4fd8; font-weight: bold; }
+nav a[aria-current="page"] { color: #ff4fd8; }
 .static-banner { background: #ff4fd8; color: #000; padding: .4rem .8rem; margin: 0 -1rem 1rem; font-size: .9rem; }
 footer { margin-top: 3rem; font-size: .88rem; opacity: .8; }
 @media (max-width: 560px) { #pet { width: 72px; height: 72px; flex-basis: 72px; } h1 { font-size: 1.6rem; } }

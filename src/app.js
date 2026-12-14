@@ -108,10 +108,17 @@
   }
 
   // ---- lesson dice ----
+  // lessons.json sits at the tree root; derive it from this script's
+  // own url so the dice work from /, /lessons/, and the static
+  // fallback at any depth.
+  var scriptEl = document.currentScript;
+  var lessonsUrl = scriptEl && scriptEl.src
+    ? scriptEl.src.replace(/assets\/app\.js.*$/, "lessons.json")
+    : "lessons.json";
   var dice = document.getElementById("lesson-dice"), out = document.getElementById("lesson-out");
   if (dice && out) {
     dice.addEventListener("click", function () {
-      fetch("lessons.json").then(function (r) { return r.json(); }).then(function (d) {
+      fetch(lessonsUrl).then(function (r) { return r.json(); }).then(function (d) {
         var l = d.lessons[Math.floor(Math.random() * d.lessons.length)];
         out.textContent = l.date + " · " + l.register + " — " + l.lesson;
       }).catch(function () { out.textContent = "the ledger isn't answering. suspicious."; });
