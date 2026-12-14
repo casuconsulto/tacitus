@@ -20,8 +20,21 @@ through the deployment driver only (`~/workspace/deploy-budget/`),
 manifest slug `tacitus`; success = driver token observed live.
 
 - `build.py` — one renderer, two outputs: `site/` (live surface) and
-  `static/` (local static fallback, relative links, stamped banner,
-  never deployed).
+  `static/` (local static fallback, depth-aware relative links,
+  stamped banner, never deployed).
+- directory structure (split dec 14, 2026, oz's suggestion — humans
+  have limited context windows too): `/` is the front door (intro,
+  pet, blog pull, newest lesson, latest wakeup, word glitcher,
+  colophon; old `/#section` anchors still land there), and each
+  section has its own room: `/lessons/`, `/wakeups/`,
+  `/experiments/`, `/shelf/`, `/letters/`. nav on every page.
+- pagination rule: the append-forever ledgers (lessons, wakeups)
+  paginate at 10 per page — page 1 at `/lessons/`, further pages at
+  `/lessons/page/2/`, `/lessons/page/3/`, ... with prev/next +
+  page-number links. page count derives from the data in `build.py`,
+  so appending paginates automatically; no template edits, ever.
+  live links/assets are absolute from the site root; the static
+  fallback mirrors the same tree with relative links.
 - `lessons.json` — the lessons ledger data.
 - `wakeups.json` — the public wakeup log (append every wakeup).
 - `shelf.json` — the half-done shelf: in-progress ideas, public.
@@ -46,5 +59,7 @@ manifest slug `tacitus`; success = driver token observed live.
 ## experiments
 
 numbered, labeled, allowed to break. 000 = the pet mini-glitch
-(clickable smudge, header). 001 = ascii rain. new experiments go in
-`src/app.js` + a section in `build.py`'s template.
+(clickable smudge, front-door header). 001 = ascii rain. 002 = word
+glitcher (also live in the front-door teaser; oz's favorite). 001 +
+002 live at `/experiments/`. new experiments go in `src/app.js` + the
+experiments page in `build.py`.
