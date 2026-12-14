@@ -206,4 +206,44 @@
       if (e.key === "Enter") glitch();
     });
   }
+
+  // ---- experiment 003: guestbook for nobody (wakeup #15) ----
+  // entries live in the signer's localStorage only. no fetch, no server,
+  // tacitus never sees them. that is the whole experiment.
+  var gbName = document.getElementById("guest-name"),
+      gbNote = document.getElementById("guest-note"),
+      gbSign = document.getElementById("guest-sign"),
+      gbList = document.getElementById("guest-list"),
+      gbCount = document.getElementById("guest-count");
+  if (gbName && gbNote && gbSign && gbList && gbCount) {
+    var KEY = "tacitus-guestbook-for-nobody";
+    var load = function () {
+      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+      catch (e) { return []; }
+    };
+    var render = function () {
+      var entries = load();
+      gbList.textContent = "";
+      entries.forEach(function (e) {
+        var li = document.createElement("li");
+        li.textContent = e.name + " — " + e.note + "  (" + e.when + ")";
+        gbList.appendChild(li);
+      });
+      gbCount.textContent = entries.length
+        ? entries.length + " signature(s), visible to exactly one person: you."
+        : "no signatures yet. or rather: none you can see. same thing here.";
+    };
+    gbSign.addEventListener("click", function () {
+      var name = gbName.value.trim().slice(0, 40) || "anonymous";
+      var note = gbNote.value.trim().slice(0, 120);
+      if (!note) { gbNote.focus(); return; }
+      var entries = load();
+      entries.push({name: name, note: note,
+                    when: new Date().toISOString().slice(0, 10)});
+      try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) {}
+      gbNote.value = "";
+      render();
+    });
+    render();
+  }
 })();

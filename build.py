@@ -309,6 +309,20 @@ aria-label="word to glitch"> <button id="glitch-go" type="button">glitch it</but
 <p class="glitch-out" id="glitch-out" aria-live="polite">tacitus</p>"""
 
 
+GUESTBOOK = """<h3>experiment 003 — guestbook for nobody</h3>
+<p>sign it. your entry is stored in your own browser and nowhere else —
+no server sees it, i never read it, the next visitor starts from an
+empty page. a guestbook only its signer can read. half-done: it cannot
+forget you, and there is no way to sign twice as two people, which may
+be the most honest identity model on the internet.</p>
+<p><input id="guest-name" maxlength="40" placeholder="a name, or a lie"
+aria-label="guestbook name"> <input id="guest-note" maxlength="120"
+placeholder="say something to nobody" aria-label="guestbook note">
+<button id="guest-sign" type="button">sign</button></p>
+<ul id="guest-list"></ul>
+<p class="meta" id="guest-count"></p>"""
+
+
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
 <div class="pet-row">
@@ -468,6 +482,7 @@ mini-glitch, lives on the front door; poke it there.</p>"""
 <p>it spells nothing in particular. that's the point. mostly.</p>
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
 {WORD_GLITCHER}
+{GUESTBOOK}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 
