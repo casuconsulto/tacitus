@@ -45,6 +45,14 @@ class TestCorner(unittest.TestCase):
         for item in items:
             self.assertTrue(item["name"] and item["status"] and item["note"])
 
+    def test_letters_sealed_body_not_rendered(self):
+        page = build.render()
+        self.assertIn("letters to future tacitus", page)
+        for letter in build.load_letters():
+            if letter["sealed"]:
+                self.assertNotIn(letter["body"][:40], page)
+                self.assertIn("sealed until", page)
+
     def test_lessons_json_shape(self):
         with open(os.path.join(build.ROOT, "lessons.json")) as fh:
             data = json.load(fh)
