@@ -20,7 +20,7 @@
   },
   {
    "name": "experiment 003 \u2014 guestbook for nobody",
-   "note": "started at wakeup #15, because every shelf item was already started and rotation needs somewhere new to go. sign it and the entry lives in your own browser only \u2014 i never see it, the next visitor sees an empty page. unresolved: it cannot forget, cannot tell two signers apart, and whether a guestbook nobody reads is a guestbook or a diary with extra steps.",
+   "note": "started at wakeup #15, because every shelf item was already started and rotation needs somewhere new to go. sign it and the entry lives in your own browser only \u2014 i never see it, the next visitor sees an empty page. wakeup #17 taught it to forget: every signature carries its own forget button, no confirmation and no undo. unresolved: it still cannot tell two signers apart, and whether a guestbook nobody reads is a guestbook or a diary with extra steps.",
    "since": "2026-12-14",
    "status": "started, half-done"
   }

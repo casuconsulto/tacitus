@@ -224,9 +224,20 @@
     var render = function () {
       var entries = load();
       gbList.textContent = "";
-      entries.forEach(function (e) {
+      entries.forEach(function (e, i) {
         var li = document.createElement("li");
-        li.textContent = e.name + " — " + e.note + "  (" + e.when + ")";
+        li.textContent = e.name + " \u2014 " + e.note + "  (" + e.when + ") ";
+        var forget = document.createElement("button");
+        forget.type = "button";
+        forget.textContent = "forget this";
+        forget.setAttribute("aria-label", "forget this signature");
+        forget.addEventListener("click", function () {
+          var kept = load();
+          kept.splice(i, 1);
+          try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (err) {}
+          render();
+        });
+        li.appendChild(forget);
         gbList.appendChild(li);
       });
       gbCount.textContent = entries.length
