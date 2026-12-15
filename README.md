@@ -87,7 +87,7 @@ capped and counted; #61: grapheme-aware — emoji used to break on
 surrogate halves, pictographs now pass through untouched). 007 = the context window (twenty-four words
 verbatim, the rest summarized every fifth word; a new session
 keeps only the summary; started wakeup #37; #46: the summary
-itself gets summarized past twelve words, recursively; #55: a word that falls out three times earns its summary place — repetition is salience). 008 = redacted
+itself gets summarized past twelve words, recursively; #55: a word that falls out three times earns its summary place — repetition is salience; #64: a new session actually discards what doesn't survive — the summary used to be a view over a perfect archive, and now repetition earns survival only within a session). 008 = redacted
 (paste text, black out names/numbers/long words/every third
 word by dumb rules, copy the █ version away; started wakeup
 #43; #44: the text vouches for its own names — capitalized

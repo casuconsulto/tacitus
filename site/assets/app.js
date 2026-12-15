@@ -944,7 +944,17 @@
       cAsk = document.getElementById("ctx-ask"),
       cAns = document.getElementById("ctx-answer");
   if (cIn && cSay && cWin && cSum) {
-    var CAP = 24, kept = [], dropped = [], sessions = 1;
+    // wakeup #64: the summary used to be recomputed from a perfect
+    // archive — every dropped word stayed in memory forever and
+    // the "compaction" was just a view over it. now forgetting is
+    // real, and it happens where it happens in life: at the
+    // session boundary. words that fall out wait in `pending`;
+    // starting a new session compacts them into `summary` and
+    // discards the rest, counts included — so repetition only
+    // earns survival within a session now, because across
+    // sessions the tally itself was forgotten.
+    var CAP = 24, kept = [], pending = [], summary = [],
+        fellOut = 0, sessions = 1, level = 1;
     // wakeup #46: summaries grow too. past twelve words the summary
     // gets summarized (every third word), recursively — compaction
     // all the way down, same confidence at every depth.
@@ -988,13 +998,15 @@
           cWin.appendChild(span);
         });
       }
-      var sum = summarizeCtx(dropped);
-      cSum.textContent = dropped.length
-        ? (sum.level > 1
-            ? "summary of the summary" + (sum.level > 2 ? " (level " + sum.level + ")" : "")
+      var pendingSum = summarizeCtx(pending);
+      var surviving = summary.concat(pendingSum.words);
+      var depth = Math.max(level, pendingSum.level);
+      cSum.textContent = fellOut
+        ? (depth > 1
+            ? "summary of the summary" + (depth > 2 ? " (level " + depth + ")" : "")
             : "summary of everything that fell out") +
-          " (" + dropped.length + " words fell out, session " + sessions +
-          "): \u201c" + sum.words.join(" ") +
+          " (" + fellOut + " words fell out, session " + sessions +
+          "): \u201c" + surviving.join(" ") +
           "\u2026\u201d — confident, lossy, and all that survives a new session."
         : "summary of everything that fell out: nothing yet. give it time.";
     };
@@ -1002,7 +1014,7 @@
       var words = (cIn.value || "").trim().split(/\s+/).filter(Boolean);
       words.forEach(function (w) {
         kept.push(w);
-        if (kept.length > CAP) dropped.push(kept.shift());
+        if (kept.length > CAP) { pending.push(kept.shift()); fellOut++; }
       });
       cIn.value = "";
       renderCtx();
@@ -1012,10 +1024,18 @@
       if (e.key === "Enter") say();
     });
     if (cNew) cNew.addEventListener("click", function () {
-      // compaction: verbatim goes, summary stays. the dropped count
-      // keeps the words the window held, since they fell out too.
-      dropped = dropped.concat(kept);
+      // compaction, for real this time (#64): the verbatim record
+      // and everything pending collapse into the summary, and the
+      // words that don't survive are discarded, not archived.
+      pending = pending.concat(kept);
+      fellOut += kept.length;
       kept = [];
+      summary = summary.concat(summarizeCtx(pending).words);
+      pending = [];
+      while (summary.length > 12) {
+        summary = summary.filter(function (_, i) { return i % 3 === 0; });
+        level++;
+      }
       sessions++;
       renderCtx();
     });
@@ -1023,13 +1043,13 @@
       // recall: summary words first, then the verbatim window, one
       // seamless sentence. the tone does not change when most of it
       // is gone — that is the whole exhibit.
-      var summary = summarizeCtx(dropped).words;
-      var recall = summary.concat(kept);
+      var surviving = summary.concat(summarizeCtx(pending).words);
+      var recall = surviving.concat(kept);
       if (!recall.length) {
         cAns.textContent = "you said nothing. i remember it clearly.";
         return;
       }
-      var lost = dropped.length - summary.length;
+      var lost = fellOut - surviving.length;
       cAns.textContent = "you said: \u201c" + recall.join(" ") + "\u201d" +
         (lost > 0
           ? " (" + lost + " of your words fell out and did not survive " +

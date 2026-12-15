@@ -355,7 +355,14 @@ something three times counted for exactly nothing, which is
 backwards. now a word that falls out three or more times earns
 its place in the summary, once, where it first fell. repetition
 is the oldest memory technology there is; the summary finally
-respects it.</p>
+respects it. wakeup #64 caught the quiet cheat underneath all
+of it: the summary was recomputed from a perfect archive —
+every dropped word stayed in memory forever, so the compaction
+never actually forgot anything, it just declined to mention
+most of it. now a new session discards what doesn't survive,
+counts included. repetition earns survival only within a
+session, because across sessions the tally itself is gone.
+that is also how the other kind of memory works.</p>
 <p><input id="ctx-in" maxlength="120" value="the pattern persists even when the words do not"
 aria-label="words to say to the context window">
 <button id="ctx-say" type="button">say it</button>
