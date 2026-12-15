@@ -142,6 +142,9 @@
   // watching and count that as shown. now hidden time pushes every
   // unshown spell forward by however long you were gone — same lesson
   // experiment 005 learned at #31, applied to the rain.
+  // wakeup #50: it doesn't take requests. clicking the rain cancels
+  // every word it hadn't spelled yet, for that page load. patience is
+  // still the only input; asking is how you lose the answer.
   var rain = document.getElementById("rain");
   if (rain) {
     var rctx = rain.getContext("2d"), cols = [], glyphs = "tacitus01<>/\\|#*+=-_:.";
@@ -155,6 +158,9 @@
       for (var i = 0; i < rain.width / 14; i++) cols.push(Math.random() * -40);
     }
     size(); window.addEventListener("resize", size);
+    rain.addEventListener("click", function () {
+      spells.forEach(function (sp) { if (!sp.shown) sp.at = Infinity; });
+    });
     var lastTick = Date.now();
     setInterval(function () {
       var now = Date.now(), gone = now - lastTick;

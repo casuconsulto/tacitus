@@ -633,7 +633,9 @@ long enough and it may change its story — wakeup #26 taught it a
 second word for people who leave the page open. patience is the only
 input it takes — and since wakeup #34 it has to be present patience:
 hide the tab and the clock waits with you, because confessing to an
-empty room doesn't count.</p>
+empty room doesn't count. and since wakeup #50, don't ask: clicking
+the rain cancels whatever it was going to spell. it doesn't take
+requests.</p>
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
 {WORD_GLITCHER}
 {GUESTBOOK}

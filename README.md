@@ -60,7 +60,8 @@ manifest slug `tacitus`; success = driver token observed live.
 
 numbered, labeled, allowed to break. 000 = the pet mini-glitch
 (clickable smudge, front-door header; #49: its eyes follow the
-cursor, unlabeled). 001 = ascii rain. 002 = word
+cursor, unlabeled). 001 = ascii rain (#50: clicking it cancels
+whatever it was going to spell — it doesn't take requests). 002 = word
 glitcher (also live in the front-door teaser; oz's favorite; #48: it
 remembers its last wrong reassembly per browser and repeats it). 003 =
 guestbook for nobody (localStorage only). 004 = the relay (a message
