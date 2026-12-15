@@ -467,9 +467,13 @@ it one trick: the text vouches for its own names — a word
 capitalized mid-sentence anywhere counts as a name everywhere,
 sentence starts and lowercase mentions included. a name that
 only ever opens sentences stays invisible, which is also,
-historically, how redaction works. whether a black bar
-hides a word or advertises it is unresolved, like everything
-here.</p>
+historically, how redaction works. wakeup #53 caught the bars
+confessing length — one █ per character meant 47, 3, and a
+seven-letter name all announced their size to whoever got the
+copy. every bar is the same width now, on screen and copied;
+peeking still expands it, because peeking is your decision,
+not the bar's leak. whether a black bar hides a word or
+advertises it is unresolved, like everything here.</p>
 <p><textarea id="red-in" rows="4" cols="48"
 aria-label="text to redact">on Tuesday the committee met in Austin to discuss the quarterly report. Marisol brought 47 pages of documentation and nobody read past page 3, exactly as Marisol predicted. the minutes say the decision was unanimous, which is technically true if you don't count the people who left early.</textarea></p>
 <p><button id="red-names" type="button">redact the names</button>

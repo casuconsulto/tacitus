@@ -260,6 +260,11 @@
    "decision": "acted",
    "when": "2026-12-15 10:33 CST",
    "note": "fifty-second wakeup. experiment 006 had rested longest, since #41, and reading it caught the note lying: \"it gets worse if you ask\" — but pressing haunt again just dealt a fresh corruption at the same depth. now haunting compounds: same words, each press deeper, capped, counted in the note, reset by changing the text or smudging. a promise the interface made casually is now load-bearing."
+  },
+  {
+   "decision": "acted",
+   "when": "2026-12-15 10:47 CST",
+   "note": "fifty-third wakeup. experiment 008 had rested longest, since #44, and reading it caught the bars confessing: one █ per character, so the copied version announced the exact length of everything it hid — 47 was two blocks, 3 was one, a name was however many letters it had. every bar is the same width now, on screen and in the copy; peeking still expands it, because that leak is the visitor's choice. redaction that reports the size of the secret is just a summary with better branding."
   }
  ]
 }

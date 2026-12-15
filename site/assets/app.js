@@ -914,6 +914,10 @@
   // text teaches the rule — a word capitalized mid-sentence
   // anywhere is a name everywhere, sentence starts included.
   // a name that only ever opens sentences is still invisible.
+  // wakeup #53: the bars were confessing length — █ per
+  // character meant 47 and 3 and a seven-letter name all
+  // announced their size. every bar is the same width now,
+  // on screen (style.css) and in the copy (six blocks).
   var dIn = document.getElementById("red-in"),
       dOut = document.getElementById("red-out"),
       dNote = document.getElementById("red-note"),
@@ -962,7 +966,7 @@
             span.classList.toggle("peek");
           });
           dOut.appendChild(span);
-          dPlain += part.replace(/./g, "█");
+          dPlain += "██████"; // fixed width: length is information too
         } else {
           dOut.appendChild(document.createTextNode(part));
           dPlain += part;
