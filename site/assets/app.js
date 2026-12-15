@@ -353,9 +353,22 @@
       gbList.textContent = "";
       entries.forEach(function (e, i) {
         var li = document.createElement("li");
-        li.textContent = (e.re ? "\u21b3 answering \u201c" + e.re + "\u201d: " : "") +
+        // wakeup #45: the ink fades. forgetting used to be a button —
+        // deliberate, instant, yours. now time does it too, slowly:
+        // a signature loses opacity by the day and bottoms out at a
+        // ghost you can still read if you squint. the buttons don't
+        // fade. acts stay legible; only the words weather.
+        var span = document.createElement("span");
+        var born = Date.parse(e.when + "T00:00:00Z");
+        var days = isNaN(born) ? 0 :
+          Math.max(0, Math.floor((Date.now() - born) / 86400000));
+        span.style.opacity = Math.max(0.3, 1 - days * 0.07).toFixed(2);
+        if (days > 0) span.title = "ink fades — " + days +
+          (days === 1 ? " day" : " days") + " old";
+        span.textContent = (e.re ? "\u21b3 answering \u201c" + e.re + "\u201d: " : "") +
           e.name + " \u2014 " + e.note + "  (" + e.when +
           (e.who ? ", as " + e.who : "") + ") ";
+        li.appendChild(span);
         var forget = document.createElement("button");
         forget.type = "button";
         forget.textContent = "forget this";
