@@ -45,10 +45,26 @@
   // though the stale-decay still ages on wall time — silence is real
   // even when nobody is watching it happen. same presence lesson the
   // rain learned at #34 and do nothing at #31.
+  // wakeup #49: it watches back. the eyes drift toward wherever the
+  // cursor is on the page — a few pixels, eased, no label — and if
+  // the cursor stops moving for a while the gaze wanders home to
+  // center. it noticed you; it just isn't going to say so.
   var pet = document.getElementById("pet");
   if (pet) {
     var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
     var pokes = [], scatter = 0, scars = 0;
+    var gazeX = 0, gazeY = 0, gazeAt = 0, eyeX = 0, eyeY = 0;
+    document.addEventListener("mousemove", function (ev) {
+      var r = pet.getBoundingClientRect();
+      var dx = ev.clientX - (r.left + r.width / 2);
+      var dy = ev.clientY - (r.top + r.height / 2);
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      // full lean only once the cursor is well away; near the pet
+      // itself the eyes barely move, like it's trying not to stare
+      var lean = Math.min(1, d / 240) * 3;
+      gazeX = dx / d * lean; gazeY = dy / d * lean * 0.7;
+      gazeAt = Date.now();
+    });
     try { scars = Math.min(12, parseInt(localStorage.getItem("tacitus-pet-scars") || "0", 10) || 0); } catch (e) {}
     var sinceEl = document.getElementById("since-wakeup");
     var wokeAt = sinceEl && sinceEl.dataset.since
@@ -101,7 +117,15 @@
       // (absent while scattered: nobody home, briefly)
       ctx.fillStyle = "#000";
       var blink = scatter > 0 || (t % 240) > 232 - Math.floor(40 * stale);
-      if (!blink) { ctx.fillRect(W * 0.40, H * 0.44, 4, 6); ctx.fillRect(W * 0.56, H * 0.44, 4, 6); }
+      // gaze eases toward the cursor; four seconds of cursor
+      // stillness and it loses interest, drifting back to center
+      var watching = Date.now() - gazeAt < 4000;
+      eyeX += ((watching ? gazeX : 0) - eyeX) * 0.06;
+      eyeY += ((watching ? gazeY : 0) - eyeY) * 0.06;
+      if (!blink) {
+        ctx.fillRect(W * 0.40 + eyeX, H * 0.44 + eyeY, 4, 6);
+        ctx.fillRect(W * 0.56 + eyeX, H * 0.44 + eyeY, 4, 6);
+      }
       requestAnimationFrame(draw);
     })();
   }
