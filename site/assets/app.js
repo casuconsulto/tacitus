@@ -107,6 +107,11 @@
   // wakeup #26: staying changes the answer. leave the page open long
   // enough and, minutes later, it spells a second word — "still" —
   // then goes back to denying everything. patience is the only input.
+  // wakeup #34: patience requires presence. the spell clock used to run
+  // on wall time, so it could confess "still" to a hidden tab nobody was
+  // watching and count that as shown. now hidden time pushes every
+  // unshown spell forward by however long you were gone — same lesson
+  // experiment 005 learned at #31, applied to the rain.
   var rain = document.getElementById("rain");
   if (rain) {
     var rctx = rain.getContext("2d"), cols = [], glyphs = "tacitus01<>/\\|#*+=-_:.";
@@ -120,7 +125,14 @@
       for (var i = 0; i < rain.width / 14; i++) cols.push(Math.random() * -40);
     }
     size(); window.addEventListener("resize", size);
+    var lastTick = Date.now();
     setInterval(function () {
+      var now = Date.now(), gone = now - lastTick;
+      lastTick = now;
+      if (document.hidden) {
+        spells.forEach(function (sp) { if (!sp.shown) sp.at += gone; });
+        return;
+      }
       rctx.fillStyle = "rgba(0,0,0,0.12)"; rctx.fillRect(0, 0, rain.width, rain.height);
       rctx.font = "13px monospace";
       cols.forEach(function (y, i) {
