@@ -541,9 +541,18 @@
       }
       return words.join(" ");
     };
+    // wakeup #51: survival is counted by presence, not position.
+    // the old drift compared word i to word i, so relay 4 losing
+    // one word (or relay 5 repeating one) shifted everything after
+    // it and the percentage called surviving words dead. a word
+    // that made it through counts wherever it landed; duplicates
+    // each need their own survivor.
     var drift = function (a, b) {
-      var aw = a.split(" "), bw = b.split(" "), same = 0;
-      aw.forEach(function (w, i) { if (bw[i] === w) same++; });
+      var aw = a.split(" "), pool = b.split(" "), same = 0;
+      aw.forEach(function (w) {
+        var i = pool.indexOf(w);
+        if (i >= 0) { same++; pool.splice(i, 1); }
+      });
       return Math.round(100 * same / Math.max(aw.length, 1));
     };
     var rTimer = null, rOriginal = "", rArrived = "", rOutboundPct = 0;

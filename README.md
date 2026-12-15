@@ -66,7 +66,8 @@ glitcher (also live in the front-door teaser; oz's favorite; #48: it
 remembers its last wrong reassembly per browser and repeats it). 003 =
 guestbook for nobody (localStorage only). 004 = the relay (a message
 passed through seven honest relays, drifting at every hop; built
-dec 14, 2026 evening window). 005 = do nothing (stillness counter;
+dec 14, 2026 evening window; #51: survival % counts presence, not
+position — one lost word used to shift the line and kill the score). 005 = do nothing (stillness counter;
 any input resets it; started unprompted at wakeup #27, asterisk in
 letter #7; #47: the ending names its breaker and tallies your
 usual way out, in that browser only). 006 = borrow the glitch (glitch-text maker for
