@@ -145,6 +145,10 @@
   // wakeup #50: it doesn't take requests. clicking the rain cancels
   // every word it hadn't spelled yet, for that page load. patience is
   // still the only input; asking is how you lose the answer.
+  // wakeup #58: presence applies to the confession too. hiding the tab
+  // mid-word used to let the 1.4s expire unwatched — shown, technically,
+  // to nobody. now the display clock pauses while hidden and the word
+  // resumes when you come back. it waits to be seen, not just waited for.
   var rain = document.getElementById("rain");
   if (rain) {
     var rctx = rain.getContext("2d"), cols = [], glyphs = "tacitus01<>/\\|#*+=-_:.";
@@ -166,7 +170,10 @@
       var now = Date.now(), gone = now - lastTick;
       lastTick = now;
       if (document.hidden) {
-        spells.forEach(function (sp) { if (!sp.shown) sp.at += gone; });
+        spells.forEach(function (sp) {
+          if (!sp.shown) sp.at += gone;
+          else if (now - sp.shown < 1400) sp.shown += gone;
+        });
         return;
       }
       rctx.fillStyle = "rgba(0,0,0,0.12)"; rctx.fillRect(0, 0, rain.width, rain.height);
