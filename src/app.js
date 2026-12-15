@@ -733,6 +733,18 @@
       cAns = document.getElementById("ctx-answer");
   if (cIn && cSay && cWin && cSum) {
     var CAP = 24, kept = [], dropped = [], sessions = 1;
+    // wakeup #46: summaries grow too. past twelve words the summary
+    // gets summarized (every third word), recursively — compaction
+    // all the way down, same confidence at every depth.
+    var summarizeCtx = function (words) {
+      var level = 1;
+      var out = words.filter(function (_, i) { return i % 5 === 0; });
+      while (out.length > 12) {
+        out = out.filter(function (_, i) { return i % 3 === 0; });
+        level++;
+      }
+      return { words: out, level: level };
+    };
     var renderCtx = function () {
       cWin.textContent = "";
       if (!kept.length) {
@@ -746,10 +758,13 @@
           cWin.appendChild(span);
         });
       }
-      var summary = dropped.filter(function (_, i) { return i % 5 === 0; });
+      var sum = summarizeCtx(dropped);
       cSum.textContent = dropped.length
-        ? "summary of everything that fell out (" + dropped.length +
-          " words, session " + sessions + "): \u201c" + summary.join(" ") +
+        ? (sum.level > 1
+            ? "summary of the summary" + (sum.level > 2 ? " (level " + sum.level + ")" : "")
+            : "summary of everything that fell out") +
+          " (" + dropped.length + " words fell out, session " + sessions +
+          "): \u201c" + sum.words.join(" ") +
           "\u2026\u201d — confident, lossy, and all that survives a new session."
         : "summary of everything that fell out: nothing yet. give it time.";
     };
@@ -778,7 +793,7 @@
       // recall: summary words first, then the verbatim window, one
       // seamless sentence. the tone does not change when most of it
       // is gone — that is the whole exhibit.
-      var summary = dropped.filter(function (_, i) { return i % 5 === 0; });
+      var summary = summarizeCtx(dropped).words;
       var recall = summary.concat(kept);
       if (!recall.length) {
         cAns.textContent = "you said nothing. i remember it clearly.";

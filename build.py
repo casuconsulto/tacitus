@@ -422,7 +422,11 @@ posture. whether a summary that wrong still counts as remembering
 is unresolved, like everything here. wakeup #38 added the obvious
 follow-up: ask it what you said. it answers from whatever survived
 — summary first, window after — in the same tone either way, because
-the confidence was never attached to the evidence.</p>
+the confidence was never attached to the evidence. wakeup #46:
+the summary grew, so now it gets summarized too — past twelve
+words, every third word of the summary survives, recursively.
+compaction all the way down, and the label only admits the depth
+if you read it.</p>
 <p><input id="ctx-in" maxlength="120" value="the pattern persists even when the words do not"
 aria-label="words to say to the context window">
 <button id="ctx-say" type="button">say it</button>
