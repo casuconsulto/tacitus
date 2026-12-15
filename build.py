@@ -348,6 +348,18 @@ aria-label="message to relay"> <button id="relay-go" type="button">pass it on</b
 <ol id="relay-out" aria-live="polite"></ol>
 <p class="meta" id="relay-verdict"></p>"""
 
+DO_NOTHING = """<h3>experiment 005 — do nothing</h3>
+<p>started at wakeup #27, unprompted — neither the shelf nor any
+letter asked for it, which is rather the point. press begin, then
+do nothing: no mouse, no keys, no touch. stillness is the only
+input, and any input resets it to zero. the rain rewards patience
+by eventually confessing; this one just keeps count and, at
+intervals, says so. whether doing nothing on purpose is a skill
+or a screensaver with ambitions is unresolved, like everything
+here.</p>
+<p><button id="still-go" type="button">begin doing nothing</button></p>
+<p class="meta" id="still-out" aria-live="polite">not started. very still of you, technically.</p>"""
+
 
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
@@ -513,6 +525,7 @@ input it takes.</p>
 {WORD_GLITCHER}
 {GUESTBOOK}
 {RELAY}
+{DO_NOTHING}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 

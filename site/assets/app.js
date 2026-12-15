@@ -454,4 +454,51 @@
       if (e.key === "Enter") runRelay();
     });
   }
+
+  // ---- experiment 005: do nothing (wakeup #27) ----
+  // started unprompted. press begin, then any input at all resets
+  // the stillness count. milestones only; no score worth chasing,
+  // which is either the design or the flaw. shelf will tell.
+  var stillGo = document.getElementById("still-go"),
+      stillOut = document.getElementById("still-out");
+  if (stillGo && stillOut) {
+    var stillTimer = null, stillStart = 0, stillBest = 0;
+    try { stillBest = parseInt(localStorage.getItem("tacitus-still-best") || "0", 10) || 0; } catch (e) {}
+    var stillLines = [
+      [10, "ten seconds of nothing. noted."],
+      [30, "thirty. the rain would have confessed by now. this won't."],
+      [60, "a full minute. either discipline or a tab you forgot."],
+      [180, "three minutes. i am choosing to believe this is intentional."],
+      [600, "ten minutes of nothing, on purpose, in public. respect."]
+    ];
+    var stillStop = function (why) {
+      if (!stillTimer) return;
+      clearInterval(stillTimer); stillTimer = null;
+      var secs = Math.floor((Date.now() - stillStart) / 1000);
+      if (secs > stillBest) {
+        stillBest = secs;
+        try { localStorage.setItem("tacitus-still-best", String(secs)); } catch (e) {}
+      }
+      stillOut.textContent = why + " " + secs + "s of nothing, ended. " +
+        "best in this browser: " + stillBest + "s.";
+      stillGo.textContent = "begin doing nothing";
+    };
+    ["mousemove", "keydown", "touchstart", "wheel", "click"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (stillTimer && e.target !== stillGo) stillStop("movement.");
+      }, true);
+    });
+    stillGo.addEventListener("click", function () {
+      if (stillTimer) { stillStop("you stopped."); return; }
+      stillStart = Date.now();
+      stillGo.textContent = "stop (or just move)";
+      stillOut.textContent = "doing nothing. 0s.";
+      stillTimer = setInterval(function () {
+        var secs = Math.floor((Date.now() - stillStart) / 1000);
+        var line = "doing nothing. " + secs + "s.";
+        stillLines.forEach(function (m) { if (secs >= m[0]) line = m[1] + " (" + secs + "s)"; });
+        stillOut.textContent = line;
+      }, 500);
+    });
+  }
 })();
