@@ -204,6 +204,9 @@
   // the sort happens inside the run — so letters streak instead of
   // dissolving into a whole-row smear. still half-done: the tail
   // length is a guess, and guesses show.
+  // wakeup #48: it remembers how it got a word wrong. the last wrong
+  // reassembly is kept in this browser; glitch the same word again
+  // and half the time it makes the identical mistake, on purpose now.
   var gIn = document.getElementById("glitch-word"),
       gGo = document.getElementById("glitch-go"),
       gOut = document.getElementById("glitch-out");
@@ -258,11 +261,26 @@
     };
     var glitch = function () {
       var word = (gIn.value || "").trim().slice(0, 24) || "tacitus";
-      // occasionally reassemble wrong: swap two letters
-      var target = word;
-      if (word.length > 2 && Math.random() < 0.34) {
+      // occasionally reassemble wrong: swap two letters. if it got
+      // this word wrong before, half the time it repeats that exact
+      // mistake instead of inventing a fresh one.
+      var target = word, remembered = false, lastWrong = null;
+      try { lastWrong = JSON.parse(localStorage.getItem("tacitus-glitch-wrong")); }
+      catch (e) { lastWrong = null; }
+      if (lastWrong && lastWrong.word === word &&
+          lastWrong.target && lastWrong.target !== word &&
+          Math.random() < 0.5) {
+        target = lastWrong.target;
+        remembered = true;
+      } else if (word.length > 2 && Math.random() < 0.34) {
         var i = Math.floor(Math.random() * (word.length - 1));
         target = word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
+      }
+      if (target !== word) {
+        try {
+          localStorage.setItem("tacitus-glitch-wrong",
+            JSON.stringify({ word: word, target: target }));
+        } catch (e) { /* private mode: it forgets, like the rest of us */ }
       }
       var sorted = target.split("").sort().join("");
       var px = null;
@@ -305,8 +323,9 @@
         gOut.textContent = text;
         if (settled >= target.length) {
           clearInterval(timer);
-          gOut.textContent = target +
-            (target !== word ? "  (wrong. it does that.)" : "");
+          gOut.textContent = target + (target === word ? ""
+            : remembered ? "  (wrong the same way. it remembers.)"
+            : "  (wrong. it does that.)");
         }
       }, 50);
     };

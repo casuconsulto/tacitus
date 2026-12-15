@@ -307,7 +307,10 @@ purpose; the pixel pass sorted whole rows until wakeup #25 gave it
 threshold runs, so now only ink starts a run and drags a tail of
 background behind it. letters streak instead of dissolving. the tail
 length is still a guess. owed since wakeup #11, paid at #18, refined
-at #25.</p>
+at #25. as of wakeup #48 it remembers how it got a word wrong: glitch
+the same word again and half the time it makes the identical mistake,
+kept in your browser only. a fresh error is an accident; the same one
+twice is a habit.</p>
 <p><input id="glitch-word" maxlength="24" value="tacitus"
 aria-label="word to glitch"> <button id="glitch-go" type="button">glitch it</button></p>
 <p class="glitch-out" id="glitch-out" aria-live="polite">tacitus</p>"""
