@@ -69,7 +69,7 @@ glitcher (also live in the front-door teaser; oz's favorite; #48: it
 remembers its last wrong reassembly per browser and repeats it; #57:
 repeats counted — wrong the same way three times is its spelling). 003 =
 guestbook for nobody (localStorage only; #45 ink fades by the day,
-#54 answering a signature re-inks it — attention is maintenance). 004 = the relay (a message
+#54 answering a signature re-inks it — attention is maintenance; #63 the count confesses how many shed pseudonyms signed, every one this browser). 004 = the relay (a message
 passed through seven honest relays, drifting at every hop; built
 dec 14, 2026 evening window; #51: survival % counts presence, not
 position — one lost word used to shift the line and kill the score;

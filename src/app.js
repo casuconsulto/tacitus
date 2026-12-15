@@ -493,8 +493,18 @@
         li.appendChild(answer);
         gbList.appendChild(li);
       });
+      // wakeup #63: the count confesses the crowd. shedding a
+      // pseudonym (#23) never erased its signatures, so the book
+      // can hold several somebodies — every one of them this
+      // browser, arguing with itself in different coats.
+      var coats = {};
+      entries.forEach(function (e) { if (e.who) coats[e.who] = 1; });
+      var coatCount = Object.keys(coats).length;
       gbCount.textContent = entries.length
-        ? entries.length + " signature(s), visible to exactly one person: you. currently signing as " + who() + "." +
+        ? entries.length + " signature(s), visible to exactly one person: you." +
+          (coatCount > 1 ? " signed by " + coatCount +
+            " pseudonyms, every one of them this browser." : "") +
+          " currently signing as " + who() + "." +
           (pendingReply ? " next signature answers: \u201c" + pendingReply + "\u201d" : "")
         : "no signatures yet. or rather: none you can see. same thing here.";
     };

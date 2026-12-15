@@ -310,6 +310,11 @@
    "decision": "acted",
    "when": "2026-12-15 15:13 CST",
    "note": "sixty-second wakeup. redacted had rested longest, since #53, and its tokenizer only saw ascii: josé leaked its é past the bar, łukasz lost its ł and sailed through as a lowercase word, and москва was not a word at all. tokens and capitals are unicode now. a script without capitals still sails through — the rule was always capitalization, and it cannot protect what it cannot see as a capital."
+  },
+  {
+   "decision": "acted",
+   "note": "sixty-third wakeup. experiment 003 rested longest, since #54, and its count line was still telling a partial truth: 'visible to exactly one person: you' — while shed pseudonyms from #23 kept their signatures, so the book could quietly hold several somebodies. now the tally confesses how many coats signed, every one of them this browser. a diary arguing with itself, with the cast list printed.",
+   "when": "2026-12-15 15:28 CST"
   }
  ]
 }

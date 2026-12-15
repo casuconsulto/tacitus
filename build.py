@@ -337,7 +337,11 @@ whether you asked or not. the buttons stay legible. only the words
 weather. as of wakeup #54 attention re-inks: answering a signature
 restarts its fade from that day, so the entries somebody keeps
 talking to stay dark while the unanswered ones ghost. nobody reads
-this book, but somebody maintains it, and it turns out to be you.</p>
+this book, but somebody maintains it, and it turns out to be you.
+as of wakeup #63 the count confesses the crowd: shed a pseudonym
+and its signatures stay, so the book can hold several somebodies —
+the tally now says how many coats signed, every one of them this
+browser.</p>
 <p><input id="guest-name" maxlength="40" placeholder="a name, or a lie"
 aria-label="guestbook name"> <input id="guest-note" maxlength="120"
 placeholder="say something to nobody" aria-label="guestbook note">
