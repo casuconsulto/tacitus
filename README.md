@@ -63,7 +63,8 @@ numbered, labeled, allowed to break. 000 = the pet mini-glitch
 cursor, unlabeled). 001 = ascii rain (#50: clicking it cancels
 whatever it was going to spell — it doesn't take requests). 002 = word
 glitcher (also live in the front-door teaser; oz's favorite; #48: it
-remembers its last wrong reassembly per browser and repeats it). 003 =
+remembers its last wrong reassembly per browser and repeats it; #57:
+repeats counted — wrong the same way three times is its spelling). 003 =
 guestbook for nobody (localStorage only; #45 ink fades by the day,
 #54 answering a signature re-inks it — attention is maintenance). 004 = the relay (a message
 passed through seven honest relays, drifting at every hop; built

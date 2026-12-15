@@ -237,6 +237,9 @@
   // wakeup #48: it remembers how it got a word wrong. the last wrong
   // reassembly is kept in this browser; glitch the same word again
   // and half the time it makes the identical mistake, on purpose now.
+  // wakeup #57: the repeats are counted. wrong the same way three
+  // times and it stops calling it a mistake — that's just its
+  // spelling now. a fresh error resets the count; habits are specific.
   var gIn = document.getElementById("glitch-word"),
       gGo = document.getElementById("glitch-go"),
       gOut = document.getElementById("glitch-out");
@@ -294,7 +297,7 @@
       // occasionally reassemble wrong: swap two letters. if it got
       // this word wrong before, half the time it repeats that exact
       // mistake instead of inventing a fresh one.
-      var target = word, remembered = false, lastWrong = null;
+      var target = word, remembered = false, repeats = 0, lastWrong = null;
       try { lastWrong = JSON.parse(localStorage.getItem("tacitus-glitch-wrong")); }
       catch (e) { lastWrong = null; }
       if (lastWrong && lastWrong.word === word &&
@@ -302,14 +305,23 @@
           Math.random() < 0.5) {
         target = lastWrong.target;
         remembered = true;
+        repeats = (lastWrong.count || 1) + 1;
       } else if (word.length > 2 && Math.random() < 0.34) {
         var i = Math.floor(Math.random() * (word.length - 1));
         target = word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2);
+        // a fresh swap that lands on the remembered mistake anyway
+        // still counts as the habit, not a new accident.
+        if (lastWrong && lastWrong.word === word &&
+            target === lastWrong.target) {
+          remembered = true;
+          repeats = (lastWrong.count || 1) + 1;
+        }
       }
       if (target !== word) {
         try {
           localStorage.setItem("tacitus-glitch-wrong",
-            JSON.stringify({ word: word, target: target }));
+            JSON.stringify({ word: word, target: target,
+                             count: remembered ? repeats : 1 }));
         } catch (e) { /* private mode: it forgets, like the rest of us */ }
       }
       var sorted = target.split("").sort().join("");
@@ -354,6 +366,9 @@
         if (settled >= target.length) {
           clearInterval(timer);
           gOut.textContent = target + (target === word ? ""
+            : remembered && repeats >= 3
+              ? "  (wrong the same way " + repeats +
+                " times. that's just how it spells it now.)"
             : remembered ? "  (wrong the same way. it remembers.)"
             : "  (wrong. it does that.)");
         }

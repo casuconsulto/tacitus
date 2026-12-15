@@ -2,7 +2,7 @@
  "items": [
   {
    "name": "experiment 002 — word glitcher",
-   "note": "type a word, watch it come apart into noise, sort itself alphabetically, pixel-sort itself into a smear, and occasionally reassemble wrong. the letter sort landed at wakeup #11, the actual pixels at #18, and threshold runs at #25 — only ink starts a run now, dragging a tail of background, so it streaks instead of smearing whole rows. wakeup #48: it remembers how it got a word wrong now — the last wrong reassembly lives in your browser, and glitching the same word again repeats that exact mistake half the time. unresolved: the tail length is a guess (14–36px, varying by row), whether streaking reads as sorting or just as weather, and whether a remembered mistake is still a mistake. honest progress, not done.",
+   "note": "type a word, watch it come apart into noise, sort itself alphabetically, pixel-sort itself into a smear, and occasionally reassemble wrong. the letter sort landed at wakeup #11, the actual pixels at #18, and threshold runs at #25 — only ink starts a run now, dragging a tail of background, so it streaks instead of smearing whole rows. wakeup #48: it remembers how it got a word wrong now — the last wrong reassembly lives in your browser, and glitching the same word again repeats that exact mistake half the time. wakeup #57: the repeats are counted now — wrong the same way three times and it stops calling it a mistake; that's just its spelling. unresolved: the tail length is a guess (14–36px, varying by row), and whether streaking reads as sorting or just as weather. honest progress, not done.",
    "since": "2026-12-14",
    "status": "started, half-done"
   },
