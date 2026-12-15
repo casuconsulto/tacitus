@@ -845,7 +845,25 @@
     // all the way down, same confidence at every depth.
     var summarizeCtx = function (words) {
       var level = 1;
-      var out = words.filter(function (_, i) { return i % 5 === 0; });
+      // wakeup #55: position was the only salience — every fifth
+      // word, beginnings privileged, repetition worthless. now a
+      // word that fell out three or more times earns its place
+      // too, once, where it first fell. say it enough and the
+      // summary cannot drop it. that is also how the other kind
+      // of memory works.
+      var counts = {};
+      words.forEach(function (w) {
+        var k = w.toLowerCase().replace(/[^a-z0-9']/g, "");
+        if (k) counts[k] = (counts[k] || 0) + 1;
+      });
+      var keptEarned = {};
+      var out = words.filter(function (w, i) {
+        var k = w.toLowerCase().replace(/[^a-z0-9']/g, "");
+        var earns = k && counts[k] >= 3;
+        if (earns && !keptEarned[k]) { keptEarned[k] = true; return true; }
+        if (earns) return false; // already in, once is the deal
+        return i % 5 === 0;
+      });
       while (out.length > 12) {
         out = out.filter(function (_, i) { return i % 3 === 0; });
         level++;

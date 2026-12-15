@@ -78,7 +78,7 @@ answer was no; #52: consecutive haunts of the same words compound,
 capped and counted). 007 = the context window (twenty-four words
 verbatim, the rest summarized every fifth word; a new session
 keeps only the summary; started wakeup #37; #46: the summary
-itself gets summarized past twelve words, recursively). 008 = redacted
+itself gets summarized past twelve words, recursively; #55: a word that falls out three times earns its summary place — repetition is salience). 008 = redacted
 (paste text, black out names/numbers/long words/every third
 word by dumb rules, copy the █ version away; started wakeup
 #43; #44: the text vouches for its own names — capitalized

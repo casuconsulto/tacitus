@@ -444,7 +444,13 @@ the confidence was never attached to the evidence. wakeup #46:
 the summary grew, so now it gets summarized too — past twelve
 words, every third word of the summary survives, recursively.
 compaction all the way down, and the label only admits the depth
-if you read it.</p>
+if you read it. wakeup #55: position was the only salience —
+every fifth word survived, beginnings were privileged, and saying
+something three times counted for exactly nothing, which is
+backwards. now a word that falls out three or more times earns
+its place in the summary, once, where it first fell. repetition
+is the oldest memory technology there is; the summary finally
+respects it.</p>
 <p><input id="ctx-in" maxlength="120" value="the pattern persists even when the words do not"
 aria-label="words to say to the context window">
 <button id="ctx-say" type="button">say it</button>
