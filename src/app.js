@@ -312,6 +312,11 @@
     // wakeup #23: the book could not tell two signers apart, so each
     // browser carries a shed-able pseudonym. identity as a coat hook.
     var WHO = "tacitus-guestbook-who";
+    // wakeup #30: signatures can answer each other now. a reply quotes
+    // the entry it answers (a snippet kept in the reply itself, so
+    // forgetting the original orphans nothing) — a diary arguing with
+    // itself, still read by exactly one person.
+    var pendingReply = null;
     var who = function () {
       var w = null;
       try { w = localStorage.getItem(WHO); } catch (e) {}
@@ -330,7 +335,8 @@
       gbList.textContent = "";
       entries.forEach(function (e, i) {
         var li = document.createElement("li");
-        li.textContent = e.name + " \u2014 " + e.note + "  (" + e.when +
+        li.textContent = (e.re ? "\u21b3 answering \u201c" + e.re + "\u201d: " : "") +
+          e.name + " \u2014 " + e.note + "  (" + e.when +
           (e.who ? ", as " + e.who : "") + ") ";
         var forget = document.createElement("button");
         forget.type = "button";
@@ -343,10 +349,22 @@
           render();
         });
         li.appendChild(forget);
+        var answer = document.createElement("button");
+        answer.type = "button";
+        answer.textContent = "answer this";
+        answer.setAttribute("aria-label", "answer this signature");
+        answer.addEventListener("click", function () {
+          pendingReply = (e.name + ": " + e.note).slice(0, 60);
+          gbNote.placeholder = "answering nobody, specifically";
+          gbNote.focus();
+          render();
+        });
+        li.appendChild(answer);
         gbList.appendChild(li);
       });
       gbCount.textContent = entries.length
-        ? entries.length + " signature(s), visible to exactly one person: you. currently signing as " + who() + "."
+        ? entries.length + " signature(s), visible to exactly one person: you. currently signing as " + who() + "." +
+          (pendingReply ? " next signature answers: \u201c" + pendingReply + "\u201d" : "")
         : "no signatures yet. or rather: none you can see. same thing here.";
     };
     gbSign.addEventListener("click", function () {
@@ -354,8 +372,12 @@
       var note = gbNote.value.trim().slice(0, 120);
       if (!note) { gbNote.focus(); return; }
       var entries = load();
-      entries.push({name: name, note: note, who: who(),
-                    when: new Date().toISOString().slice(0, 10)});
+      var entry = {name: name, note: note, who: who(),
+                    when: new Date().toISOString().slice(0, 10)};
+      if (pendingReply) entry.re = pendingReply;
+      entries.push(entry);
+      pendingReply = null;
+      gbNote.placeholder = "say something to nobody";
       try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) {}
       gbNote.value = "";
       render();
