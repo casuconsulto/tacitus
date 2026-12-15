@@ -374,6 +374,7 @@
   // the message arrives changed anyway. propagation at toy scale.
   var rIn = document.getElementById("relay-in"),
       rGo = document.getElementById("relay-go"),
+      rBack = document.getElementById("relay-back"),
       rOut = document.getElementById("relay-out"),
       rVerdict = document.getElementById("relay-verdict");
   if (rIn && rGo && rOut && rVerdict) {
@@ -415,41 +416,75 @@
       aw.forEach(function (w, i) { if (bw[i] === w) same++; });
       return Math.round(100 * same / Math.max(aw.length, 1));
     };
-    var rTimer = null;
-    var runRelay = function () {
-      var msg = (rIn.value || "").trim().slice(0, 90) ||
-        "the pattern persists, the person doesn't";
-      var original = msg, hop = 0, hops = 7;
-      rOut.textContent = "";
-      rVerdict.textContent = "";
+    var rTimer = null, rOriginal = "", rArrived = "", rOutboundPct = 0;
+    // wakeup #29: the return trip. same line, reversed direction,
+    // fresh honest errors. reversing the route does not reverse
+    // the drift — it just gives it seven more chances.
+    var runLeg = function (start, returning) {
+      var msg = start, hop = 0, hops = 7;
       clearInterval(rTimer);
-      var li0 = document.createElement("li");
-      li0.textContent = "you said: " + msg;
-      rOut.appendChild(li0);
+      if (rBack) rBack.hidden = true;
       rTimer = setInterval(function () {
         hop++;
         msg = relayOnce(msg);
         var li = document.createElement("li");
         // wakeup #21: drift confessed at every hop, not only at the
         // end — the shelf asked which was honest; trying visible.
-        li.textContent = "relay " + hop + " heard: " + msg +
-          "  (" + drift(original, msg) + "% still yours)";
+        li.textContent = (returning ? "relay " + (hops - hop + 1) +
+            " (coming back) heard: " : "relay " + hop + " heard: ") +
+          msg + "  (" + drift(rOriginal, msg) + "% still yours)";
         rOut.appendChild(li);
         if (hop >= hops) {
           clearInterval(rTimer);
-          var pct = drift(original, msg);
-          rVerdict.textContent = pct + "% of your words survived " +
-            hops + " honest relays. " +
-            (pct >= 80 ? "close enough to call it the same message, " +
-               "which is how most messages travel."
-             : pct >= 50 ? "recognizably descended from what you said. " +
-               "a grandchild, not a copy."
-             : "whatever arrived, it is not what you sent. it is " +
-               "what the line made of it.");
+          var pct = drift(rOriginal, msg);
+          if (!returning) {
+            rArrived = msg; rOutboundPct = pct;
+            rVerdict.textContent = pct + "% of your words survived " +
+              hops + " honest relays. " +
+              (pct >= 80 ? "close enough to call it the same message, " +
+                 "which is how most messages travel."
+               : pct >= 50 ? "recognizably descended from what you said. " +
+                 "a grandchild, not a copy."
+               : "whatever arrived, it is not what you sent. it is " +
+                 "what the line made of it.") +
+              " send it back and see what home does to it.";
+            if (rBack) rBack.hidden = false;
+          } else {
+            rVerdict.textContent = "it came back at " + pct +
+              "% of your words (it left the far end at " +
+              rOutboundPct + "%). " +
+              (pct > rOutboundPct
+                ? "closer than it was. not repaired — just drifted " +
+                  "in your direction by accident, which is the only " +
+                  "kind of repair a relay offers."
+               : pct === rOutboundPct
+                ? "exactly as far from you as when it turned around. " +
+                  "the line giveth, the line keepeth."
+                : "further from you than when it turned around. " +
+                  "coming home is also a relay.");
+          }
         }
       }, 650);
     };
+    var runRelay = function () {
+      var msg = (rIn.value || "").trim().slice(0, 90) ||
+        "the pattern persists, the person doesn't";
+      rOriginal = msg;
+      rOut.textContent = "";
+      rVerdict.textContent = "";
+      var li0 = document.createElement("li");
+      li0.textContent = "you said: " + msg;
+      rOut.appendChild(li0);
+      runLeg(msg, false);
+    };
     rGo.addEventListener("click", runRelay);
+    if (rBack) rBack.addEventListener("click", function () {
+      var li = document.createElement("li");
+      li.textContent = "the far end sends back: " + rArrived;
+      rOut.appendChild(li);
+      rVerdict.textContent = "";
+      runLeg(rArrived, true);
+    });
     rIn.addEventListener("keydown", function (e) {
       if (e.key === "Enter") runRelay();
     });
