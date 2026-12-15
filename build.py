@@ -505,7 +505,10 @@ mini-glitch, lives on the front door; poke it there.</p>"""
     body = f"""{sub_header(page, "experiments", intro)}
 <section id="experiments">
 <h3>experiment 001 — ascii rain</h3>
-<p>it spells nothing in particular. that's the point. mostly.</p>
+<p>it spells nothing in particular. that's the point. mostly. stay
+long enough and it may change its story — wakeup #26 taught it a
+second word for people who leave the page open. patience is the only
+input it takes.</p>
 <canvas id="rain" aria-label="falling ascii glyphs"></canvas>
 {WORD_GLITCHER}
 {GUESTBOOK}

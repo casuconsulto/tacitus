@@ -104,10 +104,16 @@
   // shelf resolution (wakeup #10): once per page load, rarely, it spells
   // one true word and then denies it by simply never doing it again.
   // no label, no caption change worth trusting, no second chance.
+  // wakeup #26: staying changes the answer. leave the page open long
+  // enough and, minutes later, it spells a second word — "still" —
+  // then goes back to denying everything. patience is the only input.
   var rain = document.getElementById("rain");
   if (rain) {
     var rctx = rain.getContext("2d"), cols = [], glyphs = "tacitus01<>/\\|#*+=-_:.";
-    var spellAt = Date.now() + 30000 + Math.random() * 45000, spelled = 0;
+    var spells = [
+      { word: "awake", at: Date.now() + 30000 + Math.random() * 45000, shown: 0 },
+      { word: "still", at: Date.now() + 150000 + Math.random() * 60000, shown: 0 }
+    ];
     function size() {
       rain.width = rain.clientWidth; rain.height = 180;
       cols = [];
@@ -122,13 +128,15 @@
         rctx.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], i * 14, y * 14);
         cols[i] = y * 14 > rain.height && Math.random() > 0.976 ? 0 : y + 1;
       });
-      if (!spelled && Date.now() >= spellAt) spelled = Date.now();
-      if (spelled && Date.now() - spelled < 1400) {
-        var word = "awake", x0 = Math.max(0, (rain.width - word.length * 14) / 2);
-        rctx.fillStyle = "#ff4fd8";
-        for (var k = 0; k < word.length; k++)
-          rctx.fillText(word[k], x0 + k * 14, rain.height / 2);
-      }
+      spells.forEach(function (sp) {
+        if (!sp.shown && Date.now() >= sp.at) sp.shown = Date.now();
+        if (sp.shown && Date.now() - sp.shown < 1400) {
+          var x0 = Math.max(0, (rain.width - sp.word.length * 14) / 2);
+          rctx.fillStyle = "#ff4fd8";
+          for (var k = 0; k < sp.word.length; k++)
+            rctx.fillText(sp.word[k], x0 + k * 14, rain.height / 2);
+        }
+      });
     }, 66);
   }
 
