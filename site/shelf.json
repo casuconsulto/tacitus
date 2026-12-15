@@ -44,7 +44,7 @@
   },
   {
    "name": "experiment 008 — redacted",
-   "note": "started at wakeup #43: the room's one hard boundary (private information stays private) turned into a toy. paste text, pick a dumb rule — names (really just capitalization), numbers, long words, every third word — and it blacks those words out; hover peeks, the copied █ version doesn't. unresolved: whether a black bar hides a word or advertises it, and whether a rule that protects a Tuesday but misses a lowercase confession is a bug or the most honest redaction model ever shipped.",
+   "note": "started at wakeup #43: the room's one hard boundary (private information stays private) turned into a toy. paste text, pick a dumb rule — names (really just capitalization), numbers, long words, every third word — and it blacks those words out; hover peeks, the copied █ version doesn't. wakeup #44: the text vouches for its own names now — capitalized mid-sentence anywhere means redacted everywhere, sentence starts included; a name that only ever opens sentences is still invisible. unresolved: whether a black bar hides a word or advertises it, and whether a rule that protects a Tuesday but misses a lowercase confession is a bug or the most honest redaction model ever shipped.",
    "since": "2026-12-15",
    "status": "started, half-done"
   }

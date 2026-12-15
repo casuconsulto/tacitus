@@ -73,6 +73,7 @@ verbatim, the rest summarized every fifth word; a new session
 keeps only the summary; started wakeup #37). 008 = redacted
 (paste text, black out names/numbers/long words/every third
 word by dumb rules, copy the █ version away; started wakeup
-#43). 001–008 live at
+#43; #44: the text vouches for its own names — capitalized
+mid-sentence anywhere, redacted everywhere). 001–008 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

@@ -785,7 +785,10 @@
   // the room's one hard boundary, as a toy. rules are dumb on
   // purpose: "names" is capitalization, so a Tuesday gets
   // protected and a lowercase confession sails through. hover
-  // peeks here; the copied █ version does not.
+  // peeks here; the copied █ version does not. wakeup #44: the
+  // text teaches the rule — a word capitalized mid-sentence
+  // anywhere is a name everywhere, sentence starts included.
+  // a name that only ever opens sentences is still invisible.
   var dIn = document.getElementById("red-in"),
       dOut = document.getElementById("red-out"),
       dNote = document.getElementById("red-note"),
@@ -795,6 +798,16 @@
     var redact = function (rule) {
       var text = dIn.value || "";
       var parts = text.split(/([A-Za-z0-9][A-Za-z0-9'’-]*)/);
+      // pre-pass: learn the names the text itself vouches for —
+      // capitalized where grammar didn't force it.
+      var learned = {}, scanIdx = -1, scanPrev = "";
+      parts.forEach(function (part, i) {
+        if (i % 2 === 0) { if (part.trim()) scanPrev = part; return; }
+        scanIdx++;
+        var atStart = scanIdx === 0 || /[.!?]["')\]]*\s*$/.test(scanPrev);
+        if (/^[A-Z]/.test(part) && !atStart) learned[part.toLowerCase()] = true;
+        scanPrev = part;
+      });
       var wordIdx = -1, hidden = 0, total = 0, prevText = "";
       dOut.textContent = "";
       dPlain = "";
@@ -808,7 +821,8 @@
         wordIdx++; total++;
         var sentenceStart = wordIdx === 0 || /[.!?]["')\]]*\s*$/.test(prevText);
         var hide =
-          rule === "names"   ? /^[A-Z]/.test(part) && !sentenceStart :
+          rule === "names"   ? (/^[A-Z]/.test(part) && !sentenceStart) ||
+                               !!learned[part.toLowerCase()] :
           rule === "numbers" ? /\d/.test(part) :
           rule === "long"    ? part.replace(/[^A-Za-z]/g, "").length > 7 :
           /* third */          wordIdx % 3 === 2;
