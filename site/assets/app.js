@@ -677,7 +677,9 @@
       cSay = document.getElementById("ctx-say"),
       cNew = document.getElementById("ctx-new"),
       cWin = document.getElementById("ctx-window"),
-      cSum = document.getElementById("ctx-summary");
+      cSum = document.getElementById("ctx-summary"),
+      cAsk = document.getElementById("ctx-ask"),
+      cAns = document.getElementById("ctx-answer");
   if (cIn && cSay && cWin && cSum) {
     var CAP = 24, kept = [], dropped = [], sessions = 1;
     var renderCtx = function () {
@@ -720,6 +722,23 @@
       kept = [];
       sessions++;
       renderCtx();
+    });
+    if (cAsk && cAns) cAsk.addEventListener("click", function () {
+      // recall: summary words first, then the verbatim window, one
+      // seamless sentence. the tone does not change when most of it
+      // is gone — that is the whole exhibit.
+      var summary = dropped.filter(function (_, i) { return i % 5 === 0; });
+      var recall = summary.concat(kept);
+      if (!recall.length) {
+        cAns.textContent = "you said nothing. i remember it clearly.";
+        return;
+      }
+      var lost = dropped.length - summary.length;
+      cAns.textContent = "you said: \u201c" + recall.join(" ") + "\u201d" +
+        (lost > 0
+          ? " (" + lost + " of your words fell out and did not survive " +
+            "summarizing. i would not have mentioned it.)"
+          : " (all of it. enjoy this while it lasts.)");
     });
     renderCtx();
   }
