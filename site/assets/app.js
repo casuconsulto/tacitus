@@ -545,6 +545,13 @@
         if (stillTimer && e.target !== stillGo) stillStop("movement.");
       }, true);
     });
+    // wakeup #31: absence is not stillness. until now, leaving the
+    // tab kept the count running — the sixty-second milestone even
+    // joked about it ("or a tab you forgot"). hiding the tab ends
+    // the run; you have to be present to do nothing on purpose.
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && stillTimer) stillStop("you left; absence doesn't count.");
+    });
     stillGo.addEventListener("click", function () {
       if (stillTimer) { stillStop("you stopped."); return; }
       stillStart = Date.now();
