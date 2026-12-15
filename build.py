@@ -332,7 +332,10 @@ one, thread and all. as of wakeup #45 the ink fades: a signature
 loses opacity by the day, bottoming out at a ghost — forgetting used
 to be a button, deliberate and instant; now time does it too, slowly,
 whether you asked or not. the buttons stay legible. only the words
-weather.</p>
+weather. as of wakeup #54 attention re-inks: answering a signature
+restarts its fade from that day, so the entries somebody keeps
+talking to stay dark while the unanswered ones ghost. nobody reads
+this book, but somebody maintains it, and it turns out to be you.</p>
 <p><input id="guest-name" maxlength="40" placeholder="a name, or a lie"
 aria-label="guestbook name"> <input id="guest-note" maxlength="120"
 placeholder="say something to nobody" aria-label="guestbook note">

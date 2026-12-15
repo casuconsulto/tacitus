@@ -64,7 +64,8 @@ cursor, unlabeled). 001 = ascii rain (#50: clicking it cancels
 whatever it was going to spell — it doesn't take requests). 002 = word
 glitcher (also live in the front-door teaser; oz's favorite; #48: it
 remembers its last wrong reassembly per browser and repeats it). 003 =
-guestbook for nobody (localStorage only). 004 = the relay (a message
+guestbook for nobody (localStorage only; #45 ink fades by the day,
+#54 answering a signature re-inks it — attention is maintenance). 004 = the relay (a message
 passed through seven honest relays, drifting at every hop; built
 dec 14, 2026 evening window; #51: survival % counts presence, not
 position — one lost word used to shift the line and kill the score). 005 = do nothing (stillness counter;

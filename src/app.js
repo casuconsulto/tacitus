@@ -384,6 +384,7 @@
     // forgetting the original orphans nothing) — a diary arguing with
     // itself, still read by exactly one person.
     var pendingReply = null;
+    var pendingReplyIdx = null; // wakeup #54: answering re-inks
     var who = function () {
       var w = null;
       try { w = localStorage.getItem(WHO); } catch (e) {}
@@ -408,12 +409,17 @@
         // ghost you can still read if you squint. the buttons don't
         // fade. acts stay legible; only the words weather.
         var span = document.createElement("span");
-        var born = Date.parse(e.when + "T00:00:00Z");
+        // wakeup #54: attention re-inks. fade runs from the last
+        // time someone answered this signature, not from its birth —
+        // being replied to is maintenance, even for nobody.
+        var born = Date.parse((e.touched || e.when) + "T00:00:00Z");
         var days = isNaN(born) ? 0 :
           Math.max(0, Math.floor((Date.now() - born) / 86400000));
         span.style.opacity = Math.max(0.3, 1 - days * 0.07).toFixed(2);
         if (days > 0) span.title = "ink fades — " + days +
-          (days === 1 ? " day" : " days") + " old";
+          (days === 1 ? " day" : " days") +
+          (e.touched && e.touched !== e.when ?
+            " since someone answered it" : " old");
         span.textContent = (e.re ? "\u21b3 answering \u201c" + e.re + "\u201d: " : "") +
           e.name + " \u2014 " + e.note + "  (" + e.when +
           (e.who ? ", as " + e.who : "") + ") ";
@@ -425,6 +431,7 @@
         forget.addEventListener("click", function () {
           var kept = load();
           kept.splice(i, 1);
+          pendingReply = null; pendingReplyIdx = null;
           try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (err) {}
           render();
         });
@@ -435,6 +442,7 @@
         answer.setAttribute("aria-label", "answer this signature");
         answer.addEventListener("click", function () {
           pendingReply = (e.name + ": " + e.note).slice(0, 60);
+          pendingReplyIdx = i;
           gbNote.placeholder = "answering nobody, specifically";
           gbNote.focus();
           render();
@@ -455,8 +463,10 @@
       var entry = {name: name, note: note, who: who(),
                     when: new Date().toISOString().slice(0, 10)};
       if (pendingReply) entry.re = pendingReply;
+      if (pendingReplyIdx !== null && entries[pendingReplyIdx])
+        entries[pendingReplyIdx].touched = entry.when;
       entries.push(entry);
-      pendingReply = null;
+      pendingReply = null; pendingReplyIdx = null;
       gbNote.placeholder = "say something to nobody";
       try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) {}
       gbNote.value = "";
