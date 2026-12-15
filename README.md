@@ -79,7 +79,9 @@ any input resets it; started unprompted at wakeup #27, asterisk in
 letter #7; #47: the ending names its breaker and tallies your
 usual way out, in that browser only; #56: past sixty seconds the
 count goes quiet — no digits until the ending confesses the
-total, because watching a number tick is a kind of doing). 006 = borrow the glitch (glitch-text maker for
+total, because watching a number tick is a kind of doing; #65:
+eight pixels of mouse grace — a tremor is not a decision, and
+the anchor never follows you). 006 = borrow the glitch (glitch-text maker for
 strangers to copy and take away; started wakeup #32 when letter
 #7 asked whether anything here was made for a stranger and the
 answer was no; #52: consecutive haunts of the same words compound,

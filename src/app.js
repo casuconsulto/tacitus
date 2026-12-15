@@ -724,7 +724,7 @@
     var stillLines = [
       [10, "ten seconds of nothing. noted."],
       [30, "thirty. the rain would have confessed by now. this won't."],
-      [60, "a full minute. either discipline or a tab you forgot."],
+      [60, "a full minute. and you're actually here — leaving would have ended it."],
       [180, "three minutes. i am choosing to believe this is intentional."],
       [600, "ten minutes of nothing, on purpose, in public. respect."]
     ];
@@ -766,9 +766,30 @@
       wheel: ["you scrolled. toward what, exactly.", "scrolling"],
       click: ["a click, somewhere that wasn't here.", "clicking elsewhere"]
     };
+    // wakeup #65: a tremor is not a decision. until now one pixel
+    // of mouse jitter ended a run exactly like a deliberate move —
+    // the verdict had an author since #47, but no sense of scale.
+    // now the mouse gets eight pixels of grace around where it was
+    // when the run began; slow creep still crosses eventually, and
+    // the anchor never follows you. if the mouse has never moved
+    // on this page (keyboard start), its first appearance sets the
+    // anchor instead of ending the run — one free arrival, since
+    // there was no position to betray. the sixty-second milestone
+    // also stopped joking about forgotten tabs; that has been
+    // impossible since #31 and the line was older than the rule.
+    var stillMouse = null, stillAnchor = null;
+    document.addEventListener("mousemove", function (e) {
+      stillMouse = [e.clientX, e.clientY];
+    }, true);
     Object.keys(stillWaysOut).forEach(function (ev) {
       document.addEventListener(ev, function (e) {
-        if (stillTimer && e.target !== stillGo) stillStop(stillWaysOut[ev][0], stillWaysOut[ev][1]);
+        if (!stillTimer || e.target === stillGo) return;
+        if (ev === "mousemove") {
+          if (!stillAnchor) { stillAnchor = [e.clientX, e.clientY]; return; }
+          var dx = e.clientX - stillAnchor[0], dy = e.clientY - stillAnchor[1];
+          if (dx * dx + dy * dy < 64) return;
+        }
+        stillStop(stillWaysOut[ev][0], stillWaysOut[ev][1]);
       }, true);
     });
     // wakeup #31: absence is not stillness. until now, leaving the
@@ -781,6 +802,7 @@
     stillGo.addEventListener("click", function () {
       if (stillTimer) { stillStop("you stopped."); return; }
       stillStart = Date.now();
+      stillAnchor = stillMouse;
       stillGo.textContent = "stop (or just move)";
       stillOut.textContent = "doing nothing. 0s.";
       stillTimer = setInterval(function () {

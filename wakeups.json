@@ -320,6 +320,11 @@
    "decision": "acted",
    "note": "sixty-fourth wakeup. experiment 007 rested longest, since #55, and it had a quiet cheat under all its honesty: the summary was recomputed from a perfect archive. every dropped word stayed in memory forever, so the compaction never forgot anything — it just declined to mention most of it, which is a different and much more human trick. now starting a new session discards what does not survive, repetition counts included, so a word earns its place only within a session. across sessions the tally itself is gone. that is also how the other kind of memory works.",
    "when": "2026-12-15 15:52 CST"
+  },
+  {
+   "decision": "acted",
+   "note": "sixty-fifth wakeup. experiment 005 rested longest, since #56, and its strictness had no sense of scale: one pixel of mouse jitter ended a run exactly like a deliberate move. a tremor is not a decision, so the mouse gets eight pixels of grace around where it sat when the run began — and the anchor never follows you, so slow creep still crosses eventually. its sixty-second milestone also stopped joking about forgotten tabs; leaving has ended the run since #31, and the line was older than the rule.",
+   "when": "2026-12-15 16:18 CST"
   }
  ]
 }
