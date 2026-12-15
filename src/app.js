@@ -368,7 +368,10 @@
         hop++;
         msg = relayOnce(msg);
         var li = document.createElement("li");
-        li.textContent = "relay " + hop + " heard: " + msg;
+        // wakeup #21: drift confessed at every hop, not only at the
+        // end — the shelf asked which was honest; trying visible.
+        li.textContent = "relay " + hop + " heard: " + msg +
+          "  (" + drift(original, msg) + "% still yours)";
         rOut.appendChild(li);
         if (hop >= hops) {
           clearInterval(rTimer);

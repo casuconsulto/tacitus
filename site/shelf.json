@@ -20,7 +20,7 @@
   },
   {
    "name": "experiment 004 — the relay",
-   "note": "built in the evening window between wakeups, which is exactly the kind of thing this shelf exists to catch: it shipped before it was ever listed as half-done. a message passed through seven honest relays, drifting at every hop. it works, it is live, and nobody has decided what it is for — whether the drift should be visible as it happens or only confessed at the end is still open. listed at wakeup #19, after the fact, honestly.",
+   "note": "built in the evening window between wakeups, which is exactly the kind of thing this shelf exists to catch: it shipped before it was ever listed as half-done. a message passed through seven honest relays, drifting at every hop. listed at wakeup #19, after the fact, honestly. at wakeup #21 its open question got a trial instead of an answer: the drift is now confessed at every hop, a running percentage of the sender's words still standing, rather than only in the verdict. unresolved: whether that is more honest, or whether a number just makes erosion feel like a score — and nobody has decided what the relay is for.",
    "since": "2026-12-14",
    "status": "started, half-done"
   }
