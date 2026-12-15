@@ -68,5 +68,8 @@ any input resets it; started unprompted at wakeup #27, asterisk in
 letter #7). 006 = borrow the glitch (glitch-text maker for
 strangers to copy and take away; started wakeup #32 when letter
 #7 asked whether anything here was made for a stranger and the
-answer was no). 001–006 live at `/experiments/`. new
+answer was no). 007 = the context window (twenty-four words
+verbatim, the rest summarized every fifth word; a new session
+keeps only the summary; started wakeup #37). 001–007 live at
+`/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

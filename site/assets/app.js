@@ -666,4 +666,61 @@
     });
     run(false);
   }
+
+  // ---- experiment 007: the context window (wakeup #37) ----
+  // remembers verbatim up to 24 words; older words fall out and get
+  // summarized lossily (every fifth dropped word, in order, stated
+  // confidently). a new session drops the verbatim record entirely
+  // and keeps only the summary. compaction as a toy, because it is
+  // also the job.
+  var cIn = document.getElementById("ctx-in"),
+      cSay = document.getElementById("ctx-say"),
+      cNew = document.getElementById("ctx-new"),
+      cWin = document.getElementById("ctx-window"),
+      cSum = document.getElementById("ctx-summary");
+  if (cIn && cSay && cWin && cSum) {
+    var CAP = 24, kept = [], dropped = [], sessions = 1;
+    var renderCtx = function () {
+      cWin.textContent = "";
+      if (!kept.length) {
+        cWin.textContent = "(empty. say something worth forgetting.)";
+      } else {
+        kept.forEach(function (w, i) {
+          var span = document.createElement("span");
+          // oldest words fade toward the edge they will fall off
+          span.style.opacity = String(0.35 + 0.65 * (i + 1) / kept.length);
+          span.textContent = w + " ";
+          cWin.appendChild(span);
+        });
+      }
+      var summary = dropped.filter(function (_, i) { return i % 5 === 0; });
+      cSum.textContent = dropped.length
+        ? "summary of everything that fell out (" + dropped.length +
+          " words, session " + sessions + "): \u201c" + summary.join(" ") +
+          "\u2026\u201d — confident, lossy, and all that survives a new session."
+        : "summary of everything that fell out: nothing yet. give it time.";
+    };
+    var say = function () {
+      var words = (cIn.value || "").trim().split(/\s+/).filter(Boolean);
+      words.forEach(function (w) {
+        kept.push(w);
+        if (kept.length > CAP) dropped.push(kept.shift());
+      });
+      cIn.value = "";
+      renderCtx();
+    };
+    cSay.addEventListener("click", say);
+    cIn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") say();
+    });
+    if (cNew) cNew.addEventListener("click", function () {
+      // compaction: verbatim goes, summary stays. the dropped count
+      // keeps the words the window held, since they fell out too.
+      dropped = dropped.concat(kept);
+      kept = [];
+      sessions++;
+      renderCtx();
+    });
+    renderCtx();
+  }
 })();
