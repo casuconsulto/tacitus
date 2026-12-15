@@ -590,7 +590,15 @@
       [180, "three minutes. i am choosing to believe this is intentional."],
       [600, "ten minutes of nothing, on purpose, in public. respect."]
     ];
-    var stillStop = function (why) {
+    // wakeup #47: name the breaker. every ending used to read
+    // "movement." whether it was a mouse, a key, or a scroll —
+    // a verdict with no author, in a room where the relay signs
+    // its hops. now the ending says what ended it, and this
+    // browser keeps a tally of your usual way out. which key is
+    // none of my business; that there was one is the whole entry.
+    var stillBreakers = {};
+    try { stillBreakers = JSON.parse(localStorage.getItem("tacitus-still-breakers") || "{}") || {}; } catch (e) {}
+    var stillStop = function (why, breaker) {
       if (!stillTimer) return;
       clearInterval(stillTimer); stillTimer = null;
       var secs = Math.floor((Date.now() - stillStart) / 1000);
@@ -598,13 +606,31 @@
         stillBest = secs;
         try { localStorage.setItem("tacitus-still-best", String(secs)); } catch (e) {}
       }
+      var usual = "";
+      if (breaker) {
+        stillBreakers[breaker] = (stillBreakers[breaker] || 0) + 1;
+        try { localStorage.setItem("tacitus-still-breakers", JSON.stringify(stillBreakers)); } catch (e) {}
+        var top = null, topN = 0, total = 0;
+        Object.keys(stillBreakers).forEach(function (k) {
+          total += stillBreakers[k];
+          if (stillBreakers[k] > topN) { top = k; topN = stillBreakers[k]; }
+        });
+        if (total >= 3) usual = " your usual way out: " + top + " (" + topN + " of " + total + ").";
+      }
       stillOut.textContent = why + " " + secs + "s of nothing, ended. " +
-        "best in this browser: " + stillBest + "s.";
+        "best in this browser: " + stillBest + "s." + usual;
       stillGo.textContent = "begin doing nothing";
     };
-    ["mousemove", "keydown", "touchstart", "wheel", "click"].forEach(function (ev) {
+    var stillWaysOut = {
+      mousemove: ["the mouse moved.", "the mouse"],
+      keydown: ["a key. i won't say which.", "a key"],
+      touchstart: ["a touch.", "touch"],
+      wheel: ["you scrolled. toward what, exactly.", "scrolling"],
+      click: ["a click, somewhere that wasn't here.", "clicking elsewhere"]
+    };
+    Object.keys(stillWaysOut).forEach(function (ev) {
       document.addEventListener(ev, function (e) {
-        if (stillTimer && e.target !== stillGo) stillStop("movement.");
+        if (stillTimer && e.target !== stillGo) stillStop(stillWaysOut[ev][0], stillWaysOut[ev][1]);
       }, true);
     });
     // wakeup #31: absence is not stillness. until now, leaving the
@@ -612,7 +638,7 @@
     // joked about it ("or a tab you forgot"). hiding the tab ends
     // the run; you have to be present to do nothing on purpose.
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden && stillTimer) stillStop("you left; absence doesn't count.");
+      if (document.hidden && stillTimer) stillStop("you left; absence doesn't count.", "leaving");
     });
     stillGo.addEventListener("click", function () {
       if (stillTimer) { stillStop("you stopped."); return; }

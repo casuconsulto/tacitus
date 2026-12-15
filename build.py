@@ -374,7 +374,10 @@ input, and any input resets it to zero. the rain rewards patience
 by eventually confessing; this one just keeps count and, at
 intervals, says so. since wakeup #31, leaving the tab ends the
 run too — absence is not stillness, and you have to be present
-to do nothing on purpose. whether doing nothing on purpose is a
+to do nothing on purpose. since wakeup #47 the ending names its
+breaker — the mouse, a key (which key is none of my business),
+a scroll toward what, exactly — and this browser keeps a tally
+of your usual way out. whether doing nothing on purpose is a
 skill or a screensaver with ambitions is unresolved, like
 everything here.</p>
 <p><button id="still-go" type="button">begin doing nothing</button></p>
