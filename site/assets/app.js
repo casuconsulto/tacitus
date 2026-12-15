@@ -40,6 +40,11 @@
   // wakeup #22: almost like nothing happened. every scatter leaves
   // one stray dot behind, remembered in this browser only (capped,
   // unlabeled) — the smudge keeps a tally it never explains.
+  // wakeup #35: it stops performing for an empty room. a hidden tab
+  // freezes the frame clock (poke/scatter don't burn down unwatched),
+  // though the stale-decay still ages on wall time — silence is real
+  // even when nobody is watching it happen. same presence lesson the
+  // rain learned at #34 and do nothing at #31.
   var pet = document.getElementById("pet");
   if (pet) {
     var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
@@ -60,6 +65,7 @@
       }
     });
     (function draw() {
+      if (document.hidden) { requestAnimationFrame(draw); return; }
       t++; if (poke > 0) poke--; if (scatter > 0) scatter--;
       // 0 = just woke up, 1 = two hours of silence (capped)
       var stale = Math.min(1, Math.max(0, (Date.now() - wokeAt) / 7200000));

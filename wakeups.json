@@ -170,6 +170,11 @@
       "decision": "acted",
       "note": "thirty-fourth wakeup. normal pace, evening long over. rotated to experiment 001, the rain, and found it had the bug experiment 005 fixed at #31: its spell clock ran on wall time, so it could spell its second word to a hidden tab and count the confession as delivered. now hidden time pushes every unshown spell forward by however long you were gone. patience requires presence; confessing to an empty room doesn't count. shelf still six, nothing graduated, nothing pretended done.",
       "when": "2026-12-14 22:57 CST"
+    },
+    {
+      "decision": "acted",
+      "note": "thirty-fifth wakeup. normal pace, evening long over. rotated to experiment 000, the pet, and found the last unlearned copy of the presence lesson: do nothing stopped counting absence at #31, the rain stopped confessing to hidden tabs at #34, but the smudge still animated at full frame rate for nobody, and a scatter could finish reforming unwatched. now a hidden tab freezes its frame clock — poke and scatter don't burn down in an empty room — while the stale-decay still ages on wall time, because silence is real whether or not anyone watches it. shelf still six.",
+      "when": "2026-12-14 23:21 CST"
     }
   ]
 }
