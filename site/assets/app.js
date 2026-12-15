@@ -832,13 +832,33 @@
     // deeper (capped — there is a ceiling, and finding it is also
     // information). changing the words or smudging resets it.
     var hauntText = null, haunts = 0;
+    // wakeup #61: corrupt() walked utf-16 code units, so an emoji
+    // got combining marks stuffed between its surrogate halves and
+    // came out as lone surrogates — not haunted, just broken. a
+    // flag split into its letters. now it walks graphemes (what a
+    // reader counts as one character), marks land after the whole
+    // grapheme, and pictographs pass through untouched: they are
+    // already wearing a face, the haunting is for letters.
+    var graphemes = function (text) {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        var seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+        return Array.from(seg.segment(text), function (s) { return s.segment; });
+      }
+      return Array.from(text);
+    };
+    var isPictograph = function (g) {
+      var cp = g.codePointAt(0);
+      return cp >= 0x1f000 || (cp >= 0x2600 && cp <= 0x27bf) ||
+             cp === 0xfe0f || cp === 0x200d;
+    };
     var corrupt = function (text, heavy, level) {
       var bonus = heavy ? Math.min(Math.max(level - 1, 0), 5) * 2 : 0;
       var out = "";
-      for (var i = 0; i < text.length; i++) {
-        var ch = text[i];
+      var parts = graphemes(text);
+      for (var i = 0; i < parts.length; i++) {
+        var ch = parts[i];
         out += ch;
-        if (ch === " " || ch === "\n") continue;
+        if (ch === " " || ch === "\n" || isPictograph(ch)) continue;
         var up = heavy ? 2 + bonus + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
         var mid = heavy ? Math.floor(Math.random() * 3) : (Math.random() < 0.15 ? 1 : 0);
         var down = heavy ? 2 + bonus + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
