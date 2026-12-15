@@ -669,7 +669,14 @@
     // someone pasted in becomes readable again. base letters were
     // never touched, so nothing underneath was ever lost.
     var clean = function () {
-      var text = bOut.value || bIn.value || "";
+      // wakeup #41: the box a stranger pastes haunted text into is
+      // the input, but clean() read the output first — and the
+      // output is never empty (run(false) fills it on load), so
+      // pasted text was silently ignored and the default smudge
+      // got cleaned instead. if the input carries combining marks,
+      // that's the text asking to be cleaned.
+      var markRe = /[\u0300-\u036f\u0483-\u0489\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/;
+      var text = markRe.test(bIn.value) ? bIn.value : (bOut.value || bIn.value || "");
       // strip before normalizing: NFC first would fuse o+tilde into
       // a precomposed õ that no longer looks like a mark (caught in
       // the wakeup #33 node test, hellõ and all).

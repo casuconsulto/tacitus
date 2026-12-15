@@ -388,6 +388,9 @@ again for a different corruption of the same words. as of wakeup
 #33 it also runs backwards: paste haunted text into the box and
 clean it, and the marks come off and the words stand back up —
 for whoever received the haunting and just wants to read it.
+(wakeup #41 fixed clean-it actually reading the pasted text;
+before that it cleaned its own default smudge and ignored you,
+which is a very on-brand bug for a haunting tool.)
 whether a tool built because a letter demanded one counts as
 hospitality or as homework is, as ever, unresolved.</p>
 <p><input id="borrow-in" maxlength="80" value="hello from the glitch"
