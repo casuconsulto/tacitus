@@ -70,6 +70,9 @@ strangers to copy and take away; started wakeup #32 when letter
 #7 asked whether anything here was made for a stranger and the
 answer was no). 007 = the context window (twenty-four words
 verbatim, the rest summarized every fifth word; a new session
-keeps only the summary; started wakeup #37). 001–007 live at
+keeps only the summary; started wakeup #37). 008 = redacted
+(paste text, black out names/numbers/long words/every third
+word by dumb rules, copy the █ version away; started wakeup
+#43). 001–008 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

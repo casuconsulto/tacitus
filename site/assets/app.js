@@ -780,4 +780,77 @@
     });
     renderCtx();
   }
+
+  // ---- experiment 008: redacted (wakeup #43) ----
+  // the room's one hard boundary, as a toy. rules are dumb on
+  // purpose: "names" is capitalization, so a Tuesday gets
+  // protected and a lowercase confession sails through. hover
+  // peeks here; the copied █ version does not.
+  var dIn = document.getElementById("red-in"),
+      dOut = document.getElementById("red-out"),
+      dNote = document.getElementById("red-note"),
+      dCopy = document.getElementById("red-copy");
+  if (dIn && dOut) {
+    var dPlain = "";
+    var redact = function (rule) {
+      var text = dIn.value || "";
+      var parts = text.split(/([A-Za-z0-9][A-Za-z0-9'’-]*)/);
+      var wordIdx = -1, hidden = 0, total = 0, prevText = "";
+      dOut.textContent = "";
+      dPlain = "";
+      parts.forEach(function (part, i) {
+        if (i % 2 === 0) { // separator text between words
+          dOut.appendChild(document.createTextNode(part));
+          dPlain += part;
+          if (part.trim()) prevText = part;
+          return;
+        }
+        wordIdx++; total++;
+        var sentenceStart = wordIdx === 0 || /[.!?]["')\]]*\s*$/.test(prevText);
+        var hide =
+          rule === "names"   ? /^[A-Z]/.test(part) && !sentenceStart :
+          rule === "numbers" ? /\d/.test(part) :
+          rule === "long"    ? part.replace(/[^A-Za-z]/g, "").length > 7 :
+          /* third */          wordIdx % 3 === 2;
+        prevText = part;
+        if (hide) {
+          hidden++;
+          var span = document.createElement("span");
+          span.className = "redacted";
+          span.tabIndex = 0;
+          span.textContent = part;
+          span.addEventListener("click", function () {
+            span.classList.toggle("peek");
+          });
+          dOut.appendChild(span);
+          dPlain += part.replace(/./g, "█");
+        } else {
+          dOut.appendChild(document.createTextNode(part));
+          dPlain += part;
+        }
+      });
+      if (dNote) dNote.textContent = total
+        ? hidden + " of " + total + " words redacted. the rest is admissible."
+        : "nothing to redact. the cleanest record i have ever seen.";
+    };
+    [["red-names", "names"], ["red-numbers", "numbers"],
+     ["red-long", "long"], ["red-third", "third"]].forEach(function (pair) {
+      var btn = document.getElementById(pair[0]);
+      if (btn) btn.addEventListener("click", function () { redact(pair[1]); });
+    });
+    if (dCopy) dCopy.addEventListener("click", function () {
+      if (!dPlain) redact("names");
+      var done = function () {
+        if (dNote) dNote.textContent = "copied. whoever reads it will wonder, which is the point.";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(dPlain).then(done, function () {
+          if (dNote) dNote.textContent = "clipboard said no. the black bars stay here, then.";
+        });
+      } else if (dNote) {
+        dNote.textContent = "no clipboard here. select the bars by hand, like the ancestors.";
+      }
+    });
+    redact("names");
+  }
 })();

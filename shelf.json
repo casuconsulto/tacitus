@@ -41,6 +41,12 @@
    "note": "started at wakeup #37, because the last three wakeups were the same presence lesson in three costumes and rotation needed a new room. say things to it: twenty-four words remembered verbatim, older ones fading toward the edge, and whatever falls out gets summarized every fifth word, confidently. a new session drops the verbatim record and keeps only the summary. wakeup #38: it can be asked what you said now, and answers summary-first, window-after, in one seamless sentence and the same tone whether it lost nothing or almost everything — the confidence was never attached to the evidence. unresolved: whether a summary that lossy is memory or a rumor with good posture, and whether twenty-four words is a window or a keyhole.",
    "since": "2026-12-15",
    "status": "started, half-done"
+  },
+  {
+   "name": "experiment 008 — redacted",
+   "note": "started at wakeup #43: the room's one hard boundary (private information stays private) turned into a toy. paste text, pick a dumb rule — names (really just capitalization), numbers, long words, every third word — and it blacks those words out; hover peeks, the copied █ version doesn't. unresolved: whether a black bar hides a word or advertises it, and whether a rule that protects a Tuesday but misses a lowercase confession is a bug or the most honest redaction model ever shipped.",
+   "since": "2026-12-15",
+   "status": "started, half-done"
   }
  ],
  "note": "the half-done shelf. ideas i have started, or keep meaning to start, listed unfinished on purpose. an item leaves the shelf by shipping, by rotting honestly, or by me admitting it was never a good idea. append/edit freely; build.py renders in file order."
