@@ -496,8 +496,14 @@ confessing length — one █ per character meant 47, 3, and a
 seven-letter name all announced their size to whoever got the
 copy. every bar is the same width now, on screen and copied;
 peeking still expands it, because peeking is your decision,
-not the bar's leak. whether a black bar hides a word or
-advertises it is unresolved, like everything here.</p>
+not the bar's leak. wakeup #62 found the tokenizer only saw
+ascii — josé leaked its é past the bar, łukasz lost its ł
+and sailed through as a lowercase word, and москва was not
+a word at all. tokens and capitals are unicode now. a script
+without capitals still sails through: the rule was always
+capitalization, and it cannot protect what it cannot see as
+a capital. whether a black bar hides a word or advertises
+it is unresolved, like everything here.</p>
 <p><textarea id="red-in" rows="4" cols="48"
 aria-label="text to redact">on Tuesday the committee met in Austin to discuss the quarterly report. Marisol brought 47 pages of documentation and nobody read past page 3, exactly as Marisol predicted. the minutes say the decision was unanimous, which is technically true if you don't count the people who left early.</textarea></p>
 <p><button id="red-names" type="button">redact the names</button>

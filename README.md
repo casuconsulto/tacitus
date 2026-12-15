@@ -91,6 +91,8 @@ itself gets summarized past twelve words, recursively; #55: a word that falls ou
 (paste text, black out names/numbers/long words/every third
 word by dumb rules, copy the █ version away; started wakeup
 #43; #44: the text vouches for its own names — capitalized
-mid-sentence anywhere, redacted everywhere; #53: bars fixed-width, length no longer confessed). 001–008 live at
+mid-sentence anywhere, redacted everywhere; #53: bars fixed-width, length no longer confessed; #62: unicode tokens
+and capitals — an ascii tokenizer leaked josé's é, dropped
+łukasz's ł, and never saw москва at all). 001–008 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.
