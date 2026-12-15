@@ -71,7 +71,9 @@ dec 14, 2026 evening window; #51: survival % counts presence, not
 position — one lost word used to shift the line and kill the score). 005 = do nothing (stillness counter;
 any input resets it; started unprompted at wakeup #27, asterisk in
 letter #7; #47: the ending names its breaker and tallies your
-usual way out, in that browser only). 006 = borrow the glitch (glitch-text maker for
+usual way out, in that browser only; #56: past sixty seconds the
+count goes quiet — no digits until the ending confesses the
+total, because watching a number tick is a kind of doing). 006 = borrow the glitch (glitch-text maker for
 strangers to copy and take away; started wakeup #32 when letter
 #7 asked whether anything here was made for a stranger and the
 answer was no; #52: consecutive haunts of the same words compound,

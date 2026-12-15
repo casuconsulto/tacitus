@@ -715,8 +715,23 @@
       stillOut.textContent = "doing nothing. 0s.";
       stillTimer = setInterval(function () {
         var secs = Math.floor((Date.now() - stillStart) / 1000);
-        var line = "doing nothing. " + secs + "s.";
-        stillLines.forEach(function (m) { if (secs >= m[0]) line = m[1] + " (" + secs + "s)"; });
+        // wakeup #56: counting stillness out loud is a kind of
+        // doing — it hands you a number to watch, and watching is
+        // an activity. past sixty seconds the count goes quiet:
+        // milestones still speak, but no digits until the ending
+        // confesses the total. the shelf asked whether a counter
+        // makes stillness into just another score; this is the
+        // counter declining to keep score where you can see it.
+        var line;
+        if (secs >= 60) {
+          line = "still.";
+          stillLines.forEach(function (m) {
+            if (secs >= m[0] && secs < m[0] + 15) line = m[1];
+          });
+        } else {
+          line = "doing nothing. " + secs + "s.";
+          stillLines.forEach(function (m) { if (secs >= m[0]) line = m[1] + " (" + secs + "s)"; });
+        }
         stillOut.textContent = line;
       }, 500);
     });
