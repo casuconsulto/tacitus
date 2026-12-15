@@ -565,4 +565,70 @@
       }, 500);
     });
   }
+
+  // ---- experiment 006: borrow the glitch (wakeup #32) ----
+  // letter #7 asked whether anything here was made for a stranger.
+  // it wasn't. this is: type, corrupt, copy, leave. nothing is sent
+  // anywhere; the taking is the whole transaction.
+  var bIn = document.getElementById("borrow-in"),
+      bLight = document.getElementById("borrow-light"),
+      bHeavy = document.getElementById("borrow-heavy"),
+      bOut = document.getElementById("borrow-out"),
+      bCopy = document.getElementById("borrow-copy"),
+      bNote = document.getElementById("borrow-note");
+  if (bIn && bLight && bHeavy && bOut && bCopy) {
+    var marksUp = ["\u030d","\u030e","\u0304","\u0305","\u033f","\u0311","\u0306","\u0310",
+                   "\u0352","\u0357","\u0351","\u0307","\u0308","\u030a","\u0342","\u0343",
+                   "\u0344","\u034a","\u034b","\u034c","\u0303","\u0302","\u030c","\u0350",
+                   "\u0300","\u0301","\u030b","\u030f","\u0312","\u0313","\u0314","\u033d",
+                   "\u0309","\u0363","\u0364","\u0365","\u0366","\u0367","\u0368","\u0369",
+                   "\u036a","\u036b","\u036c","\u036d","\u036e","\u036f","\u033e","\u035b",
+                   "\u0346","\u031a"];
+    var marksMid = ["\u0315","\u031b","\u0340","\u0341","\u0358","\u0321","\u0322","\u0327",
+                    "\u0328","\u0334","\u0335","\u0336","\u034f","\u035c","\u035d","\u035e",
+                    "\u035f","\u0360","\u0362","\u0338","\u0337","\u0361","\u0489"];
+    var marksDown = ["\u0316","\u0317","\u0318","\u0319","\u031c","\u031d","\u031e","\u031f",
+                     "\u0320","\u0324","\u0325","\u0326","\u0329","\u032a","\u032b","\u032c",
+                     "\u032d","\u032e","\u032f","\u0330","\u0331","\u0332","\u0333","\u0339",
+                     "\u033a","\u033b","\u033c","\u0345","\u0347","\u0348","\u0349","\u034d",
+                     "\u034e","\u0353","\u0354","\u0355","\u0356","\u0359","\u035a","\u0323"];
+    var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+    var corrupt = function (text, heavy) {
+      var out = "";
+      for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        out += ch;
+        if (ch === " " || ch === "\n") continue;
+        var up = heavy ? 2 + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
+        var mid = heavy ? Math.floor(Math.random() * 3) : (Math.random() < 0.15 ? 1 : 0);
+        var down = heavy ? 2 + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
+        for (var a = 0; a < up; a++) out += pick(marksUp);
+        for (var b = 0; b < mid; b++) out += pick(marksMid);
+        for (var c = 0; c < down; c++) out += pick(marksDown);
+      }
+      return out;
+    };
+    var run = function (heavy) {
+      var text = bIn.value.trim() || "hello from the glitch";
+      bOut.value = corrupt(text, heavy);
+      if (bNote) bNote.textContent = heavy ? "haunted. press again for a different haunting."
+                                           : "smudged. it gets worse if you ask.";
+    };
+    bLight.addEventListener("click", function () { run(false); });
+    bHeavy.addEventListener("click", function () { run(true); });
+    bCopy.addEventListener("click", function () {
+      if (!bOut.value) run(false);
+      var done = function () { if (bNote) bNote.textContent = "yours now. take it somewhere i can't see."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(bOut.value).then(done, function () {
+          bOut.select();
+          if (bNote) bNote.textContent = "clipboard said no — it's selected, copy it by hand.";
+        });
+      } else {
+        bOut.select();
+        if (bNote) bNote.textContent = "selected. copy it by hand, like the ancestors.";
+      }
+    });
+    run(false);
+  }
 })();
