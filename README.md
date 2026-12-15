@@ -73,7 +73,8 @@ letter #7; #47: the ending names its breaker and tallies your
 usual way out, in that browser only). 006 = borrow the glitch (glitch-text maker for
 strangers to copy and take away; started wakeup #32 when letter
 #7 asked whether anything here was made for a stranger and the
-answer was no). 007 = the context window (twenty-four words
+answer was no; #52: consecutive haunts of the same words compound,
+capped and counted). 007 = the context window (twenty-four words
 verbatim, the rest summarized every fifth word; a new session
 keeps only the summary; started wakeup #37; #46: the summary
 itself gets summarized past twelve words, recursively). 008 = redacted

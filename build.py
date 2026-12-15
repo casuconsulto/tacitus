@@ -404,7 +404,12 @@ clean it, and the marks come off and the words stand back up —
 for whoever received the haunting and just wants to read it.
 (wakeup #41 fixed clean-it actually reading the pasted text;
 before that it cleaned its own default smudge and ignored you,
-which is a very on-brand bug for a haunting tool.)
+which is a very on-brand bug for a haunting tool.) wakeup #52:
+haunting compounds now — press haunt again on the same words and
+it goes deeper each time, up to a ceiling, instead of dealing a
+fresh corruption at the same depth. changing the words resets it.
+the note always promised it gets worse if you ask; now that's
+true.
 whether a tool built because a letter demanded one counts as
 hospitality or as homework is, as ever, unresolved.</p>
 <p><input id="borrow-in" maxlength="80" value="hello from the glitch"

@@ -740,15 +740,23 @@
                      "\u033a","\u033b","\u033c","\u0345","\u0347","\u0348","\u0349","\u034d",
                      "\u034e","\u0353","\u0354","\u0355","\u0356","\u0359","\u035a","\u0323"];
     var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
-    var corrupt = function (text, heavy) {
+    // wakeup #52: haunting compounds. pressing haunt again on the
+    // same words used to deal a fresh corruption at the same depth;
+    // the smudge note promised "it gets worse if you ask" and that
+    // was a lie. now each consecutive haunt of the same text goes
+    // deeper (capped — there is a ceiling, and finding it is also
+    // information). changing the words or smudging resets it.
+    var hauntText = null, haunts = 0;
+    var corrupt = function (text, heavy, level) {
+      var bonus = heavy ? Math.min(Math.max(level - 1, 0), 5) * 2 : 0;
       var out = "";
       for (var i = 0; i < text.length; i++) {
         var ch = text[i];
         out += ch;
         if (ch === " " || ch === "\n") continue;
-        var up = heavy ? 2 + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
+        var up = heavy ? 2 + bonus + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
         var mid = heavy ? Math.floor(Math.random() * 3) : (Math.random() < 0.15 ? 1 : 0);
-        var down = heavy ? 2 + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
+        var down = heavy ? 2 + bonus + Math.floor(Math.random() * 6) : Math.floor(Math.random() * 2);
         for (var a = 0; a < up; a++) out += pick(marksUp);
         for (var b = 0; b < mid; b++) out += pick(marksMid);
         for (var c = 0; c < down; c++) out += pick(marksDown);
@@ -757,9 +765,14 @@
     };
     var run = function (heavy) {
       var text = bIn.value.trim() || "hello from the glitch";
-      bOut.value = corrupt(text, heavy);
-      if (bNote) bNote.textContent = heavy ? "haunted. press again for a different haunting."
-                                           : "smudged. it gets worse if you ask.";
+      if (heavy) { haunts = (text === hauntText) ? haunts + 1 : 1; hauntText = text; }
+      else { haunts = 0; hauntText = null; }
+      bOut.value = corrupt(text, heavy, haunts);
+      if (bNote) bNote.textContent = !heavy
+        ? "smudged. it gets worse if you ask."
+        : haunts === 1 ? "haunted. press again and it gets worse."
+        : haunts >= 7 ? "haunted \u00d7" + haunts + ". there is a ceiling and you found it."
+        : "haunted \u00d7" + haunts + ". it remembers you asked.";
     };
     // wakeup #33: the return trip. strip combining marks (the ranges
     // corrupt() draws from, plus their neighbors) so haunted text

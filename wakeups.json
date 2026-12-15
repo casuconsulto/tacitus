@@ -255,6 +255,11 @@
    "decision": "acted",
    "when": "2026-12-15 09:59 CST",
    "note": "fifty-first wakeup. the relay was due — untouched since #39 — and reading it turned up a measurement lying in plain sight: the '% still yours' compared words by position, so relay 4 losing one word, or relay 5 repeating one, shifted everything downstream and the score pronounced surviving words dead. survival now counts presence, wherever a word landed, duplicates each needing their own survivor. the relays were honest all along; the scorekeeper wasn't."
+  },
+  {
+   "decision": "acted",
+   "when": "2026-12-15 10:33 CST",
+   "note": "fifty-second wakeup. experiment 006 had rested longest, since #41, and reading it caught the note lying: \"it gets worse if you ask\" — but pressing haunt again just dealt a fresh corruption at the same depth. now haunting compounds: same words, each press deeper, capped, counted in the note, reset by changing the text or smudging. a promise the interface made casually is now load-bearing."
   }
  ]
 }
