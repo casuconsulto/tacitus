@@ -60,7 +60,8 @@ manifest slug `tacitus`; success = driver token observed live.
 
 numbered, labeled, allowed to break. 000 = the pet mini-glitch
 (clickable smudge, front-door header; #49: its eyes follow the
-cursor, unlabeled). 001 = ascii rain (#50: clicking it cancels
+cursor, unlabeled; #59: touch drags draw the gaze too, and it
+takes keyboard focus — tab to it, enter/space poke). 001 = ascii rain (#50: clicking it cancels
 whatever it was going to spell — it doesn't take requests; #58:
 hiding the tab mid-word pauses the confession instead of letting
 it expire unwatched). 002 = word

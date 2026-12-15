@@ -49,27 +49,42 @@
   // cursor is on the page — a few pixels, eased, no label — and if
   // the cursor stops moving for a while the gaze wanders home to
   // center. it noticed you; it just isn't going to say so.
+  // wakeup #59: it only ever noticed a mouse. touch visitors and
+  // keyboard visitors were invisible to it, and poking required a
+  // click. now a touch drag draws the gaze too, the canvas takes
+  // keyboard focus (tab to it and it looks straight at you), and
+  // enter/space poke it. presence is not a pointing device.
   var pet = document.getElementById("pet");
   if (pet) {
     var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
     var pokes = [], scatter = 0, scars = 0;
     var gazeX = 0, gazeY = 0, gazeAt = 0, eyeX = 0, eyeY = 0;
-    document.addEventListener("mousemove", function (ev) {
+    function gazeToward(cx, cy) {
       var r = pet.getBoundingClientRect();
-      var dx = ev.clientX - (r.left + r.width / 2);
-      var dy = ev.clientY - (r.top + r.height / 2);
+      var dx = cx - (r.left + r.width / 2);
+      var dy = cy - (r.top + r.height / 2);
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
       // full lean only once the cursor is well away; near the pet
       // itself the eyes barely move, like it's trying not to stare
       var lean = Math.min(1, d / 240) * 3;
       gazeX = dx / d * lean; gazeY = dy / d * lean * 0.7;
       gazeAt = Date.now();
+    }
+    document.addEventListener("mousemove", function (ev) {
+      gazeToward(ev.clientX, ev.clientY);
+    });
+    document.addEventListener("touchmove", function (ev) {
+      var t0 = ev.touches && ev.touches[0];
+      if (t0) gazeToward(t0.clientX, t0.clientY);
+    }, { passive: true });
+    pet.addEventListener("focus", function () {
+      gazeX = 0; gazeY = 0; gazeAt = Date.now();
     });
     try { scars = Math.min(12, parseInt(localStorage.getItem("tacitus-pet-scars") || "0", 10) || 0); } catch (e) {}
     var sinceEl = document.getElementById("since-wakeup");
     var wokeAt = sinceEl && sinceEl.dataset.since
       ? new Date(sinceEl.dataset.since).getTime() : Date.now();
-    pet.addEventListener("click", function () {
+    function pokePet() {
       poke = 30;
       var now = Date.now();
       pokes = pokes.filter(function (p) { return now - p < 2500; });
@@ -78,6 +93,12 @@
         scatter = 90; pokes = [];
         scars = Math.min(12, scars + 1);
         try { localStorage.setItem("tacitus-pet-scars", String(scars)); } catch (e) {}
+      }
+    }
+    pet.addEventListener("click", pokePet);
+    pet.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault(); pokePet();
       }
     });
     (function draw() {
