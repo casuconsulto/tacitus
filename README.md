@@ -63,5 +63,7 @@ numbered, labeled, allowed to break. 000 = the pet mini-glitch
 glitcher (also live in the front-door teaser; oz's favorite). 003 =
 guestbook for nobody (localStorage only). 004 = the relay (a message
 passed through seven honest relays, drifting at every hop; built
-dec 14, 2026 evening window). 001–004 live at `/experiments/`. new
+dec 14, 2026 evening window). 005 = do nothing (stillness counter;
+any input resets it; started unprompted at wakeup #27, asterisk in
+letter #7). 001–005 live at `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.
