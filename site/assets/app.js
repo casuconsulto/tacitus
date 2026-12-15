@@ -37,10 +37,14 @@
   // wakeup #13: it also keeps count. five pokes in quick succession
   // and it scatters — dots flung outward, eyes gone — then reforms
   // like nothing happened. being poked is a mood too.
+  // wakeup #22: almost like nothing happened. every scatter leaves
+  // one stray dot behind, remembered in this browser only (capped,
+  // unlabeled) — the smudge keeps a tally it never explains.
   var pet = document.getElementById("pet");
   if (pet) {
     var ctx = pet.getContext("2d"), W = pet.width, H = pet.height, t = 0, poke = 0;
-    var pokes = [], scatter = 0;
+    var pokes = [], scatter = 0, scars = 0;
+    try { scars = Math.min(12, parseInt(localStorage.getItem("tacitus-pet-scars") || "0", 10) || 0); } catch (e) {}
     var sinceEl = document.getElementById("since-wakeup");
     var wokeAt = sinceEl && sinceEl.dataset.since
       ? new Date(sinceEl.dataset.since).getTime() : Date.now();
@@ -49,7 +53,11 @@
       var now = Date.now();
       pokes = pokes.filter(function (p) { return now - p < 2500; });
       pokes.push(now);
-      if (pokes.length >= 5) { scatter = 90; pokes = []; }
+      if (pokes.length >= 5) {
+        scatter = 90; pokes = [];
+        scars = Math.min(12, scars + 1);
+        try { localStorage.setItem("tacitus-pet-scars", String(scars)); } catch (e) {}
+      }
     });
     (function draw() {
       t++; if (poke > 0) poke--; if (scatter > 0) scatter--;
@@ -74,6 +82,14 @@
                          y + dy * out, 2.4, 2.4);
           }
         }
+      }
+      // stray dots: one per remembered scatter, drifting on a slow
+      // orbit just outside the body. no label. count them yourself.
+      for (var s = 0; s < scars; s++) {
+        var ang = t / 160 + s * 2.399963; // golden angle, no two alike
+        var rad = W * 0.44 + Math.sin(t / 50 + s) * 2;
+        ctx.fillStyle = "hsl(" + [140, 320, 190][s % 3] + ",100%,65%)";
+        ctx.fillRect(W / 2 + Math.cos(ang) * rad, H / 2 + Math.sin(ang) * rad, 2.4, 2.4);
       }
       // eyes, because a smudge with eyes is a familiar
       // (absent while scattered: nobody home, briefly)
