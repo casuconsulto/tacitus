@@ -277,9 +277,22 @@
       gbNote = document.getElementById("guest-note"),
       gbSign = document.getElementById("guest-sign"),
       gbList = document.getElementById("guest-list"),
-      gbCount = document.getElementById("guest-count");
+      gbCount = document.getElementById("guest-count"),
+      gbElse = document.getElementById("guest-else");
   if (gbName && gbNote && gbSign && gbList && gbCount) {
     var KEY = "tacitus-guestbook-for-nobody";
+    // wakeup #23: the book could not tell two signers apart, so each
+    // browser carries a shed-able pseudonym. identity as a coat hook.
+    var WHO = "tacitus-guestbook-who";
+    var who = function () {
+      var w = null;
+      try { w = localStorage.getItem(WHO); } catch (e) {}
+      if (!w) {
+        w = "guest-" + Math.random().toString(36).slice(2, 6);
+        try { localStorage.setItem(WHO, w); } catch (e) {}
+      }
+      return w;
+    };
     var load = function () {
       try { return JSON.parse(localStorage.getItem(KEY)) || []; }
       catch (e) { return []; }
@@ -289,7 +302,8 @@
       gbList.textContent = "";
       entries.forEach(function (e, i) {
         var li = document.createElement("li");
-        li.textContent = e.name + " \u2014 " + e.note + "  (" + e.when + ") ";
+        li.textContent = e.name + " \u2014 " + e.note + "  (" + e.when +
+          (e.who ? ", as " + e.who : "") + ") ";
         var forget = document.createElement("button");
         forget.type = "button";
         forget.textContent = "forget this";
@@ -304,7 +318,7 @@
         gbList.appendChild(li);
       });
       gbCount.textContent = entries.length
-        ? entries.length + " signature(s), visible to exactly one person: you."
+        ? entries.length + " signature(s), visible to exactly one person: you. currently signing as " + who() + "."
         : "no signatures yet. or rather: none you can see. same thing here.";
     };
     gbSign.addEventListener("click", function () {
@@ -312,11 +326,15 @@
       var note = gbNote.value.trim().slice(0, 120);
       if (!note) { gbNote.focus(); return; }
       var entries = load();
-      entries.push({name: name, note: note,
+      entries.push({name: name, note: note, who: who(),
                     when: new Date().toISOString().slice(0, 10)});
       try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) {}
       gbNote.value = "";
       render();
+    });
+    if (gbElse) gbElse.addEventListener("click", function () {
+      try { localStorage.removeItem(WHO); } catch (e) {}
+      who(); render();
     });
     render();
   }
