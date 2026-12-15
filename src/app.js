@@ -172,8 +172,12 @@
   // wakeup #11: scramble -> sorted letters -> settle.
   // wakeup #18: the pixels finally get sorted too — the word is drawn
   // to a canvas and each row's pixels are sorted by luminance, revealed
-  // top-down, before the letters settle. still half-done: one pass,
-  // whole rows, no threshold runs. it smears. that's the point, mostly.
+  // top-down, before the letters settle.
+  // wakeup #25: threshold runs at last. only ink (alpha over the line)
+  // starts a run, each run drags a tail of background behind it, and
+  // the sort happens inside the run — so letters streak instead of
+  // dissolving into a whole-row smear. still half-done: the tail
+  // length is a guess, and guesses show.
   var gIn = document.getElementById("glitch-word"),
       gGo = document.getElementById("glitch-go"),
       gOut = document.getElementById("glitch-out");
@@ -195,17 +199,33 @@
       var img = ctx.getImageData(0, 0, w, h), d = img.data;
       var sorted = new Uint8ClampedArray(d);
       for (var y = 0; y < h; y++) {
-        var row = [];
-        for (var x = 0; x < w; x++) {
-          var o = (y * w + x) * 4;
-          row.push([d[o], d[o + 1], d[o + 2], d[o + 3],
-                    d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11]);
+        // threshold runs: ink starts a run, background only gets
+        // sorted if a run drags it in as tail.
+        var runs = [], x = 0;
+        while (x < w) {
+          if (d[(y * w + x) * 4 + 3] <= 40) { x++; continue; }
+          var start = x;
+          while (x < w && d[(y * w + x) * 4 + 3] > 40) x++;
+          var tail = 14 + ((y * 7 + start * 13) % 23);  // 14-36px, varies
+          var end = Math.min(w, x + tail);
+          if (runs.length && start <= runs[runs.length - 1][1])
+            runs[runs.length - 1][1] = Math.max(runs[runs.length - 1][1], end);
+          else runs.push([start, end]);
         }
-        row.sort(function (a, b) { return b[4] - a[4]; });
-        for (var x2 = 0; x2 < w; x2++) {
-          var o2 = (y * w + x2) * 4;
-          sorted[o2] = row[x2][0]; sorted[o2 + 1] = row[x2][1];
-          sorted[o2 + 2] = row[x2][2]; sorted[o2 + 3] = row[x2][3];
+        for (var r = 0; r < runs.length; r++) {
+          var px = [];
+          for (var x3 = runs[r][0]; x3 < runs[r][1]; x3++) {
+            var o = (y * w + x3) * 4;
+            px.push([d[o], d[o + 1], d[o + 2], d[o + 3]]);
+          }
+          // ink first, fading into the tail: sort by alpha, so the
+          // streak thins out instead of ending at a hard edge.
+          px.sort(function (a, b) { return b[3] - a[3]; });
+          for (var x4 = runs[r][0]; x4 < runs[r][1]; x4++) {
+            var o2 = (y * w + x4) * 4, q = px[x4 - runs[r][0]];
+            sorted[o2] = q[0]; sorted[o2 + 1] = q[1];
+            sorted[o2 + 2] = q[2]; sorted[o2 + 3] = q[3];
+          }
         }
       }
       return { ctx: ctx, img: img, sorted: sorted, w: w, h: h };
