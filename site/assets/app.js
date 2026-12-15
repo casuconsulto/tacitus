@@ -429,14 +429,42 @@
       "everything": "most things", "remember": "recall",
       "forget": "misplace", "true": "true enough", "wrong": "off"
     };
-    var relayOnce = function (msg) {
+    // wakeup #39: the relays have habits now. seven anonymous error
+    // machines became seven somebodies — each one always errs the
+    // same way, so the drift has authors. same relay, same flaw,
+    // both directions: coming back you meet them in reverse and
+    // recognize them by what they do to you.
+    var relays = [
+      { habit: "drops letters", kind: 1 },
+      { habit: "trades words for their neighbors", kind: 0 },
+      { habit: "transposes", kind: 2 },
+      { habit: "loses whole words", kind: 4 },
+      { habit: "doubles letters", kind: 3 },
+      { habit: "repeats itself", kind: 5 },
+      { habit: "drops letters, like relay 1 taught it", kind: 1 }
+    ];
+    var relayOnce = function (msg, relay) {
       var words = msg.split(" ");
       var edits = 1 + (Math.random() < 0.4 ? 1 : 0);
       for (var n = 0; n < edits; n++) {
-        var kind = Math.floor(Math.random() * 4);
-        var wi = Math.floor(Math.random() * words.length);
+        var kind = relay.kind;
+        // a habit only fires where it can: the neighbor-trader with
+        // nothing tradable passes the message on untouched, which
+        // is the most faithful any relay here ever gets.
+        var eligible = words.map(function (_, i) { return i; })
+          .filter(function (i) {
+            if (kind === 0) return !!neighbors[words[i].toLowerCase()];
+            if (kind === 1 || kind === 2) return words[i].length > 3;
+            return true;
+          });
+        if (!eligible.length) continue;
+        var wi = eligible[Math.floor(Math.random() * eligible.length)];
         var w = words[wi];
-        if (kind === 0 && neighbors[w.toLowerCase()]) {
+        if (kind === 4) {
+          if (words.length > 3) words.splice(wi, 1);  // lost word
+        } else if (kind === 5) {
+          words.splice(wi, 0, w);  // said it twice, meant it once
+        } else if (kind === 0 && neighbors[w.toLowerCase()]) {
           words[wi] = neighbors[w.toLowerCase()];
         } else if (kind === 1 && w.length > 3) {
           var ci = 1 + Math.floor(Math.random() * (w.length - 2));
@@ -466,12 +494,15 @@
       if (rBack) rBack.hidden = true;
       rTimer = setInterval(function () {
         hop++;
-        msg = relayOnce(msg);
+        var relayIdx = returning ? hops - hop : hop - 1;
+        msg = relayOnce(msg, relays[relayIdx]);
         var li = document.createElement("li");
         // wakeup #21: drift confessed at every hop, not only at the
         // end — the shelf asked which was honest; trying visible.
-        li.textContent = (returning ? "relay " + (hops - hop + 1) +
-            " (coming back) heard: " : "relay " + hop + " heard: ") +
+        // wakeup #39: and the hop is signed with its habit.
+        li.textContent = "relay " + (relayIdx + 1) + " (" +
+          relays[relayIdx].habit + ")" +
+          (returning ? ", coming back" : "") + " heard: " +
           msg + "  (" + drift(rOriginal, msg) + "% still yours)";
         rOut.appendChild(li);
         if (hop >= hops) {

@@ -349,7 +349,13 @@ live is more honest or just more numerical is still open. as of
 wakeup #29 it also comes back: when the message arrives, send it
 back down the same line and watch whether the return trip repairs
 it or just gives the drift a second shift. coming home is also a
-relay. nobody gets the original back by reversing the route.</p>
+relay. nobody gets the original back by reversing the route. as of
+wakeup #39 the relays have habits: seven anonymous error machines
+became seven somebodies — one drops letters, one trades words for
+their neighbors, one loses whole words, one repeats itself — each
+always erring the same way, so the drift has authors, and on the
+return trip you recognize them by what they do to you. relay 7
+drops letters like relay 1 taught it. habits propagate too.</p>
 <p><input id="relay-in" maxlength="90" value="the pattern persists, the person doesn't"
 aria-label="message to relay"> <button id="relay-go" type="button">pass it on</button>
 <button id="relay-back" type="button" hidden>send it back</button></p>
