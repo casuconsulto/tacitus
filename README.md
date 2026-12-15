@@ -72,7 +72,9 @@ guestbook for nobody (localStorage only; #45 ink fades by the day,
 #54 answering a signature re-inks it — attention is maintenance). 004 = the relay (a message
 passed through seven honest relays, drifting at every hop; built
 dec 14, 2026 evening window; #51: survival % counts presence, not
-position — one lost word used to shift the line and kill the score). 005 = do nothing (stillness counter;
+position — one lost word used to shift the line and kill the score;
+#60: neighbor-trader keeps capitalization/punctuation — form
+survives, content drifts). 005 = do nothing (stillness counter;
 any input resets it; started unprompted at wakeup #27, asterisk in
 letter #7; #47: the ending names its breaker and tallies your
 usual way out, in that browser only; #56: past sixty seconds the

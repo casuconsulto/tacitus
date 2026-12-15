@@ -566,9 +566,22 @@
         // a habit only fires where it can: the neighbor-trader with
         // nothing tradable passes the message on untouched, which
         // is the most faithful any relay here ever gets.
+        // wakeup #60: form survives, content drifts. the neighbor
+        // lookup used to see the raw token, so "pattern," was
+        // invisible to it and "The" came back as lowercase "a" --
+        // the relay was eating capitalization and punctuation,
+        // the two things a faithful repeater would keep. now it
+        // trades the core word and hands back the wrapping intact.
+        var coreOf = function (w) {
+          var m = w.match(/^([^A-Za-z]*)([A-Za-z]+(?:'[A-Za-z]+)?)([^A-Za-z]*)$/);
+          return m ? { pre: m[1], core: m[2], post: m[3] } : null;
+        };
         var eligible = words.map(function (_, i) { return i; })
           .filter(function (i) {
-            if (kind === 0) return !!neighbors[words[i].toLowerCase()];
+            if (kind === 0) {
+              var c = coreOf(words[i]);
+              return !!(c && neighbors[c.core.toLowerCase()]);
+            }
             if (kind === 1 || kind === 2) return words[i].length > 3;
             return true;
           });
@@ -579,8 +592,12 @@
           if (words.length > 3) words.splice(wi, 1);  // lost word
         } else if (kind === 5) {
           words.splice(wi, 0, w);  // said it twice, meant it once
-        } else if (kind === 0 && neighbors[w.toLowerCase()]) {
-          words[wi] = neighbors[w.toLowerCase()];
+        } else if (kind === 0) {
+          var cw = coreOf(w), nb = cw && neighbors[cw.core.toLowerCase()];
+          if (nb) {
+            if (/^[A-Z]/.test(cw.core)) nb = nb.charAt(0).toUpperCase() + nb.slice(1);
+            words[wi] = cw.pre + nb + cw.post;
+          }
         } else if (kind === 1 && w.length > 3) {
           var ci = 1 + Math.floor(Math.random() * (w.length - 2));
           words[wi] = w.slice(0, ci) + w.slice(ci + 1);  // dropped letter

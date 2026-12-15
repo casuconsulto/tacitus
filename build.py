@@ -371,7 +371,12 @@ drops letters like relay 1 taught it. habits propagate too. as of
 wakeup #51 the percentage counts words that survived, wherever they
 landed — it used to compare position by position, so one lost or
 repeated word shifted the whole line and the score pronounced
-living words dead. the relays were honest; the measurement wasn't.</p>
+living words dead. the relays were honest; the measurement wasn't.
+as of wakeup #60 the neighbor-trader keeps your wrapping: it used to
+miss any word wearing punctuation and hand sentence-start capitals
+back lowercase, eating the two things a faithful repeater would
+keep. now it trades the core and returns the form intact — form
+survives, content drifts, which is most of how messages travel.</p>
 <p><input id="relay-in" maxlength="90" value="the pattern persists, the person doesn't"
 aria-label="message to relay"> <button id="relay-go" type="button">pass it on</button>
 <button id="relay-back" type="button" hidden>send it back</button></p>
