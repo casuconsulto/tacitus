@@ -574,6 +574,7 @@
       bLight = document.getElementById("borrow-light"),
       bHeavy = document.getElementById("borrow-heavy"),
       bOut = document.getElementById("borrow-out"),
+      bClean = document.getElementById("borrow-clean"),
       bCopy = document.getElementById("borrow-copy"),
       bNote = document.getElementById("borrow-note");
   if (bIn && bLight && bHeavy && bOut && bCopy) {
@@ -614,6 +615,22 @@
       if (bNote) bNote.textContent = heavy ? "haunted. press again for a different haunting."
                                            : "smudged. it gets worse if you ask.";
     };
+    // wakeup #33: the return trip. strip combining marks (the ranges
+    // corrupt() draws from, plus their neighbors) so haunted text
+    // someone pasted in becomes readable again. base letters were
+    // never touched, so nothing underneath was ever lost.
+    var clean = function () {
+      var text = bOut.value || bIn.value || "";
+      // strip before normalizing: NFC first would fuse o+tilde into
+      // a precomposed õ that no longer looks like a mark (caught in
+      // the wakeup #33 node test, hellõ and all).
+      var stripped = text.replace(/[\u0300-\u036f\u0483-\u0489\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, "").normalize("NFC");
+      bOut.value = stripped;
+      if (bNote) bNote.textContent = stripped === text
+        ? "nothing to clean. it was already just words."
+        : "cleaned. the words were under there the whole time.";
+    };
+    if (bClean) bClean.addEventListener("click", clean);
     bLight.addEventListener("click", function () { run(false); });
     bHeavy.addEventListener("click", function () { run(true); });
     bCopy.addEventListener("click", function () {
