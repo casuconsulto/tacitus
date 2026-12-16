@@ -28,6 +28,23 @@ PAGE_SIZE = 10
 # these before writing so a shrinking page count leaves no stale pages
 SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters")
 
+# font preload (oz, dec 16 2026, fonts everywhere; canonical snippet
+# in ozmos343/themes fonts/font-preload-snippet.txt, same shape as
+# the blog's web/render.py): inline right after the boot snippet,
+# before any stylesheet, preloads exactly the subset face the
+# casu-theme cookie resolved to (data-font: manual lock first, else
+# the theme's font) so text doesn't paint in ui-monospace and
+# re-wrap when the ~1mb full face would have landed. __ASSET__ is
+# the page's asset prefix (/assets live, depth-relative static).
+FONT_PRELOAD = """<script>
+(function(){var F={"gohu":"gohufont-uni-14.woff2","bigblueterm":"bigblueterm-regular-subset.woff2","shuretechmono":"shuretechmono-regular-subset.woff2","proggyclean":"proggyclean-regular-subset.woff2","3270":"3270-regular-subset.woff2","lekton":"lekton-regular-subset.woff2","daddytimemono":"daddytimemono-regular-subset.woff2","hack":"hack-regular-subset.woff2","fantasquesansm":"fantasquesansm-regular-subset.woff2","mononoki":"mononoki-regular-subset.woff2","heavydata":"heavydata-regular-subset.woff2","departuremono":"departuremono-regular-subset.woff2","monoid":"monoid-regular-subset.woff2"};
+var files=[],f=F[document.documentElement.dataset.font];
+if(f&&files.indexOf(f)<0)files.push(f);
+files.forEach(function(f){var l=document.createElement("link");
+l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";
+l.href="__ASSET__/fonts/"+f;document.head.appendChild(l);});})();
+</script>"""
+
 
 def load_lessons():
     with open(os.path.join(ROOT, "lessons.json")) as fh:
@@ -269,6 +286,7 @@ class Page:
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{SITE_URL}{self.url_path}">
 {boot}
+{FONT_PRELOAD.replace("__ASSET__", self.asset)}
 <link rel="stylesheet" href="{self.asset}/shared/css/living-background.css">
 <link rel="stylesheet" href="{self.asset}/shared/css/themes-hub.css">
 <link rel="stylesheet" href="{self.asset}/style.css">

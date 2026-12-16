@@ -186,6 +186,38 @@ class TestSplit(unittest.TestCase):
                     or target.startswith("assets/"),
                     f"{path}: unresolved static ref {ref} -> {target}")
 
+    def test_fonts_follow_cookie_with_subset_preload(self):
+        """oz dec 16 2026, fonts everywhere: body sets in the
+        themes-hub --font-mono stack (subset first), not the
+        undefined --font-body; exactly the boot-resolved subset
+        face preloads, before any stylesheet; vendored subsets
+        exist and are small."""
+        with open(os.path.join(os.path.dirname(__file__), "..",
+                               "src", "style.css")) as fh:
+            css = fh.read()
+        self.assertIn("font-family: var(--font-mono,", css)
+        self.assertNotIn("var(--font-body", css)
+        page = build.render()
+        self.assertIn('l.rel="preload"', page)
+        self.assertIn("dataset.font", page)
+        self.assertIn('"/assets/fonts/"+f', page)
+        self.assertLess(page.index('l.rel="preload"'),
+                        page.index('rel="stylesheet"'))
+        fonts = os.path.join(os.path.dirname(__file__), "..",
+                             "site", "assets", "fonts")
+        subs = [f for f in os.listdir(fonts)
+                if f.endswith("-subset.woff2")]
+        self.assertEqual(len(subs), 17)
+        for f in subs:
+            self.assertLess(os.path.getsize(os.path.join(fonts, f)),
+                            64 * 1024, f)
+        with open(os.path.join(os.path.dirname(__file__), "..", "site",
+                               "assets", "shared", "css",
+                               "themes-hub.css")) as fh:
+            hub = fh.read()
+        self.assertIn("-subset.woff2", hub)
+        self.assertIn("../../fonts/", hub)
+
     def test_static_depth_aware_assets(self):
         pages = build.render_pages(static=True, stamp="test stamp")
         self.assertIn('href="../assets/style.css"',

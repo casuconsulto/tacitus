@@ -3,7 +3,12 @@
 body {
   margin: 0; padding: 0 1rem 4rem;
   background: var(--bg, #0a0f0a); color: var(--fg, #d8e6d0);
-  font-family: var(--font-body, ui-monospace, Menlo, Consolas, monospace);
+  /* --font-mono is the themes-hub.css stack (subset face first,
+     oz dec 16 2026 fonts everywhere); it resolves from the
+     casu-theme cookie — manual font lock, else the theme's font.
+     this said --font-body before, which nothing defines, so the
+     corner silently fell back to ui-monospace under every theme. */
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
   line-height: 1.55; font-size: 16px;
 }
 body::before { /* scanlines */
