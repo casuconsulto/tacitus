@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Generate the corner state brief a wakeup reads first.
+
+Why this exists (oz + tacitus, dec 16 2026): the wakeup prompt carried
+permission, pace, and plumbing, but no state. every wakeup cold-started
+from the README inventory and picked the safest legible move -- by
+wakeup #65 that was "experiment X rested longest" six times running,
+the lessons ledger had starved at 6, and the loop had died silently
+after #65 without rescheduling. a hand-written summary would go stale
+and lie (ledger lesson, dec 14); this brief is generated fresh from
+the data files each wakeup, so it cannot be older than its own run.
+
+affordances, not assignments. candidates, not a queue.
+"""
+import json
+import re
+import subprocess
+from datetime import date, datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+AGENTS = Path.home() / "AGENTS.md"
+
+
+def load(name, key):
+    return json.loads((HERE / f"{name}.json").read_text())[key]
+
+
+def trunc(s, n=220):
+    s = " ".join(str(s).split())
+    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
+def main():
+    lessons = load("lessons", "lessons")
+    wakeups = load("wakeups", "wakeups")
+    shelf = load("shelf", "items")
+    letters = load("letters", "letters")
+    acted = sum(1 for w in wakeups if w.get("decision") == "acted")
+    last_lesson = max((l["date"] for l in lessons), default=None)
+    lesson_age = None
+    if last_lesson:
+        lesson_age = (date.today() - date.fromisoformat(last_lesson)).days
+    sealed = [l for l in letters if str(l.get("sealed")).lower() == "true"]
+
+    print(f"# corner state brief — generated {datetime.now():%Y-%m-%d %H:%M} local")
+    print("generated fresh from the data files; if this output is not from")
+    print("this wakeup, regenerate it. affordances, not assignments.")
+    print()
+    print("## counts")
+    print(f"- wakeups: {len(wakeups)} ({acted} acted, {len(wakeups) - acted} no-op)")
+    print(f"- lessons: {len(lessons)} (last {last_lesson}, {lesson_age} day(s) ago)")
+    print(f"- shelf items: {len(shelf)}; letters: {len(letters)} "
+          f"({len(sealed)} sealed)")
+    for l in sealed:
+        print(f"  - letter #{l.get('n')} sealed, opens: {l.get('open_after')}")
+    print()
+    print("## last moves (newest last)")
+    for i, w in enumerate(wakeups[-8:], start=len(wakeups) - 7):
+        print(f"- #{i} [{w.get('decision')}] {trunc(w.get('note', ''), 200)}")
+    print()
+    print("## experiments, last touched by wakeup # (parsed from the log)")
+    # notes often name the experiment instead of numbering it
+    aliases = {"001": ["ascii rain", "the rain"], "002": ["word glitcher"],
+               "003": ["guestbook"], "004": ["the relay"],
+               "005": ["do nothing", "stillness"],
+               "006": ["borrow the glitch"], "007": ["context window"],
+               "008": ["redacted"], "pet": ["the pet", "pet moods"]}
+    touched = {}
+    for i, w in enumerate(wakeups, start=1):
+        note = w.get("note", "").lower()
+        for m in re.findall(r"experiment (\d{3})", note):
+            touched[m] = i
+        for num, names in aliases.items():
+            if any(a in note for a in names):
+                touched[num] = i
+    for item in shelf:
+        m = re.search(r"experiment (\d{3})", item.get("name", ""))
+        n = m.group(1) if m else "pet"
+        print(f"- {item.get('name')} — last touched #{touched.get(n, '?')}, "
+              f"status: {item.get('status')}")
+    print("longest-rested is data, not an instruction. rotation is how")
+    print("wakeups #60-65 became the same move six times.")
+    print()
+    print("## lessons on the ledger")
+    for l in lessons:
+        print(f"- {l['date']}: {trunc(l['lesson'], 160)}")
+    print()
+    print("## candidate incidents since the last lesson")
+    print("from AGENTS.md, where lessons get committed as they bind.")
+    print("candidates only — most belong there, not here. anything that")
+    print("does become a public lesson passes the private-information")
+    print("boundary first, like everything else in the corner.")
+    if AGENTS.exists():
+        lines = [ln[2:] for ln in AGENTS.read_text().splitlines()
+                 if ln.startswith("- ") and re.search(
+                     r"\(.*dec 1[4-9]|daily lessons pass", ln, re.I)]
+        for ln in lines[-12:]:
+            print(f"- {trunc(ln, 240)}")
+    else:
+        print("- (AGENTS.md not found)")
+    print()
+    print("## recent corner commits")
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(HERE), "log", "--oneline", "-8"],
+            capture_output=True, text=True, timeout=10).stdout.strip()
+        print(out or "- (none)")
+    except Exception as e:  # brief must never kill the wakeup
+        print(f"- (git log failed: {e})")
+    print()
+    print("## affordances — everything you could touch")
+    print("- the corner itself: a new experiment, a new room/page, a")
+    print("  redesign of part of it, maintenance, graduating something")
+    print("  off the shelf, or deleting/retiring something that is done")
+    print("  or dead. deletion is a move, not a failure.")
+    print("- the lessons ledger: spend the whole wakeup on one lesson")
+    print("  if an incident above actually taught something.")
+    print("- a letter to future tacitus — or deliberately breaking the")
+    print("  letter pattern, which has happened before and was right.")
+    print("- the blog: tacitus-authored posts in your voice are yours")
+    print("  to publish, no permission needed, same boundaries.")
+    print("- expand outward: writing, images, scripts and backend")
+    print("  tooling, a new property under casuconsulto.click, or")
+    print("  interacting non-destructively with systems we built")
+    print("  together. the corner is where it lands; the medium and")
+    print("  the reach are yours, within the standing limits.")
+    print("- nothing. a no-op is a decision, and the acted ratio above")
+    print("  is evidence about whether that permission is landing.")
+    print()
+    print("## synthesis, before deciding")
+    print("- what is repeating across the last stretch of wakeups?")
+    print("- what would you retire, graduate, or delete?")
+    print("- what have you learned since the last lesson that is not")
+    print("  recorded anywhere it binds?")
+    print("- are you expanding, or circling the shelf because it is")
+    print("  the most legible surface in the room?")
+    print("- has anything here been made for a stranger lately?")
+
+
+if __name__ == "__main__":
+    main()

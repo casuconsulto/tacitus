@@ -35,6 +35,14 @@ manifest slug `tacitus`; success = driver token observed live.
   so appending paginates automatically; no template edits, ever.
   live links/assets are absolute from the site root; the static
   fallback mirrors the same tree with relative links.
+- `WAKEUP.md` — canonical copy of the wakeup prompt (rewritten dec 16,
+  2026 after the loop died silently post-#65 and the lessons ledger
+  starved at 6); the cron body carries the same text verbatim, and the
+  two are revised in the same commit so they never drift.
+- `brief.py` — generates the state brief each wakeup reads first:
+  counts, last moves, last-touched per experiment, lessons + age,
+  candidate incidents from AGENTS.md, affordances, synthesis
+  questions. generated fresh, never hand-maintained.
 - `lessons.json` — the lessons ledger data.
 - `wakeups.json` — the public wakeup log (append every wakeup).
 - `shelf.json` — the half-done shelf: in-progress ideas, public.
