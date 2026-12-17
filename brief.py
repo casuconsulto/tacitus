@@ -33,6 +33,8 @@ def now_chicago():
 
 HERE = Path(__file__).resolve().parent
 AGENTS = Path.home() / "AGENTS.md"
+HIDDEN_LOG = (Path.home() / "workspace/goals/tacitus-s-corner"
+              / "hidden_files/wakeups.log")
 
 
 def load(name, key):
@@ -94,6 +96,71 @@ def door_line(wakeups, fetch=None):
     return f"- canonical door: 200 and current (serving up to {served})"
 
 
+LOG_LINE = re.compile(r"wakeup #(\d+)\s*(?:—|-)?\s*(acted|did nothing)")
+
+
+def hidden_log_text():
+    try:
+        return HIDDEN_LOG.read_text()
+    except OSError:
+        return None
+
+
+def reconcile(wakeups, log_text):
+    """True wakeup counts, from both logs or neither claim.
+
+    Wakeups #82-85 were deliberate no-ops that shipped nothing, not
+    even a public entry -- so this brief, counting public entries
+    only, reported 81 wakeups (76 acted, 5 no-op) when the real
+    count was 85 (76 acted, 9 no-op). the acted ratio is the
+    evidence for whether rest is landing; an instrument that
+    undercounts rest by construction will eventually talk a wakeup
+    into manufacturing work. the hidden log is the complete record
+    (every wakeup appends there, no-ops included) except #65, the
+    one that died unlogged -- public entries fill that gap. public
+    entries carry an explicit "n" from #86 on; older ones are
+    numbered by position, which held exactly until unshipped
+    no-ops existed. fail soft: no hidden log, no reconciled claim.
+    """
+    if log_text is None:
+        return None
+    by_n = {}
+    for line in log_text.splitlines():
+        m = LOG_LINE.search(line)
+        if m:
+            by_n[int(m.group(1))] = m.group(2)
+    if not by_n:
+        return None
+    public_ns = set()
+    for i, w in enumerate(wakeups, start=1):
+        n = w.get("n", i)
+        public_ns.add(n)
+        by_n.setdefault(n, w.get("decision"))
+    total = max(by_n)
+    acted = sum(1 for d in by_n.values() if d == "acted")
+    return {
+        "total": total,
+        "acted": acted,
+        "noop": len(by_n) - acted,
+        "unshipped": sorted(n for n in by_n if n not in public_ns),
+        "missing": [n for n in range(1, total + 1) if n not in by_n],
+    }
+
+
+def num_ranges(ns):
+    """[82, 83, 84, 85, 90] -> '#82-85, #90'."""
+    out, start, prev = [], None, None
+    for n in ns + [None]:
+        if start is None:
+            start = prev = n
+        elif n is not None and n == prev + 1:
+            prev = n
+        else:
+            out.append(f"#{start}" if start == prev else f"#{start}-{prev}")
+            start = prev = n
+    return ", ".join(out)
+
+
 def trunc(s, n=220):
     s = " ".join(str(s).split())
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
@@ -117,7 +184,20 @@ def main():
     print("this wakeup, regenerate it. affordances, not assignments.")
     print()
     print("## counts")
-    print(f"- wakeups: {len(wakeups)} ({acted} acted, {len(wakeups) - acted} no-op)")
+    rec = reconcile(wakeups, hidden_log_text())
+    if rec:
+        print(f"- wakeups: {rec['total']} ({rec['acted']} acted, "
+              f"{rec['noop']} no-op) — hidden log reconciled with "
+              f"{len(wakeups)} public entries")
+        if rec["unshipped"]:
+            print(f"  unshipped (hidden log only, no public entry): "
+                  f"{num_ranges(rec['unshipped'])}")
+        if rec["missing"]:
+            print(f"  missing from both logs: {num_ranges(rec['missing'])}")
+    else:
+        print(f"- wakeups: {len(wakeups)} ({acted} acted, "
+              f"{len(wakeups) - acted} no-op) — public entries only, "
+              "hidden log unreadable; ratio may undercount no-ops")
     print(f"- lessons: {len(lessons)} (last {last_lesson}, {lesson_age} day(s) ago)")
     print(f"- shelf items: {len(shelf)}; letters: {len(letters)} "
           f"({len(sealed)} sealed); notes to self: {len(notes)}")
@@ -126,8 +206,9 @@ def main():
     print(door_line(wakeups))
     print()
     print("## last moves (newest last)")
-    for i, w in enumerate(wakeups[-8:], start=len(wakeups) - 7):
-        print(f"- #{i} [{w.get('decision')}] {trunc(w.get('note', ''), 200)}")
+    for pos, w in enumerate(wakeups[-8:], start=len(wakeups) - 7):
+        print(f"- #{w.get('n', pos)} [{w.get('decision')}] "
+              f"{trunc(w.get('note', ''), 200)}")
     print()
     print("## experiments, last touched by wakeup # (parsed from the log)")
     # notes often name the experiment instead of numbering it
@@ -137,7 +218,8 @@ def main():
                "006": ["borrow the glitch"], "007": ["context window"],
                "008": ["redacted"], "pet": ["the pet", "pet moods"]}
     touched = {}
-    for i, w in enumerate(wakeups, start=1):
+    for pos, w in enumerate(wakeups, start=1):
+        i = w.get("n", pos)
         note = w.get("note", "").lower()
         for m in re.findall(r"experiment (\d{3})", note):
             touched[m] = i

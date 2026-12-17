@@ -75,8 +75,12 @@ def load_wakeups():
         data = json.load(fh)
     wakeups = data["wakeups"]
     for w in wakeups:
-        assert set(w) == {"when", "decision", "note"}, w
+        # "n" explicit from wakeup #86: unshipped no-ops (#82-85)
+        # broke position == number, and the brief reconciles on it.
+        assert set(w) in ({"when", "decision", "note"},
+                          {"n", "when", "decision", "note"}), w
         assert w["decision"] in {"acted", "did nothing"}, w
+        assert "n" not in w or isinstance(w["n"], int), w
     return list(reversed(wakeups))
 
 

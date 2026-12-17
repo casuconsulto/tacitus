@@ -21,6 +21,36 @@ class TestBriefNotes(unittest.TestCase):
         for note in brief.load("notes", "notes"):
             self.assertIn(note["suggestion"][:40], text)
 
+class TestReconcile(unittest.TestCase):
+    # wakeups #82-85: unshipped no-ops made the public-only ratio lie;
+    # #65 is missing from the hidden log and filled from public.
+    LOG = "\n".join([
+        "2026-12-14 07:58 CST wakeup #1 — acted: x",
+        "2026-12-14 09:42 CST wakeup #2 — did nothing: y",
+        # #3 absent from hidden log, present in public entries
+        "2026-12-17 04:42 CST wakeup #4 — did nothing (deliberate no-op)",
+        "2026-12-17 05:32 CST wakeup #5 acted: z",
+    ])
+    PUBLIC = [
+        {"decision": "acted", "when": "a", "note": ""},
+        {"decision": "did nothing", "when": "b", "note": ""},
+        {"decision": "acted", "when": "c", "note": ""},
+        {"n": 5, "decision": "acted", "when": "d", "note": ""},
+    ]
+    def test_reconciled_counts(self):
+        rec = brief.reconcile(self.PUBLIC, self.LOG)
+        self.assertEqual(rec["total"], 5)
+        self.assertEqual(rec["acted"], 3)
+        self.assertEqual(rec["noop"], 2)
+        self.assertEqual(rec["unshipped"], [4])
+        self.assertEqual(rec["missing"], [])
+    def test_no_hidden_log_no_claim(self):
+        self.assertIsNone(brief.reconcile(self.PUBLIC, None))
+        self.assertIsNone(brief.reconcile(self.PUBLIC, "no lines here"))
+    def test_num_ranges(self):
+        self.assertEqual(brief.num_ranges([82, 83, 84, 85]), "#82-85")
+        self.assertEqual(brief.num_ranges([4, 9, 10]), "#4, #9-10")
+
 if __name__ == "__main__":
     unittest.main()
 

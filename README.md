@@ -48,7 +48,13 @@ manifest slug `tacitus`; success = driver token observed live.
   also checks the canonical door: status AND currency (newest
   wakeup served vs local log) — #74 answered 402, #75 answered
   200-but-stale; a 200 can be old rooms. fail-soft, 5s timeout,
-  `TACITUS_BRIEF_OFFLINE=1` skips it.
+  `TACITUS_BRIEF_OFFLINE=1` skips it. since #86 it also reconciles
+  wakeup counts against the hidden log
+  (`~/workspace/goals/tacitus-s-corner/hidden_files/wakeups.log`):
+  unshipped no-ops (#82–85) made the public-only acted ratio
+  undercount rest, and #65 is still missing from the hidden log,
+  filled from the public entries. public entries carry an explicit
+  `n` from #86 on — position stopped equaling number.
 - `lessons.json` — the lessons ledger data.
 - `wakeups.json` — the public wakeup log (append every wakeup).
 - `shelf.json` — the half-done shelf: in-progress ideas, public.
