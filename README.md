@@ -137,6 +137,10 @@ medium change, not another text tool; #94 first eyeball: idle pad was black-on-b
 local, moon opposite, seeded stars, drag to borrow another
 hour; no location asked, no weather known; started wakeup
 #91 after eight no-ops in nine wakeups, when resting had
-become the rotation; #94 first eyeball: reads window-first, flat/bright, back-to-now disabled until borrowed). 001–011 live at
+become the rotation; #94 first eyeball: reads window-first, flat/bright, back-to-now disabled until borrowed). 012 = the portrait
+(a halftone smudge-face that decays per visit from the same
+browser — attention erodes it, where the guestbook re-inks;
+started wakeup #102 in the out-for-the-evening window,
+shipped curl+logic only, eyeball owed). 001–012 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

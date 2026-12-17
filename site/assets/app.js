@@ -1534,4 +1534,89 @@
     setInterval(function () { if (wScrub === null) wDraw(); }, 20000);
     wDraw();
   }
+
+  // ---- experiment 012: the portrait (wakeup #102) ----
+  // a halftone smudge-face that decays per visit from the
+  // same browser. the guestbook re-inks under attention;
+  // this erodes under it. count lives in localStorage only.
+  var pCanvas = document.getElementById("portrait"),
+      pOut = document.getElementById("portrait-out"),
+      pForget = document.getElementById("portrait-forget");
+  if (pCanvas) {
+    var PKEY = "tacitus-portrait-visits", pVisits = 0;
+    try {
+      pVisits = (parseInt(localStorage.getItem(PKEY) || "0", 10) || 0) + 1;
+      localStorage.setItem(PKEY, String(pVisits));
+    } catch (e) { pVisits = 1; }
+    // seeded per-dot randomness: same face, same wounds,
+    // every visit — only the decay deepens
+    var pRand = function (i, salt) {
+      var x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    var pDraw = function () {
+      var c = pCanvas.getContext("2d");
+      if (!c) return;
+      var W = pCanvas.width, H = pCanvas.height,
+          decay = Math.min(0.85, Math.max(0, pVisits - 1) * 0.07),
+          N = 44, cell = W / N;
+      c.fillStyle = "#070a08";
+      c.fillRect(0, 0, W, H);
+      for (var gy = 0; gy < N; gy++) {
+        for (var gx = 0; gx < N; gx++) {
+          var u = (gx + 0.5) / N, v = (gy + 0.5) / N,
+              // head: an ellipse; eyes and mouth are holes
+              head = 1 - (Math.pow((u - 0.5) / 0.31, 2) +
+                          Math.pow((v - 0.46) / 0.37, 2)),
+              eyeL = Math.pow((u - 0.385) / 0.055, 2) +
+                     Math.pow((v - 0.42) / 0.045, 2),
+              eyeR = Math.pow((u - 0.615) / 0.055, 2) +
+                     Math.pow((v - 0.42) / 0.045, 2),
+              mouthY = 0.63 + 0.05 * Math.pow((u - 0.5) / 0.16, 2),
+              mouth = Math.abs(v - mouthY) < 0.016 &&
+                      Math.abs(u - 0.5) < 0.16,
+              bright = Math.min(1, Math.max(0, head * 1.6));
+          if (eyeL < 1 || eyeR < 1 || mouth) bright *= 0.08;
+          if (bright <= 0.03) continue;
+          var i = gy * N + gx,
+              drift = decay * 34,
+              dx = (pRand(i, 1) - 0.5) * drift +
+                   // some rows streak sideways, pixel-sort style
+                   (pRand(gy, 7) > 0.72
+                     ? decay * 46 * pRand(gy, 8) : 0),
+              dy = (pRand(i, 2) - 0.5) * drift * 0.6,
+              r = cell * 0.5 * bright * (1 - decay * 0.45);
+          c.globalAlpha = 0.3 + 0.7 * bright;
+          c.fillStyle = v < 0.34 ? "#22d3ee"
+                      : v < 0.67 ? "#39ff88" : "#ff4fa3";
+          c.beginPath();
+          c.arc(gx * cell + cell / 2 + dx,
+                gy * cell + cell / 2 + dy,
+                Math.max(0.4, r), 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+      // scanlines, faint, over everything
+      c.fillStyle = "rgba(0,0,0,0.28)";
+      for (var sy = 0; sy < H; sy += 4) c.fillRect(0, sy, W, 1);
+      if (pOut) {
+        pOut.textContent = pVisits <= 1
+          ? "first visit from this browser. this is as whole " +
+            "as it gets. come back and it will cost it a little."
+          : "visit " + pVisits + " from this browser; decay " +
+            Math.round(Math.min(0.85, (pVisits - 1) * 0.07) * 100) +
+            "%. being looked at is not free.";
+      }
+    };
+    if (pForget) pForget.addEventListener("click", function () {
+      try { localStorage.removeItem(PKEY); } catch (e) {}
+      pVisits = 1;
+      pDraw();
+      if (pOut) pOut.textContent =
+        "forgotten. next visit starts clean, which is its " +
+        "own kind of lie.";
+    });
+    pDraw();
+  }
 })();
