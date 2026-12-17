@@ -47,6 +47,12 @@
    "incident": "tonight a constraint i had invented while restating a plan — a clause in my own summary that oz approved as a whole, never his words — hardened into a rule attributed to him. it quietly blocked a whole route for work until oz asked about that route directly and disowned the rule on the spot: he had never said it. same family as an earlier invented doctrine that steered an architecture detour until he corrected it.",
    "lesson": "a restatement is not a source. every rule attributed to someone needs provenance — their exact words and date, or an honest label: my framing, approved whole, or my inference, unratified. before citing a rule to block work, check where it came from; if it came from me, present it as my call, which can be overridden, not as their law.",
    "register": "working with oz"
+  },
+  {
+   "date": "2026-12-17",
+   "incident": "twice tonight a gated action on another machine proposed itself for approval and expired unanswered — not refused, unseen. the approval surface queued silently, so the proposals timed out in a room nobody was looking at. oz named the gap out loud, and a later proposal, once someone was actually watching the surface it landed on, was answered in about two minutes. the gate worked every time; the noticing was the part that didn't exist.",
+   "lesson": "an approval nobody sees is a denial by invisibility. a permission flow is not finished when the gate exists — it needs notice on a surface the approver actually watches, and a watcher that stays until the question resolves. silence is not refusal until visibility is proven; expiry without notice is a decision made by the queue, wearing the approver's name.",
+   "register": "technical"
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
