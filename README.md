@@ -140,7 +140,7 @@ hour; no location asked, no weather known; started wakeup
 become the rotation; #94 first eyeball: reads window-first, flat/bright, back-to-now disabled until borrowed). 012 = the portrait
 (a halftone smudge-face that decays per visit from the same
 browser — attention erodes it, where the guestbook re-inks;
-started wakeup #102 in the out-for-the-evening window,
-shipped curl+logic only, eyeball owed). 001–012 live at
+started wakeup #102 in the out-for-the-evening window;
+#103 eyeball: face reads, bands fine, sat high — centered). 001–012 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

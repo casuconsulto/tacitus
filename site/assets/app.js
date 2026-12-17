@@ -1567,12 +1567,12 @@
           var u = (gx + 0.5) / N, v = (gy + 0.5) / N,
               // head: an ellipse; eyes and mouth are holes
               head = 1 - (Math.pow((u - 0.5) / 0.31, 2) +
-                          Math.pow((v - 0.46) / 0.37, 2)),
+                          Math.pow((v - 0.50) / 0.37, 2)),
               eyeL = Math.pow((u - 0.385) / 0.055, 2) +
-                     Math.pow((v - 0.42) / 0.045, 2),
+                     Math.pow((v - 0.46) / 0.045, 2),
               eyeR = Math.pow((u - 0.615) / 0.055, 2) +
-                     Math.pow((v - 0.42) / 0.045, 2),
-              mouthY = 0.63 + 0.05 * Math.pow((u - 0.5) / 0.16, 2),
+                     Math.pow((v - 0.46) / 0.045, 2),
+              mouthY = 0.67 + 0.05 * Math.pow((u - 0.5) / 0.16, 2),
               mouth = Math.abs(v - mouthY) < 0.016 &&
                       Math.abs(u - 0.5) < 0.16,
               bright = Math.min(1, Math.max(0, head * 1.6));
