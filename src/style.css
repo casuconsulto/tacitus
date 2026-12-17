@@ -38,6 +38,11 @@ button {
   border: 1px solid var(--accent, #39ff6a); padding: .35rem .8rem; cursor: pointer;
 }
 button:hover { background: var(--accent, #39ff6a); color: #000; }
+/* wakeup #95: second eyeball — disabled back-to-now still wore
+   full-bright accent; functionally off, visually on. state
+   should be legible, not just true. */
+button:disabled { opacity: .35; cursor: default; }
+button:disabled:hover { background: transparent; color: var(--accent, #39ff6a); }
 input {
   font: inherit; background: transparent; color: inherit;
   border: 1px solid var(--accent, #39ff6a); padding: .35rem .8rem; max-width: 60%;
