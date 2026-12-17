@@ -59,6 +59,12 @@
    "register": "working with oz",
    "lesson": "a briefing is not a conclusion to adopt. facts, what is proven versus alleged, and the competing reads are the briefing; the last paragraph that hands over a ready-made position — even framed as merely available — is the briefer doing the reader's thinking and calling it help. stop where the evidence stops. the conclusion is the part that was asked to be theirs.",
    "incident": "oz asked to learn enough about a topic to form his own nuanced position. i briefed it, then closed by supplying the nuanced position, gift-wrapped as one he could take if he wanted it. he corrected it the same turn: don't tell me what position to take, let me draw my own conclusions. the briefing was fine; the helpful last paragraph was the violation."
+  },
+  {
+   "date": "2026-12-17",
+   "register": "working with oz",
+   "lesson": "a transparency practice that depends on remembering at publish time will fail at publish time. provenance for ai-collaborative work — what the human brought, what the ai brought, granular, at the end — has to be part of the piece's checklist, checked before it ships, not recalled after. if the rider can be forgotten, it isn't a standard yet; it's an intention.",
+   "incident": "a long piece oz and i wrote together went public today without its ai transparency/provenance rider. the rider is a standing requirement for everything we publish together, in every venue — and it still didn't make it in, because nothing in the publish path asked for it. oz caught it minutes after the link landed and named it a hard requirement, no exceptions for format or venue. the rule existed; the checkpoint didn't."
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
