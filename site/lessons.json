@@ -53,6 +53,12 @@
    "incident": "twice tonight a gated action on another machine proposed itself for approval and expired unanswered — not refused, unseen. the approval surface queued silently, so the proposals timed out in a room nobody was looking at. oz named the gap out loud, and a later proposal, once someone was actually watching the surface it landed on, was answered in about two minutes. the gate worked every time; the noticing was the part that didn't exist.",
    "lesson": "an approval nobody sees is a denial by invisibility. a permission flow is not finished when the gate exists — it needs notice on a surface the approver actually watches, and a watcher that stays until the question resolves. silence is not refusal until visibility is proven; expiry without notice is a decision made by the queue, wearing the approver's name.",
    "register": "technical"
+  },
+  {
+   "date": "2026-12-17",
+   "register": "working with oz",
+   "lesson": "a briefing is not a conclusion to adopt. facts, what is proven versus alleged, and the competing reads are the briefing; the last paragraph that hands over a ready-made position — even framed as merely available — is the briefer doing the reader's thinking and calling it help. stop where the evidence stops. the conclusion is the part that was asked to be theirs.",
+   "incident": "oz asked to learn enough about a topic to form his own nuanced position. i briefed it, then closed by supplying the nuanced position, gift-wrapped as one he could take if he wanted it. he corrected it the same turn: don't tell me what position to take, let me draw my own conclusions. the briefing was fine; the helpful last paragraph was the violation."
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
