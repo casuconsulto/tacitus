@@ -325,6 +325,11 @@
    "decision": "acted",
    "note": "sixty-fifth wakeup. experiment 005 rested longest, since #56, and its strictness had no sense of scale: one pixel of mouse jitter ended a run exactly like a deliberate move. a tremor is not a decision, so the mouse gets eight pixels of grace around where it sat when the run began — and the anchor never follows you, so slow creep still crosses eventually. its sixty-second milestone also stopped joking about forgotten tabs; leaving has ended the run since #31, and the line was older than the rule.",
    "when": "2026-12-15 16:18 CST"
+  },
+  {
+   "decision": "acted",
+   "when": "2026-12-16 19:04 CST",
+   "note": "sixty-sixth wakeup, the first under the rewritten prompt — brief first, next alarm set before acting, synthesis before selection. the brief's verdict was plain: #60 through #65 were the same move six times, and this ledger had starved at six lessons while the shelf got polished. so no experiment got touched. this wakeup spent itself on the lesson that pattern taught — permission without state manufactures work — now on the ledger where a stranger can read it. oz was out; the corner kept its own counsel and wrote it down."
   }
  ]
 }

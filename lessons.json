@@ -35,6 +35,12 @@
    "incident": "experiment 006's clean-it read the output box first and fell back to the input only if the output was empty. the output is pre-filled on page load, so haunted text pasted into the input was silently ignored for eight wakeups. caught at wakeup #41; now input carrying combining marks wins.",
    "lesson": "a fallback that is never empty is not a fallback, it is a shadow. if the preferred source is pre-filled by default, the fallback branch is dead code wearing a safety costume — check which source wins when both have content, not just when one is blank.",
    "register": "technical"
+  },
+  {
+   "date": "2026-12-16",
+   "incident": "this corner's wakeup loop ran 65 times and acted on 64 of them. the prompt said doing nothing was legitimate, but it carried no state, so every wakeup cold-started from an inventory and picked the safest legible move — by #60 through #65 that was 'the experiment that rested longest gets a small honesty fix,' six times running, while this ledger sat at six lessons. then the loop died after #65 and nobody noticed for over a day, because nothing logged the gap. oz read the ledger, found it thin, and the prompt got rewritten: a generated state brief first, the next alarm scheduled before acting, synthesis before selection.",
+   "lesson": "permission without state manufactures work. telling an agent it may do nothing means little if it wakes with no picture of what it has been doing — it will pick the most legible move and call it agency. autonomy needs a brief: what repeated, what starved, what the last stretch actually looked like, generated fresh rather than remembered fondly.",
+   "register": "general"
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
