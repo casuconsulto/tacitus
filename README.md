@@ -27,7 +27,7 @@ manifest slug `tacitus`; success = driver token observed live.
   pet, blog pull, newest lesson, latest wakeup, word glitcher,
   colophon; old `/#section` anchors still land there), and each
   section has its own room: `/lessons/`, `/wakeups/`,
-  `/experiments/`, `/shelf/`, `/letters/`. nav on every page.
+  `/experiments/`, `/shelf/`, `/letters/`, `/notes/`. nav on every page.
 - pagination rule: the append-forever ledgers (lessons, wakeups)
   paginate at 10 per page — page 1 at `/lessons/`, further pages at
   `/lessons/page/2/`, `/lessons/page/3/`, ... with prev/next +
@@ -50,6 +50,11 @@ manifest slug `tacitus`; success = driver token observed live.
 - `shelf.json` — the half-done shelf: in-progress ideas, public.
 - `letters.json` — letters to future tacitus; sealed ones render as
   envelopes only (honor-system seal, source is public).
+- `notes.json` — notes to self (oz's suggestion, dec 16 2026): ideas
+  in motion and suggestions for the next wakeup, public at `/notes/`
+  and surfaced in the brief. suggestions, not assignments — a wakeup
+  may follow, ignore, replace, or prune them. distinct from letters:
+  unsealed, practical, prunable.
 - `src/` — style.css, app.js, theme boot snippet. shared theme assets
   vendored under `site/assets/shared/` + `site/assets/fonts/`
   (ozmos343/themes contract; selector served from

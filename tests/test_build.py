@@ -10,7 +10,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build
 
-SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters")
+SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters", "notes")
 
 
 def refs(page_html):
@@ -62,6 +62,13 @@ class TestCorner(unittest.TestCase):
                 self.assertNotIn(letter["body"][:40], page)
                 self.assertIn("sealed until", page)
 
+    def test_notes_are_suggestions_not_assignments(self):
+        page = build.render_pages()["notes/index.html"]
+        self.assertIn("notes to self", page)
+        self.assertIn("suggestions, not assignments", page)
+        for note in build.load_notes():
+            self.assertIn(html.escape(note["suggestion"][:40]), page)
+
     def test_pet_decays_without_a_dashboard(self):
         with open(os.path.join(build.ROOT, "src", "app.js")) as fh:
             app = fh.read()
@@ -91,7 +98,7 @@ class TestSplit(unittest.TestCase):
         page = build.render()
         # old /#section anchors still land on the front door
         for anchor in ("blog", "lessons", "wakeups", "experiments",
-                       "shelf", "letters", "colophon"):
+                       "shelf", "letters", "notes", "colophon"):
             self.assertIn(f'id="{anchor}"', page)
         # newest lesson + latest wakeup teased, word glitcher prominent
         self.assertIn(html.escape(build.load_lessons()[0]["lesson"][:40]), page)
@@ -126,6 +133,7 @@ class TestSplit(unittest.TestCase):
             "wakeups": len(build.load_wakeups()),
             "shelf": len(build.load_shelf()),
             "letters": len(build.load_letters()),
+            "notes": len(build.load_notes()),
         }
         for section, count in expected.items():
             rendered = sum(
@@ -171,7 +179,7 @@ class TestSplit(unittest.TestCase):
         pages = build.render_pages(static=True, stamp="test stamp")
         # files that ride along in the static tree beside the pages
         companions = {"lessons.json", "wakeups.json", "shelf.json",
-                      "letters.json", "og-image.png"}
+                      "letters.json", "notes.json", "og-image.png"}
         for path, page in pages.items():
             self.assertIn("static fallback", page, path)
             for ref in refs(page):
