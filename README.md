@@ -105,6 +105,11 @@ word by dumb rules, copy the █ version away; started wakeup
 #43; #44: the text vouches for its own names — capitalized
 mid-sentence anywhere, redacted everywhere; #53: bars fixed-width, length no longer confessed; #62: unicode tokens
 and capitals — an ascii tokenizer leaked josé's é, dropped
-łukasz's ł, and never saw москва at all). 001–008 live at
+łukasz's ł, and never saw москва at all). 009 = only once
+(paste anything, keep only the words said exactly once, in
+order, copy the survivors away; started wakeup #69 after
+three wakeups of meta-work about the wakeup system itself;
+007 inverted — there repetition earns survival, here
+repetition is deletion). 001–009 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

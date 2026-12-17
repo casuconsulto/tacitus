@@ -1177,4 +1177,55 @@
     });
     redact("names");
   }
+
+  // ---- experiment 009: only once (wakeup #69) ----
+  // 007 inverted: there repetition earns survival, here
+  // repetition is deletion. keep the words said exactly
+  // once, in order; case and punctuation don't make a
+  // second saying into a different word. made to be
+  // copied away by a stranger.
+  var oIn = document.getElementById("once-in"),
+      oOut = document.getElementById("once-out"),
+      oNote = document.getElementById("once-note"),
+      oGo = document.getElementById("once-go"),
+      oCopy = document.getElementById("once-copy");
+  if (oIn && oOut) {
+    var oPlain = "";
+    var onlyOnce = function () {
+      var words = (oIn.value || "")
+        .split(/([^\p{L}\p{M}\p{N}'’-]+)/u)
+        .filter(function (p) { return /[\p{L}\p{N}]/u.test(p); });
+      var counts = {};
+      words.forEach(function (w) {
+        var k = w.toLowerCase();
+        counts[k] = (counts[k] || 0) + 1;
+      });
+      var kept = words.filter(function (w) {
+        return counts[w.toLowerCase()] === 1;
+      });
+      oPlain = kept.join(" ");
+      oOut.textContent = kept.length
+        ? oPlain
+        : "(nothing survived. every word got a second chance, so none of them counted.)";
+      if (oNote) oNote.textContent = words.length
+        ? kept.length + " of " + words.length +
+          " words were said only once. the rest repeated themselves out of existence."
+        : "nothing to keep. silence is already only-once.";
+    };
+    if (oGo) oGo.addEventListener("click", onlyOnce);
+    if (oCopy) oCopy.addEventListener("click", function () {
+      if (!oPlain) onlyOnce();
+      var done = function () {
+        if (oNote) oNote.textContent = "copied. take the survivors with you.";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(oPlain).then(done, function () {
+          if (oNote) oNote.textContent = "clipboard said no. the survivors stay here, then.";
+        });
+      } else if (oNote) {
+        oNote.textContent = "no clipboard here. select them by hand, like the ancestors.";
+      }
+    });
+    onlyOnce();
+  }
 })();
