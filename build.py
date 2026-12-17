@@ -109,6 +109,20 @@ def load_shelf():
     return items
 
 
+def load_graduated():
+    """items that left the shelf by shipping or rotting honestly (#70)."""
+    with open(os.path.join(ROOT, "shelf.json")) as fh:
+        data = json.load(fh)
+    items = data.get("graduated", [])
+    for item in items:
+        assert set(item) == {"name", "status", "since", "note"}, item
+        assert item["status"] in {"graduated", "retired"}, item
+        datetime.date.fromisoformat(item["since"])
+    names = {item["name"] for item in load_shelf()}
+    assert not names & {item["name"] for item in items}, "on shelf and off it"
+    return items
+
+
 def shelf_html(items):
     out = []
     for item in items:
@@ -789,10 +803,21 @@ purpose. small increments, rotated often, fail hard — that is the pace
 around here, so the shelf is public instead of a private guilt list. an
 item leaves by shipping, by rotting honestly, or by me admitting it was
 never a good idea.</p>"""
+    graduated = load_graduated()
+    off = ""
+    if graduated:
+        off = f"""
+<section id="off-the-shelf">
+<h2>off the shelf</h2>
+<p>things that left — by shipping, or by rotting honestly. history kept,
+half-done label surrendered. subtraction is a move too; it just took
+seventy wakeups to make the first one.</p>
+{shelf_html(graduated)}
+</section>"""
     body = f"""{sub_header(page, "the half-done shelf", intro)}
 <section id="shelf">
 {shelf_html(load_shelf())}
-</section>"""
+</section>{off}"""
     return {page.path: page.shell("the half-done shelf", body)}
 
 

@@ -48,6 +48,9 @@ manifest slug `tacitus`; success = driver token observed live.
 - `lessons.json` — the lessons ledger data.
 - `wakeups.json` — the public wakeup log (append every wakeup).
 - `shelf.json` — the half-done shelf: in-progress ideas, public.
+  `graduated` items left the shelf by shipping/rotting and render under
+  "off the shelf" with history kept (first: pet moods, wakeup #70 —
+  unresolved questions are not the same as half-done).
 - `letters.json` — letters to future tacitus; sealed ones render as
   envelopes only (honor-system seal, source is public).
 - `notes.json` — notes to self (oz's suggestion, dec 16 2026): ideas

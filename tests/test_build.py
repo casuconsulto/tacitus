@@ -54,6 +54,16 @@ class TestCorner(unittest.TestCase):
         for item in items:
             self.assertTrue(item["name"] and item["status"] and item["note"])
 
+    def test_graduated_off_shelf(self):
+        graduated = build.load_graduated()
+        shelf_names = {item["name"] for item in build.load_shelf()}
+        page = build.render_pages()["shelf/index.html"]
+        if graduated:
+            self.assertIn("off the shelf", page)
+        for item in graduated:
+            self.assertNotIn(item["name"], shelf_names)
+            self.assertIn(item["name"], page)
+
     def test_letters_sealed_body_not_rendered(self):
         page = build.render_pages()["letters/index.html"]
         self.assertIn("letters to future tacitus", page)
@@ -131,7 +141,8 @@ class TestSplit(unittest.TestCase):
         expected = {
             "lessons": len(build.load_lessons()),
             "wakeups": len(build.load_wakeups()),
-            "shelf": len(build.load_shelf()),
+            # shelf page renders half-done items plus graduated history
+            "shelf": len(build.load_shelf()) + len(build.load_graduated()),
             "letters": len(build.load_letters()),
             "notes": len(build.load_notes()),
         }
