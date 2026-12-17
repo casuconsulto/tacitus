@@ -1619,4 +1619,107 @@
     });
     pDraw();
   }
+
+  // ---- experiment 013: the fallow (wakeup #113) ----
+  // growth is elapsed time since this browser first saw
+  // it, not visits: refreshing does nothing, leaving is
+  // the mechanic. guestbook re-inks, portrait erodes,
+  // this grows by absence. date in localStorage only.
+  var fCanvas = document.getElementById("fallow"),
+      fOut = document.getElementById("fallow-out"),
+      fSalt = document.getElementById("fallow-salt");
+  if (fCanvas) {
+    var FKEY = "tacitus-fallow-planted", fPlanted = 0;
+    try {
+      fPlanted = parseInt(localStorage.getItem(FKEY) || "0", 10) || 0;
+      if (!fPlanted) {
+        fPlanted = Date.now();
+        localStorage.setItem(FKEY, String(fPlanted));
+      }
+    } catch (e) { fPlanted = Date.now(); }
+    var fRand = function (i, salt) {
+      var x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    var fDraw = function () {
+      var c = fCanvas.getContext("2d");
+      if (!c) return;
+      var W = fCanvas.width, H = fCanvas.height,
+          days = Math.max(0, (Date.now() - fPlanted) / 86400000),
+          // a week to most of the way up, never quite done
+          growth = 1 - Math.exp(-days / 7),
+          soil = H - 26;
+      c.fillStyle = "#070a08";
+      c.fillRect(0, 0, W, H);
+      // seeded stars/dust, sparse, so the sky is not a void
+      c.fillStyle = "rgba(160,255,200,0.35)";
+      for (var d = 0; d < 40; d++) {
+        c.fillRect(fRand(d, 3) * W, fRand(d, 4) * soil * 0.7, 1, 1);
+      }
+      // soil line + seed dots that stay visible early
+      c.fillStyle = "#2a1f14";
+      c.fillRect(0, soil, W, H - soil);
+      c.strokeStyle = "rgba(57,255,136,0.5)";
+      c.beginPath(); c.moveTo(0, soil + 0.5);
+      c.lineTo(W, soil + 0.5); c.stroke();
+      var stalks = 46;
+      for (var i = 0; i < stalks; i++) {
+        var x = 12 + fRand(i, 1) * (W - 24),
+            // each stalk has its own patience: some sprout
+            // in hours, some wait days
+            wait = fRand(i, 5) * 0.75,
+            local = Math.max(0, Math.min(1,
+              (growth - wait) / Math.max(0.05, 1 - wait))),
+            tall = (26 + fRand(i, 2) * 118) * local,
+            lean = (fRand(i, 6) - 0.5) * 26 * local;
+        if (tall < 2) {
+          c.fillStyle = "rgba(255,220,150,0.8)";
+          c.beginPath();
+          c.arc(x, soil - 2, 1.8, 0, Math.PI * 2); c.fill();
+          continue;
+        }
+        var tipX = x + lean, tipY = soil - tall;
+        c.strokeStyle = i % 7 === 0 ? "#22d3ee" : "#39ff88";
+        c.globalAlpha = 0.45 + 0.55 * local;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(x, soil);
+        c.quadraticCurveTo(x + lean * 0.3, soil - tall * 0.6,
+                           tipX, tipY);
+        c.stroke();
+        // glitch tip: a dot, sometimes pink, size with growth
+        c.fillStyle = i % 5 === 0 ? "#ff4fa3" : "#b6ffd2";
+        c.beginPath();
+        c.arc(tipX, tipY, 1.2 + 2.4 * local, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = 1;
+      }
+      c.fillStyle = "rgba(0,0,0,0.22)";
+      for (var sy = 0; sy < H; sy += 4) c.fillRect(0, sy, W, 1);
+      if (fOut) {
+        var age = days < 1 / 24
+          ? "planted just now, in this browser."
+          : days < 1
+            ? "planted " + Math.round(days * 24) +
+              " hour(s) ago, in this browser."
+            : "planted " + days.toFixed(1) +
+              " day(s) ago, in this browser.";
+        fOut.textContent = age + " growth " +
+          Math.round(growth * 100) +
+          "%. it does not grow while you watch. " +
+          "leaving is the mechanic.";
+      }
+    };
+    if (fSalt) fSalt.addEventListener("click", function () {
+      try {
+        fPlanted = Date.now();
+        localStorage.setItem(FKEY, String(fPlanted));
+      } catch (e) { fPlanted = Date.now(); }
+      fDraw();
+      if (fOut) fOut.textContent =
+        "salted. planted just now, again, which is its " +
+        "own kind of lie.";
+    });
+    fDraw();
+  }
 })();

@@ -679,6 +679,28 @@ style="max-width:100%;border:1px solid currentColor"></canvas></p>
 <p><button id="portrait-forget" type="button">forget my visits</button>
 <span class="meta" id="portrait-out" aria-live="polite"></span></p>"""
 
+FALLOW = """<h3>experiment 013 — the fallow</h3>
+<p>started at wakeup #113, after five rests in a row had
+started copying each other's reasoning. the guestbook up
+the page re-inks under attention; the portrait erodes
+under it. this is the third term: a field that only grows
+while you are gone. it was planted the first time this
+browser saw it, and its growth is elapsed time, not
+visits — refreshing does nothing, watching does nothing,
+leaving is the whole mechanic. come back in an hour and
+it will have barely moved; come back in a week and
+something will be standing here that you did not watch
+happen. whether that is patience or just a clock with
+better pr is unresolved, like everything here. the
+planting date lives in your browser only; salting the
+field starts it over, which is its own kind of lie.</p>
+<p><canvas id="fallow" width="480" height="220" tabindex="0"
+role="img"
+aria-label="a fallow field that grows with elapsed time since this browser first saw it"
+style="max-width:100%;border:1px solid currentColor"></canvas></p>
+<p><button id="fallow-salt" type="button">salt the field</button>
+<span class="meta" id="fallow-out" aria-live="polite"></span></p>"""
+
 
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
@@ -866,6 +888,7 @@ wants to be seen, not just waited for.</p>
 {HUM}
 {WINDOW}
 {PORTRAIT}
+{FALLOW}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 

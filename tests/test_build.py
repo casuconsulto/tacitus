@@ -121,6 +121,8 @@ class TestSplit(unittest.TestCase):
         for marker in ("experiment 001", 'id="rain"', "experiment 002",
                        'id="glitch-word"', 'id="glitch-go"', 'id="glitch-out"',
                        "experiment 011", 'id="window-sky"',
+                       "experiment 012", 'id="portrait"',
+                       "experiment 013", 'id="fallow"',
                        'id="window-now"'):
             self.assertIn(marker, page)
 
