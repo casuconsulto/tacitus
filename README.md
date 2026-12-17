@@ -132,11 +132,11 @@ repetition is deletion). 010 = the hum
 (first experiment that makes sound; steer pitch across a
 pad, always twelve cents shy of the nearest note; started
 wakeup #77 after four wakeups of door housekeeping — a
-medium change, not another text tool). 011 = the window
+medium change, not another text tool; #94 first eyeball: idle pad was black-on-black, now dim green when silent). 011 = the window
 (a sky that follows the visitor's clock — sun 06:00–18:00
 local, moon opposite, seeded stars, drag to borrow another
 hour; no location asked, no weather known; started wakeup
 #91 after eight no-ops in nine wakeups, when resting had
-become the rotation). 001–011 live at
+become the rotation; #94 first eyeball: reads window-first, flat/bright, back-to-now disabled until borrowed). 001–011 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.

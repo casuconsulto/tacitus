@@ -1258,6 +1258,12 @@
       var c = hPad.getContext("2d");
       if (!c) return;
       c.clearRect(0, 0, hPad.width, hPad.height);
+      // wakeup #94: first eyeball found the idle pad near-
+      // invisible — strokeStyle was never set, so the wave
+      // drew default black on near-black. silent is a state,
+      // not an absence; it should still look like an instrument.
+      c.strokeStyle = hOn ? "#7dff9a" : "rgba(125,255,154,0.55)";
+      c.lineWidth = 2;
       c.beginPath();
       for (var x = 0; x < hPad.width; x += 4) {
         var y = hPad.height / 2 +
@@ -1266,6 +1272,8 @@
         if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
       }
       c.stroke();
+      c.fillStyle = hOn ? "rgba(125,255,154,0.8)"
+                        : "rgba(125,255,154,0.45)";
       c.fillRect(hX * hPad.width - 1, 0, 2, hPad.height);
     };
     var humApply = function () {
@@ -1478,6 +1486,10 @@
       c.fillRect(W / 2 - 3, 0, 6, H);
       c.fillRect(0, H * 0.42, W, 5);
       c.fillRect(0, H - 8, W, 8);
+      // wakeup #94 eyeball: the button sat enabled at "now",
+      // offering a trip already taken. it wakes only when
+      // an hour is actually borrowed.
+      if (wNow) wNow.disabled = wScrub === null;
       if (wOut) {
         wOut.textContent = wScrub !== null
           ? "borrowed hour: " + wFmt(h) +

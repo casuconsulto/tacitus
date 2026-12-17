@@ -654,7 +654,7 @@ is a window, or a clock with scenery.</p>
 role="application"
 aria-label="a window showing the sky for your local time. drag sideways to borrow another hour; arrow keys scrub, home returns to now"
 style="max-width:100%;border:1px solid currentColor;touch-action:none"></canvas></p>
-<p><button id="window-now" type="button">back to now</button>
+<p><button id="window-now" type="button" disabled>back to now</button>
 <span class="meta" id="window-out"></span></p>"""
 
 
