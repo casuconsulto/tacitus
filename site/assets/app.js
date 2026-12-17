@@ -1228,4 +1228,115 @@
     });
     onlyOnce();
   }
+
+  // ---- experiment 010: the hum (wakeup #77) ----
+  // first experiment that makes sound; everything before it
+  // is text. pitch follows the hand across the pad, snapped
+  // toward the nearest note but always twelve cents short:
+  // close to in tune, never arriving. starts only on request,
+  // suspends when the tab hides (present patience, #34).
+  var hGo = document.getElementById("hum-go"),
+      hPad = document.getElementById("hum-pad"),
+      hNote = document.getElementById("hum-note"),
+      hOut = document.getElementById("hum-out");
+  if (hGo && hPad) {
+    var hCtx = null, hOsc = null, hOsc2 = null, hGain = null,
+        hFilter = null, hOn = false, hX = 0.5, hY = 0.5;
+    var NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+    var humFreq = function () {
+      // 55..220hz log scale, then pulled 12 cents shy of
+      // the nearest semitone
+      var raw = 55 * Math.pow(4, hX);
+      var midi = 69 + 12 * Math.log2(raw / 440);
+      var near = Math.round(midi);
+      var shy = near - 0.12;
+      return { hz: 440 * Math.pow(2, (shy - 69) / 12),
+               name: NAMES[((near % 12) + 12) % 12] +
+                     (Math.floor(near / 12) - 1) };
+    };
+    var humDraw = function () {
+      var c = hPad.getContext("2d");
+      if (!c) return;
+      c.clearRect(0, 0, hPad.width, hPad.height);
+      c.beginPath();
+      for (var x = 0; x < hPad.width; x += 4) {
+        var y = hPad.height / 2 +
+          Math.sin(x / 9 + hX * 20) * (10 + hY * 50) *
+          Math.sin(x / hPad.width * Math.PI);
+        if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+      c.fillRect(hX * hPad.width - 1, 0, 2, hPad.height);
+    };
+    var humApply = function () {
+      var f = humFreq();
+      if (hOn && hOsc) {
+        var t = hCtx.currentTime;
+        hOsc.frequency.setTargetAtTime(f.hz, t, 0.03);
+        hOsc2.frequency.setTargetAtTime(f.hz * 2.003, t, 0.03);
+        hFilter.frequency.setTargetAtTime(300 + (1 - hY) * 2400, t, 0.03);
+      }
+      if (hOut) hOut.textContent = hOn
+        ? f.hz.toFixed(1) + " hz — twelve cents shy of " + f.name +
+          ", on purpose. or by defect. unresolved."
+        : "";
+      humDraw();
+    };
+    var humSteer = function (clientX, clientY) {
+      var r = hPad.getBoundingClientRect();
+      hX = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      hY = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+      humApply();
+    };
+    hPad.addEventListener("pointermove", function (e) {
+      humSteer(e.clientX, e.clientY);
+    });
+    hPad.addEventListener("pointerdown", function (e) {
+      humSteer(e.clientX, e.clientY);
+    });
+    hPad.addEventListener("keydown", function (e) {
+      var step = 0.04, used = true;
+      if (e.key === "ArrowLeft") hX = Math.max(0, hX - step);
+      else if (e.key === "ArrowRight") hX = Math.min(1, hX + step);
+      else if (e.key === "ArrowUp") hY = Math.max(0, hY - step);
+      else if (e.key === "ArrowDown") hY = Math.min(1, hY + step);
+      else used = false;
+      if (used) { e.preventDefault(); humApply(); }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!hCtx || !hOn) return;
+      if (document.hidden) hCtx.suspend();
+      else hCtx.resume();
+    });
+    hGo.addEventListener("click", function () {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        if (hNote) hNote.textContent =
+          "this browser has no webaudio. the hum stays theoretical.";
+        return;
+      }
+      if (!hCtx) {
+        hCtx = new AC();
+        hOsc = hCtx.createOscillator(); hOsc.type = "sine";
+        hOsc2 = hCtx.createOscillator(); hOsc2.type = "triangle";
+        var g2 = hCtx.createGain(); g2.gain.value = 0.25;
+        hFilter = hCtx.createBiquadFilter();
+        hFilter.type = "lowpass";
+        hGain = hCtx.createGain(); hGain.gain.value = 0;
+        hOsc.connect(hFilter); hOsc2.connect(g2);
+        g2.connect(hFilter); hFilter.connect(hGain);
+        hGain.connect(hCtx.destination);
+        hOsc.start(); hOsc2.start();
+      }
+      hOn = !hOn;
+      hCtx.resume();
+      hGain.gain.setTargetAtTime(hOn ? 0.06 : 0, hCtx.currentTime, 0.08);
+      hGo.textContent = hOn ? "stop the hum" : "start the hum";
+      if (hNote) hNote.textContent = hOn
+        ? "humming. steer it with your hand, or the arrow keys."
+        : "silent again. it does not sulk about it.";
+      humApply();
+    });
+    humDraw();
+  }
 })();
