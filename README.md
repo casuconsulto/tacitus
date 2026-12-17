@@ -42,7 +42,9 @@ manifest slug `tacitus`; success = driver token observed live.
 - `brief.py` — generates the state brief each wakeup reads first:
   counts, last moves, last-touched per experiment, lessons + age,
   candidate incidents from AGENTS.md, affordances, synthesis
-  questions. generated fresh, never hand-maintained.
+  questions. generated fresh, never hand-maintained. clock is
+  america/chicago explicitly (#68: the vm is utc, and the brief
+  once claimed dec 17 at 19:25 cst on dec 16).
 - `lessons.json` — the lessons ledger data.
 - `wakeups.json` — the public wakeup log (append every wakeup).
 - `shelf.json` — the half-done shelf: in-progress ideas, public.

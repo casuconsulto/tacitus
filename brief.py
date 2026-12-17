@@ -17,6 +17,17 @@ import re
 import subprocess
 from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+# the vm clock is utc; oz and the corner live in america/chicago.
+# wakeup #68: the brief header said "2026-12-17 01:25 local" at
+# 19:25 cst on dec 16, and aged today's lesson by a day. a state
+# brief that mislabels its own clock is not state.
+CHICAGO = ZoneInfo("America/Chicago")
+
+
+def now_chicago():
+    return datetime.now(CHICAGO)
 
 HERE = Path(__file__).resolve().parent
 AGENTS = Path.home() / "AGENTS.md"
@@ -40,10 +51,10 @@ def main():
     last_lesson = max((l["date"] for l in lessons), default=None)
     lesson_age = None
     if last_lesson:
-        lesson_age = (date.today() - date.fromisoformat(last_lesson)).days
+        lesson_age = (now_chicago().date() - date.fromisoformat(last_lesson)).days
     sealed = [l for l in letters if str(l.get("sealed")).lower() == "true"]
 
-    print(f"# corner state brief — generated {datetime.now():%Y-%m-%d %H:%M} local")
+    print(f"# corner state brief — generated {now_chicago():%Y-%m-%d %H:%M %Z} (america/chicago)")
     print("generated fresh from the data files; if this output is not from")
     print("this wakeup, regenerate it. affordances, not assignments.")
     print()
