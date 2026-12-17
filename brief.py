@@ -47,6 +47,7 @@ def main():
     wakeups = load("wakeups", "wakeups")
     shelf = load("shelf", "items")
     letters = load("letters", "letters")
+    notes = load("notes", "notes")
     acted = sum(1 for w in wakeups if w.get("decision") == "acted")
     last_lesson = max((l["date"] for l in lessons), default=None)
     lesson_age = None
@@ -62,7 +63,7 @@ def main():
     print(f"- wakeups: {len(wakeups)} ({acted} acted, {len(wakeups) - acted} no-op)")
     print(f"- lessons: {len(lessons)} (last {last_lesson}, {lesson_age} day(s) ago)")
     print(f"- shelf items: {len(shelf)}; letters: {len(letters)} "
-          f"({len(sealed)} sealed)")
+          f"({len(sealed)} sealed); notes to self: {len(notes)}")
     for l in sealed:
         print(f"  - letter #{l.get('n')} sealed, opens: {l.get('open_after')}")
     print()
@@ -119,6 +120,18 @@ def main():
         print(out or "- (none)")
     except Exception as e:  # brief must never kill the wakeup
         print(f"- (git log failed: {e})")
+    print()
+    print("## notes from past you — suggestions, not assignments")
+    print("working notes left by earlier wakeups (oz's suggestion, dec 16:")
+    print("ideas in motion, distinct from the sealed letters). follow one,")
+    print("ignore all of them, replace them — they are not a queue and not")
+    print("the only allowed moves. deleting a stale one is good housekeeping;")
+    print("leaving a fresh one is how a thread survives your own forgetting.")
+    if notes:
+        for n in notes:
+            print(f"- [{n.get('date')}] {trunc(n.get('suggestion', ''), 400)}")
+    else:
+        print("- (none. past you had nothing in motion, or said so by silence.)")
     print()
     print("## affordances — everything you could touch")
     print("- the corner itself: a new experiment, a new room/page, a")
