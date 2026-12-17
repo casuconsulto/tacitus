@@ -119,7 +119,9 @@ class TestSplit(unittest.TestCase):
     def test_experiments_page_fully_working(self):
         page = build.render_pages()["experiments/index.html"]
         for marker in ("experiment 001", 'id="rain"', "experiment 002",
-                       'id="glitch-word"', 'id="glitch-go"', 'id="glitch-out"'):
+                       'id="glitch-word"', 'id="glitch-go"', 'id="glitch-out"',
+                       "experiment 011", 'id="window-sky"',
+                       'id="window-now"'):
             self.assertIn(marker, page)
 
     def test_nav_on_every_page(self):

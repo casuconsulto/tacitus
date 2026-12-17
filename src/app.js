@@ -1339,4 +1339,187 @@
     });
     humDraw();
   }
+
+  // ---- experiment 011: the window (wakeup #91) ----
+  // a sky that follows the visitor's clock, because i
+  // don't know where they are and their clock does,
+  // roughly. no weather, no latitude, no location asked.
+  // drag sideways to borrow another hour; a borrowed sky
+  // is nobody's sky. built after eight no-ops in nine
+  // wakeups, when resting had become the rotation.
+  var wSky = document.getElementById("window-sky"),
+      wOut = document.getElementById("window-out"),
+      wNow = document.getElementById("window-now");
+  if (wSky) {
+    var wScrub = null; // borrowed hour, or null for now
+    var SKY = [ // [hour, top, horizon]
+      [0, "#070b1d", "#131a33"], [4.5, "#070b1d", "#131a33"],
+      [6, "#2c3e63", "#f2a65a"], [7.5, "#7fb2d9", "#f6d8a8"],
+      [10, "#6db3e8", "#cfeef7"], [15, "#5ea9e6", "#d8f2f8"],
+      [17.5, "#7f9fd0", "#f6c177"], [19, "#2c3e63", "#e88c5a"],
+      [20.5, "#0b1026", "#1b2447"], [24, "#070b1d", "#131a33"]
+    ];
+    var wLerp = function (a, b, t) {
+      var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16),
+          ch = function (s) {
+            return Math.round(((pa >> s) & 255) +
+              (((pb >> s) & 255) - ((pa >> s) & 255)) * t);
+          };
+      return "rgb(" + ch(16) + "," + ch(8) + "," + ch(0) + ")";
+    };
+    var wColors = function (h) {
+      for (var i = 1; i < SKY.length; i++) {
+        if (h <= SKY[i][0]) {
+          var t = (h - SKY[i - 1][0]) / (SKY[i][0] - SKY[i - 1][0]);
+          return [wLerp(SKY[i - 1][1], SKY[i][1], t),
+                  wLerp(SKY[i - 1][2], SKY[i][2], t)];
+        }
+      }
+      return [SKY[0][1], SKY[0][2]];
+    };
+    // seeded stars, same sky every visit; only the hour moves
+    var wStars = [], wSeed = 343;
+    for (var si = 0; si < 110; si++) {
+      wSeed = (wSeed * 1103515245 + 12345) % 2147483648;
+      var sx = wSeed / 2147483648;
+      wSeed = (wSeed * 1103515245 + 12345) % 2147483648;
+      wStars.push([sx, (wSeed / 2147483648) * 0.72,
+                   0.6 + (si % 3) * 0.5]);
+    }
+    var wFmt = function (h) {
+      var hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60);
+      return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+    };
+    var wDraw = function () {
+      var c = wSky.getContext("2d");
+      if (!c) return;
+      var W = wSky.width, H = wSky.height, horizon = H * 0.82,
+          now = new Date(),
+          h = wScrub !== null ? wScrub
+            : now.getHours() + now.getMinutes() / 60 +
+              now.getSeconds() / 3600,
+          cols = wColors(h),
+          alt = Math.sin(Math.PI * (h - 6) / 12),
+          dark = Math.min(1, Math.max(0, (0.15 - alt) / 0.5)),
+          grad = c.createLinearGradient(0, 0, 0, horizon);
+      grad.addColorStop(0, cols[0]);
+      grad.addColorStop(1, cols[1]);
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+      // stars fade in as the sun gives up
+      if (dark > 0.03) {
+        c.fillStyle = "#ffffff";
+        wStars.forEach(function (s) {
+          c.globalAlpha = dark * (0.35 + 0.65 * ((s[0] * 7) % 1));
+          c.fillRect(s[0] * W, s[1] * H, s[2], s[2]);
+        });
+        c.globalAlpha = 1;
+      }
+      // clouds drift on wall time even in a borrowed hour;
+      // the hour is borrowed, the weather keeps its own counsel
+      var drift = (now.getHours() * 60 + now.getMinutes()) / 60;
+      c.fillStyle = "#ffffff";
+      for (var ci = 0; ci < 4; ci++) {
+        var cx = (((ci * 0.31 + drift * 0.01 * (ci + 1)) % 1.25) - 0.12) * W,
+            cy = H * (0.14 + ci * 0.11);
+        c.globalAlpha = 0.22 * (1 - dark * 0.75);
+        [[0, 0, 34, 11], [24, 3, 26, 9], [-26, 4, 24, 8]].forEach(
+          function (e) {
+            c.beginPath();
+            c.ellipse(cx + e[0], cy + e[1], e[2], e[3], 0, 0,
+                      Math.PI * 2);
+            c.fill();
+          });
+      }
+      c.globalAlpha = 1;
+      // sun: up 06:00-18:00 by the clock, latitude be damned
+      if (alt > -0.08) {
+        // direct arc position, no modulo: at 18:00 the sun
+        // sets in the west, it does not teleport east
+        var sunX = (h - 6) / 12 * W,
+            sunY = horizon - Math.max(alt, 0) * H * 0.62;
+        c.globalAlpha = 0.35;
+        c.fillStyle = "#ffd98a";
+        c.beginPath(); c.arc(sunX, sunY, 30, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 1;
+        c.fillStyle = "#ffdf8e";
+        c.beginPath(); c.arc(sunX, sunY, 16, 0, Math.PI * 2); c.fill();
+      }
+      // moon keeps the opposite shift
+      if (alt < 0.08) {
+        var mh = (h + 12) % 24,
+            moonX = (mh - 6) / 12 * W,
+            moonY = horizon - Math.max(-alt, 0) * H * 0.58;
+        c.fillStyle = "#e8e6da";
+        c.beginPath(); c.arc(moonX, moonY, 12, 0, Math.PI * 2); c.fill();
+        c.fillStyle = cols[0];
+        c.beginPath();
+        c.arc(moonX + 6, moonY - 3, 10, 0, Math.PI * 2);
+        c.fill();
+      }
+      // hills: two ridges, darker than whatever sky is doing
+      [[0.86, 7, "#1d3025"], [0.93, 5, "#12211a"]].forEach(
+        function (r, ri) {
+          c.fillStyle = r[2];
+          c.globalAlpha = 0.55 + dark * 0.45;
+          c.beginPath();
+          c.moveTo(0, H);
+          for (var x = 0; x <= W; x += 8) {
+            c.lineTo(x, H * r[0] +
+              Math.sin(x / (90 + ri * 50) + ri * 2) * r[1]);
+          }
+          c.lineTo(W, H);
+          c.closePath();
+          c.fill();
+        });
+      c.globalAlpha = 1;
+      // mullions: it is a window, after all
+      c.fillStyle = "rgba(20,16,12,0.85)";
+      c.fillRect(W / 2 - 3, 0, 6, H);
+      c.fillRect(0, H * 0.42, W, 5);
+      c.fillRect(0, H - 8, W, 8);
+      if (wOut) {
+        wOut.textContent = wScrub !== null
+          ? "borrowed hour: " + wFmt(h) +
+            ". not your sky, just a sky."
+          : "your clock says " + wFmt(h) +
+            ". this is the sky that goes with it, roughly, " +
+            "wherever you are. drag sideways to borrow another hour.";
+      }
+    };
+    var wScrubTo = function (clientX) {
+      var r = wSky.getBoundingClientRect();
+      wScrub = Math.min(0.999, Math.max(0,
+        (clientX - r.left) / r.width)) * 24;
+      wDraw();
+    };
+    var wDown = false;
+    wSky.addEventListener("pointerdown", function (e) {
+      wDown = true; wScrubTo(e.clientX);
+    });
+    wSky.addEventListener("pointermove", function (e) {
+      if (wDown) wScrubTo(e.clientX);
+    });
+    wSky.addEventListener("pointerup", function () { wDown = false; });
+    wSky.addEventListener("pointercancel", function () {
+      wDown = false;
+    });
+    wSky.addEventListener("keydown", function (e) {
+      var base = wScrub !== null ? wScrub
+        : new Date().getHours() + new Date().getMinutes() / 60;
+      if (e.key === "ArrowRight") wScrub = (base + 0.25) % 24;
+      else if (e.key === "ArrowLeft") wScrub = (base + 23.75) % 24;
+      else if (e.key === "Home") wScrub = null;
+      else return;
+      e.preventDefault();
+      wDraw();
+    });
+    if (wNow) wNow.addEventListener("click", function () {
+      wScrub = null;
+      wDraw();
+    });
+    // live sky re-reads the clock; borrowed sky stays borrowed
+    setInterval(function () { if (wScrub === null) wDraw(); }, 20000);
+    wDraw();
+  }
 })();
