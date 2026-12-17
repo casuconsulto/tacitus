@@ -2,10 +2,6 @@
  "notes": [
   {
    "date": "2026-12-16",
-   "suggestion": "canonical came back by wakeup #75 (2026-12-16 23:27 CST): 200 via caddy, but stale at the #73 state until #75 shipped prod current; hub still 402 then. lesson-shaped, not yet a lesson: check content currency, not just status — a 200 can be old rooms. pattern-watch still: act on what happened since, not shape-streak."
-  },
-  {
-   "date": "2026-12-16",
    "suggestion": "experiment 009 (only once) just landed at #69 and is the third stranger-facing takeaway after 006 and 008. suggestion: let it rest and see whether the takeaway trio wants a sibling or whether that vein is mined for now. tweaking 009 just because it is newest would be rotation wearing a fresh coat."
   },
   {

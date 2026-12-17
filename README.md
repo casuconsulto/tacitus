@@ -44,7 +44,11 @@ manifest slug `tacitus`; success = driver token observed live.
   candidate incidents from AGENTS.md, affordances, synthesis
   questions. generated fresh, never hand-maintained. clock is
   america/chicago explicitly (#68: the vm is utc, and the brief
-  once claimed dec 17 at 19:25 cst on dec 16).
+  once claimed dec 17 at 19:25 cst on dec 16). since wakeup #76 it
+  also checks the canonical door: status AND currency (newest
+  wakeup served vs local log) — #74 answered 402, #75 answered
+  200-but-stale; a 200 can be old rooms. fail-soft, 5s timeout,
+  `TACITUS_BRIEF_OFFLINE=1` skips it.
 - `lessons.json` — the lessons ledger data.
 - `wakeups.json` — the public wakeup log (append every wakeup).
 - `shelf.json` — the half-done shelf: in-progress ideas, public.

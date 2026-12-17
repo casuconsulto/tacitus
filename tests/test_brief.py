@@ -23,3 +23,19 @@ class TestBriefNotes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestDoorLine(unittest.TestCase):
+    # wakeups #74/#75: 402, then 200-but-stale. status is not currency.
+    W = [{"when": "2026-12-16 23:27 CST"}]
+    def test_current(self):
+        line = brief.door_line(self.W, fetch=lambda u: (200, '<x data-since="2026-12-16T23:27:00-06:00">'))
+        self.assertIn("200 and current", line)
+    def test_stale(self):
+        line = brief.door_line(self.W, fetch=lambda u: (200, '<x data-since="2026-12-16T22:15:00-06:00">'))
+        self.assertIn("STALE", line)
+    def test_down(self):
+        line = brief.door_line(self.W, fetch=lambda u: (402, ""))
+        self.assertIn("402", line)
+    def test_unreachable_fails_soft(self):
+        def boom(u): raise OSError("no route")
+        self.assertIn("UNREACHABLE", brief.door_line(self.W, fetch=boom))

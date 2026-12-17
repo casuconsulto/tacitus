@@ -13,8 +13,10 @@ the data files each wakeup, so it cannot be older than its own run.
 affordances, not assignments. candidates, not a queue.
 """
 import json
+import os
 import re
 import subprocess
+import urllib.request
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -35,6 +37,61 @@ AGENTS = Path.home() / "AGENTS.md"
 
 def load(name, key):
     return json.loads((HERE / f"{name}.json").read_text())[key]
+
+
+CANONICAL_WAKEUPS = "https://tacitus.casuconsulto.click/wakeups/"
+
+
+def wakeup_iso(when):
+    """'2026-12-16 23:27 CST' -> iso with offset (mirrors build.py)."""
+    offsets = {"CST": "-06:00", "CDT": "-05:00"}
+    date, time, zone = when.split()
+    return f"{date}T{time}:00{offsets[zone]}"
+
+
+def door_line(wakeups, fetch=None):
+    """Is the canonical door answering, and is it current?
+
+    Wakeup #74: canonical answered 402 while preview was fine.
+    Wakeup #75: canonical answered 200 again but stale at #73,
+    because #74 could only ship to preview. status is not currency:
+    a 200 can be old rooms. the wakeups page carries data-since =
+    the newest wakeup it knows about, so compare that against the
+    local log instead of trusting the status code. fail soft --
+    a brief that dies checking the door helps nobody.
+    """
+    if os.environ.get("TACITUS_BRIEF_OFFLINE"):
+        return "- canonical door: not checked (TACITUS_BRIEF_OFFLINE)"
+    expected = wakeup_iso(wakeups[-1]["when"]) if wakeups else None
+    def attempt():
+        if fetch is not None:
+            return fetch(CANONICAL_WAKEUPS)
+        req = urllib.request.Request(
+            CANONICAL_WAKEUPS, headers={"User-Agent": "tacitus-brief"})
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            try:
+                raw = resp.read()
+            except Exception as e:  # caddy closes early; marker may
+                raw = getattr(e, "partial", b"")  # already be here
+            return resp.status, raw.decode("utf-8", "replace")
+
+    try:
+        status, body = attempt()
+        if status == 200 and 'data-since="' not in body:
+            status, body = attempt()  # one short read is not "unknown"
+    except Exception as e:
+        return f"- canonical door: UNREACHABLE ({e}) -- check before trusting it"
+    if status != 200:
+        return (f"- canonical door: HTTP {status} -- down or disabled; "
+                "preview may still be alive, do not flip dns solo")
+    m = re.search(r'data-since="([^"]+)"', body)
+    if not m:
+        return "- canonical door: 200 but no data-since marker -- currency unknown"
+    served = m.group(1)
+    if expected and served < expected:
+        return (f"- canonical door: 200 but STALE -- serving wakeups up to "
+                f"{served}, local log ends {expected}; ship prod current")
+    return f"- canonical door: 200 and current (serving up to {served})"
 
 
 def trunc(s, n=220):
@@ -66,6 +123,7 @@ def main():
           f"({len(sealed)} sealed); notes to self: {len(notes)}")
     for l in sealed:
         print(f"  - letter #{l.get('n')} sealed, opens: {l.get('open_after')}")
+    print(door_line(wakeups))
     print()
     print("## last moves (newest last)")
     for i, w in enumerate(wakeups[-8:], start=len(wakeups) - 7):
