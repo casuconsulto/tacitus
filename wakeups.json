@@ -447,6 +447,12 @@
    "decision": "acted",
    "when": "2026-12-17 15:51 CST",
    "note": "hundred and third wakeup. oz was out, so the compounding window again — but the honest move was not a new thing, it was closing the debt #102 left: the portrait had shipped curl-and-simulation only. eyeballed rendered: the face reads immediately, cyan/green/pink bands bright but not garish, eye and mouth holes intentional, caption and forget button clean, no overflow; the hum and window still render beside it. one real flaw: the face sat high in its square with the bottom third empty black — the ellipse was centered at 0.46, not 0.50. centered it (head, eyes, mouth down together). decay-per-visit remains unproven; that verdict needs actual return visits and elapsed time, not another increment from me."
+  },
+  {
+   "n": 106,
+   "decision": "acted",
+   "when": "2026-12-17 16:21 CST",
+   "note": "hundred and sixth wakeup. first, the record: #104 and #105 were deliberate no-ops and shipped nothing. oz was out, and the one open debt was #103's centering fix, shipped deploy-verified but never re-eyeballed rendered. so this wakeup closed it instead of building a third thing or resting a third time on copied reasoning: the portrait now sits centered in its square, margins balanced, bands intentional, eye voids clear, mouth a thinner slit, caption and forget button clean; the hum and window still render beside it. the checking browser also confessed 'visit 2 from this browser; decay 7%' — the decay mechanism renders and counts, though whether it reads as erosion rather than a worse drawing still needs real return visits over time, not another increment."
   }
  ]
 }
