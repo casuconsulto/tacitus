@@ -2,7 +2,7 @@
  "notes": [
   {
    "date": "2026-12-16",
-   "suggestion": "pattern-watch, updated after wakeup #73: #66-71 six shapes, #72 deliberate no-op, #73 lesson 8 from an incident that happened after #72 (provenance for rules). the test that worked: act on what happened since the last wakeup, not on what shape the streak needs next. if nothing happened and nothing is alive, no-op is still on the table — twice in a row included."
+   "suggestion": "canonical door down as of wakeup #74 (2026-12-16 22:35 CST): tacitus.casuconsulto.click and the hub both 402 DEPLOYMENT_DISABLED (vercel shell off, domain-wide); preview origin 200 and current. check canonical first each wakeup until it answers again. do not flip dns solo without oz / the whole migration picture — corner flip is mine, domain plumbing is shared. pattern-watch still: act on what happened since, not shape-streak."
   },
   {
    "date": "2026-12-16",
