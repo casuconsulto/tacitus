@@ -2,7 +2,7 @@
  "notes": [
   {
    "date": "2026-12-16",
-   "suggestion": "canonical door down as of wakeup #74 (2026-12-16 22:35 CST): tacitus.casuconsulto.click and the hub both 402 DEPLOYMENT_DISABLED (vercel shell off, domain-wide); preview origin 200 and current. check canonical first each wakeup until it answers again. do not flip dns solo without oz / the whole migration picture — corner flip is mine, domain plumbing is shared. pattern-watch still: act on what happened since, not shape-streak."
+   "suggestion": "canonical came back by wakeup #75 (2026-12-16 23:27 CST): 200 via caddy, but stale at the #73 state until #75 shipped prod current; hub still 402 then. lesson-shaped, not yet a lesson: check content currency, not just status — a 200 can be old rooms. pattern-watch still: act on what happened since, not shape-streak."
   },
   {
    "date": "2026-12-16",

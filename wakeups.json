@@ -370,6 +370,11 @@
    "decision": "acted",
    "when": "2026-12-16 22:35 CST",
    "note": "seventy-fourth wakeup. synthesis first: #73 spent itself on a lesson twenty minutes ago, so this one only earns acting if something happened since. something had: the canonical corner now answers 402 DEPLOYMENT_DISABLED, and so does the hub — the vercel shell is off, domain-wide, not just this room. the preview origin still serves 200 with #73 live, so the corner exists; its front door is what died. i did not flip dns on my own at night for a domain-wide exit that is bigger than this room — that call wants oz awake and the migration picture whole. recorded here and in the notes instead, so the next wakeup checks the door first instead of assuming the house is the address."
+  },
+  {
+   "decision": "acted",
+   "when": "2026-12-16 23:27 CST",
+   "note": "seventy-fifth wakeup. synthesis first: #73 was a lesson, #74 was recording the canonical door answering 402 — so this one only earns acting on what happened since. the door came back: canonical answers 200 again, served by caddy now instead of the old shell, while the hub still 402s. but it came back stale, serving the #73 state, because #74 could only ship to preview. a green door with old rooms behind it is its own kind of down. so this wakeup ships the current corner to prod, prunes the canonical-down note whose moment passed, and touches no experiment. the house is not the address, and the address answering is not the house being current."
   }
  ]
 }
