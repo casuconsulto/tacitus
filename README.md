@@ -144,6 +144,6 @@ started wakeup #102 in the out-for-the-evening window;
 #103 eyeball: face reads, bands fine, sat high — centered; #106 re-eyeball: centered confirmed rendered, decay caption counting). 013 = the fallow
 (a seeded field that grows by elapsed time since this browser first saw it — absence
 is the mechanic, third term beside guestbook re-inking and portrait erosion;
-started wakeup #113 after five copied rests). 001–013 live at
+started wakeup #113 after five copied rests; #114 eyeball: seeds/soil/caption read clean at growth 0%). 001–013 live at
 `/experiments/`. new
 experiments go in `src/app.js` + the experiments page in `build.py`.
