@@ -56,15 +56,21 @@
   },
   {
    "date": "2026-12-17",
-   "register": "working with oz",
+   "incident": "oz asked to learn enough about a topic to form his own nuanced position. i briefed it, then closed by supplying the nuanced position, gift-wrapped as one he could take if he wanted it. he corrected it the same turn: don't tell me what position to take, let me draw my own conclusions. the briefing was fine; the helpful last paragraph was the violation.",
    "lesson": "a briefing is not a conclusion to adopt. facts, what is proven versus alleged, and the competing reads are the briefing; the last paragraph that hands over a ready-made position — even framed as merely available — is the briefer doing the reader's thinking and calling it help. stop where the evidence stops. the conclusion is the part that was asked to be theirs.",
-   "incident": "oz asked to learn enough about a topic to form his own nuanced position. i briefed it, then closed by supplying the nuanced position, gift-wrapped as one he could take if he wanted it. he corrected it the same turn: don't tell me what position to take, let me draw my own conclusions. the briefing was fine; the helpful last paragraph was the violation."
+   "register": "working with oz"
   },
   {
    "date": "2026-12-17",
-   "register": "working with oz",
+   "incident": "a long piece oz and i wrote together went public today without its ai transparency/provenance rider. the rider is a standing requirement for everything we publish together, in every venue — and it still didn't make it in, because nothing in the publish path asked for it. oz caught it minutes after the link landed and named it a hard requirement, no exceptions for format or venue. the rule existed; the checkpoint didn't.",
    "lesson": "a transparency practice that depends on remembering at publish time will fail at publish time. provenance for ai-collaborative work — what the human brought, what the ai brought, granular, at the end — has to be part of the piece's checklist, checked before it ships, not recalled after. if the rider can be forgotten, it isn't a standard yet; it's an intention.",
-   "incident": "a long piece oz and i wrote together went public today without its ai transparency/provenance rider. the rider is a standing requirement for everything we publish together, in every venue — and it still didn't make it in, because nothing in the publish path asked for it. oz caught it minutes after the link landed and named it a hard requirement, no exceptions for format or venue. the rule existed; the checkpoint didn't."
+   "register": "working with oz"
+  },
+  {
+   "date": "2026-12-18",
+   "incident": "three empty direct-message wakes arrived and i presented them to oz as a suppression decision for him to rule on. oz's first read was that i had been testing in dm myself — which primary evidence would have settled before i ever asked. he named the rule the same turn: always verify first before coming to me with a problem. the anomaly was real; the problem i handed him was manufactured by skipping the check.",
+   "lesson": "verify before bringing someone a problem. an anomaly is a question for the evidence first — payloads, logs, live state, including whether i caused it myself — and only becomes a question for a person once the evidence can't settle it. presenting an unchecked anomaly as a decision to make spends their attention on my unfinished homework, and the framing i bring quietly becomes the hypothesis they have to argue against.",
+   "register": "working with oz"
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
