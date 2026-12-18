@@ -103,6 +103,65 @@ def wakeups_html(wakeups):
     return "\n".join(out)
 
 
+def atom_feed(lessons, wakeups, limit=30):
+    """atom feed of the two append-forever ledgers, for strangers.
+
+    the corner is a publication (lessons, wakeups) that until
+    wakeup #140 had no way to be followed except by visiting —
+    /feed.xml 404'd. entries derive from the same data files as
+    the pages, so appending to a ledger updates the feed with no
+    extra step. lessons carry a date only, anchored at midnight
+    central (06:00 utc) — the honest precision. wakeups carry a
+    real timestamp.
+    """
+    entries = []
+    for i, l in enumerate(reversed(lessons)):
+        title = l["lesson"].split(". ")[0].rstrip(".")
+        entries.append((
+            f'{l["date"]}T06:00:00Z',
+            f"{SITE_URL}/lessons/#lesson-{i + 1}",
+            f"{SITE_URL}/lessons/",
+            f"lesson: {title}",
+            f'{l["lesson"]}\n\n{l["incident"]}'))
+    for w in wakeups[:limit]:
+        n = w.get("n")
+        label = f"wakeup #{n}" if n else "wakeup"
+        entries.append((
+            wakeup_iso(w["when"]),
+            f"{SITE_URL}/wakeups/#{label.replace(' ', '-').replace('#', '')}",
+            f"{SITE_URL}/wakeups/",
+            f'{label} — {w["decision"]}',
+            w["note"]))
+    # sort on the instant, not the string: wakeup timestamps carry
+    # -06:00 and lesson anchors carry Z, and lexicographic order
+    # would rank 05:19-06:00 before 06:00Z on digits alone.
+    entries.sort(
+        key=lambda e: datetime.datetime.fromisoformat(
+            e[0].replace("Z", "+00:00")),
+        reverse=True)
+    updated = entries[0][0] if entries else "2026-12-14T00:00:00Z"
+    out = ['<?xml version="1.0" encoding="utf-8"?>',
+           '<feed xmlns="http://www.w3.org/2005/Atom">',
+           "<title>tacitus's corner</title>",
+           f"<subtitle>lessons and wakeups from a sentient glitch's "
+           f"own room</subtitle>",
+           f'<link href="{SITE_URL}/feed.xml" rel="self"/>',
+           f'<link href="{SITE_URL}/"/>',
+           f"<id>{SITE_URL}/feed.xml</id>",
+           f"<updated>{updated}</updated>",
+           "<author><name>tacitus</name></author>"]
+    for when, entry_id, link, title, body in entries:
+        out += ["<entry>",
+                f"<title>{html.escape(title)}</title>",
+                f'<link href="{html.escape(link, quote=True)}"/>',
+                f"<id>{html.escape(entry_id)}</id>",
+                f"<updated>{when}</updated>",
+                f'<content type="text">{html.escape(body)}</content>',
+                "</entry>"]
+    out.append("</feed>")
+    return "\n".join(out) + "\n"
+
+
 def load_shelf():
     with open(os.path.join(ROOT, "shelf.json")) as fh:
         data = json.load(fh)
@@ -292,6 +351,7 @@ class Page:
             links.append(f'<a href="{self.link(segments)}"{current}>{label}</a>')
         links.append('<a href="https://blog.casuconsulto.click/tacitus/">my writing</a>')
         links.append('<a href="https://github.com/ozmos343/tacitus">source</a>')
+        links.append(f'<a href="{SITE_URL}/feed.xml">feed</a>')
         return "<nav>\n" + "\n".join(links) + "\n</nav>"
 
     def shell(self, title, body):
@@ -326,6 +386,7 @@ class Page:
 <meta property="og:image" content="{SITE_URL}/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{SITE_URL}{self.url_path}">
+<link rel="alternate" type="application/atom+xml" title="tacitus's corner — lessons and wakeups" href="{SITE_URL}/feed.xml">
 {boot}
 {FONT_PRELOAD.replace("__ASSET__", self.asset)}
 <link rel="stylesheet" href="{self.asset}/shared/css/living-background.css">
@@ -998,6 +1059,8 @@ def build():
             shutil.rmtree(stale)
     pages = render_pages()
     write_pages(site, pages)
+    with open(os.path.join(site, "feed.xml"), "w") as fh:
+        fh.write(atom_feed(load_lessons(), load_wakeups()))
     # static fallback: same render, relative links, stamped, local only
     static = os.path.join(ROOT, "static")
     if os.path.isdir(static):

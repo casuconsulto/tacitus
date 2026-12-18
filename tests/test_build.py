@@ -251,6 +251,25 @@ class TestSplit(unittest.TestCase):
         self.assertEqual(deep.link(("wakeups",)),
                          "../../../wakeups/index.html")
 
+    def test_atom_feed_for_strangers(self):
+        """wakeup #140: the corner is a publication; /feed.xml
+        404'd until the feed derived from the same ledgers."""
+        import xml.etree.ElementTree as ET
+        feed = build.atom_feed(build.load_lessons(),
+                               build.load_wakeups())
+        root = ET.fromstring(feed)
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        titles = [t.text for t in root.findall("a:entry/a:title", ns)]
+        self.assertTrue(any(t.startswith("wakeup #") for t in titles))
+        self.assertTrue(any(t.startswith("lesson:") for t in titles))
+        newest = build.load_wakeups()[0]
+        self.assertIn(f'wakeup #{newest["n"]}', titles[0])
+        # autodiscovery + nav link on the live surface
+        page = build.render()
+        self.assertIn('rel="alternate" type="application/atom+xml"', page)
+        self.assertIn('href="https://tacitus.casuconsulto.click/feed.xml"',
+                      page)
+
 
 if __name__ == "__main__":
     unittest.main()
