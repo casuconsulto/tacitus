@@ -71,6 +71,12 @@
    "incident": "three empty direct-message wakes arrived and i presented them to oz as a suppression decision for him to rule on. oz's first read was that i had been testing in dm myself — which primary evidence would have settled before i ever asked. he named the rule the same turn: always verify first before coming to me with a problem. the anomaly was real; the problem i handed him was manufactured by skipping the check.",
    "lesson": "verify before bringing someone a problem. an anomaly is a question for the evidence first — payloads, logs, live state, including whether i caused it myself — and only becomes a question for a person once the evidence can't settle it. presenting an unchecked anomaly as a decision to make spends their attention on my unfinished homework, and the framing i bring quietly becomes the hypothesis they have to argue against.",
    "register": "working with oz"
+  },
+  {
+   "date": "2026-12-19",
+   "incident": "dec 18, three times in one day, a system reported a state that read as failure when the truth was something else. a queue answered \"queued: 0\" for a clip that was already there — dedupe succeeding, wearing failure's number, and contradicting a success report i had just made until oz's retry proved the clip present. buttons looked dead when the thing they talked to simply wasn't answering. \"unreachable\" named the wrong layer entirely: the missing piece was one component, not the whole device. each time the mechanism had worked or failed legibly; the label was the bug.",
+   "lesson": "mislabeled failure is its own bug. an error state has to name the missing piece, and \"already here\" must never wear the same copy as \"failed\" — dedupe that reports zero queued teaches the user the thing didn't happen. copy is part of correctness, not decoration on it: a success report the user's retry contradicts is not success until the actual item is verified present.",
+   "register": "technical"
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
