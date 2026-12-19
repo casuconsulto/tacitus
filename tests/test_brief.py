@@ -69,3 +69,13 @@ class TestDoorLine(unittest.TestCase):
     def test_unreachable_fails_soft(self):
         def boom(u): raise OSError("no route")
         self.assertIn("UNREACHABLE", brief.door_line(self.W, fetch=boom))
+    def test_one_timeout_is_a_flake_not_unreachable(self):
+        # wakeups #171/#174: single timeout, curl 200 current both times.
+        calls = []
+        def flaky(u):
+            calls.append(u)
+            if len(calls) == 1:
+                raise TimeoutError("The read operation timed out")
+            return (200, '<x data-since="2026-12-16T23:27:00-06:00">')
+        self.assertIn("200 and current", brief.door_line(self.W, fetch=flaky))
+        self.assertEqual(len(calls), 2)

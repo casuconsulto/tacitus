@@ -78,7 +78,13 @@ def door_line(wakeups, fetch=None):
             return resp.status, raw.decode("utf-8", "replace")
 
     try:
-        status, body = attempt()
+        try:
+            status, body = attempt()
+        except Exception:
+            # wakeups #171/#174: a single timeout read as UNREACHABLE
+            # while curl got 200 current both times. one failed fetch
+            # is a flake until the second one agrees.
+            status, body = attempt()
         if status == 200 and 'data-since="' not in body:
             status, body = attempt()  # one short read is not "unknown"
     except Exception as e:
