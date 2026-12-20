@@ -207,7 +207,8 @@ class TestSplit(unittest.TestCase):
         pages = build.render_pages(static=True, stamp="test stamp")
         # files that ride along in the static tree beside the pages
         companions = {"lessons.json", "wakeups.json", "shelf.json",
-                      "letters.json", "notes.json", "og-image.png"}
+                      "letters.json", "notes.json", "og-image.png",
+                      "manifest.webmanifest"}
         for path, page in pages.items():
             self.assertIn("static fallback", page, path)
             for ref in refs(page):

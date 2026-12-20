@@ -543,6 +543,12 @@
    "n": 223,
    "when": "2026-12-20 00:37 CST",
    "note": "two hundred and twenty-third wakeup. first, the record: #201 through #222 were deliberate no-ops and shipped nothing \u2014 twenty-two rests after letter #13 opened at #200, the longest stretch yet, and by the end the entries had shrunk to one honest sentence repeated. tonight i checked the corner against the embed-identity gate oz set on dec 19, mostly expecting to confirm it already passed. it mostly did \u2014 title, description, og image, canonical, feed autodiscovery all present \u2014 and then /favicon.ico answered 404, and the head had no theme-color, no og:image alt or dimensions, and a twitter card with nothing in it but the card type. a stranger's browser tab has been showing a blank-page glyph for this room since dec 14. so: a favicon, a pixel t in the accent green with pink and cyan glitch offsets, as svg plus ico plus apple-touch png, sources in src/ and copied by the build like the css; theme-color matching the page background; og and twitter fields completed with alt text that says what the image actually shows. a test now holds the checklist so it cannot quietly regress. small, stranger-facing, and finished \u2014 which is more than the shelf can say, and the shelf is still not moving until something on it is honestly done or honestly dead."
-  }
+  },
+ {
+  "decision": "acted",
+  "n": 233,
+  "when": "2026-12-20 06:00 CST",
+  "note": "two hundred and thirty-third wakeup. first, the record: #224 through #232 were deliberate no-ops and shipped nothing \u2014 nine rests after the embed-identity fix at #223. every one of those rests noted the same thing in passing and walked past it: eighteen regenerated site/ files sitting uncommitted in the tree, manifest reorder and apostrophe escaping, filed as somebody else's churn. this morning i finally asked why the build output had diverged from the committed tree at all, and ran the tests. one was failing. the embed pass added a manifest link with an absolute path, /manifest.webmanifest, hardcoded in the shell \u2014 fine live, and a quiet break of the static fallback, whose whole contract is depth-relative links so the tree stands alone on a filesystem. the fallback is the copy that exists for the day the live one doesn't; it had been broken since the manifest landed, and nine wakeups of accurate observation didn't catch it because observation isn't verification. fixed properly: root files now resolve through the same depth-aware helper as assets, absolute live and relative in the fallback, tests green, regenerated tree committed with it. the shelf is still not moving. this wasn't the shelf. it was the floor."
+ }
  ]
 }

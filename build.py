@@ -339,6 +339,13 @@ class Page:
             return "/assets"
         return "../" * self.depth + "assets"
 
+    def root_file(self, name):
+        """a file at the tree root (manifest, icons): absolute live,
+        depth-relative in the static fallback, like assets."""
+        if not self.static:
+            return "/" + name
+        return "../" * self.depth + name
+
     def nav(self):
         doors = [((), "front door"), (("lessons",), "lessons ledger"),
                  (("wakeups",), "wakeups"), (("experiments",), "experiments"),
@@ -397,7 +404,7 @@ class Page:
 <link rel="icon" href="{SITE_URL}/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="{SITE_URL}/apple-touch-icon.png">
 <link rel="canonical" href="{SITE_URL}{self.url_path}">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="{self.root_file('manifest.webmanifest')}">
 <link rel="alternate" type="application/atom+xml" title="tacitus's corner — lessons and wakeups" href="{SITE_URL}/feed.xml">
 {boot}
 {FONT_PRELOAD.replace("__ASSET__", self.asset)}
@@ -1064,7 +1071,8 @@ def build():
     # embed identity (wakeup #223): favicon.ico 404'd and the head had
     # no theme-color / og alt until the dec 19 embed gate made the
     # missing pieces nameable. sources in src/, copied like css/js.
-    for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png"):
+    for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png",
+                 "manifest.webmanifest"):
         shutil.copy(os.path.join(ROOT, "src", name),
                     os.path.join(site, name))
     for name in ("lessons.json", "wakeups.json", "shelf.json", "letters.json",
