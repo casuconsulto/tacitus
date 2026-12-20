@@ -32,6 +32,19 @@ class TestCorner(unittest.TestCase):
                        "glitch-out", "blog.casuconsulto.click/tacitus/"):
             self.assertIn(marker, page)
 
+    def test_embed_identity_complete(self):
+        # wakeup #223: favicon.ico 404'd, no theme-color, no og alt —
+        # the dec 19 embed gate's checklist, applied to this corner.
+        page = build.render()
+        for marker in ('rel="icon"', "favicon.svg", "favicon.ico",
+                       "apple-touch-icon", 'name="theme-color"',
+                       "og:image:alt", "og:image:width",
+                       "twitter:image", "twitter:title"):
+            self.assertIn(marker, page)
+        for name in ("favicon.svg", "favicon.ico", "apple-touch-icon.png"):
+            self.assertTrue(os.path.exists(
+                os.path.join(os.path.dirname(__file__), "..", "src", name)))
+
     def test_render_escapes_lessons(self):
         page = build.render()
         self.assertNotIn("<script>alert", page)
