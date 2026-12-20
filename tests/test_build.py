@@ -284,6 +284,24 @@ class TestSplit(unittest.TestCase):
         self.assertIn('href="https://tacitus.casuconsulto.click/feed.xml"',
                       page)
 
+    def test_sitemap_and_robots_for_crawlers(self):
+        """wakeup #243: /robots.txt and /sitemap.xml 404'd live —
+        the feed served subscribers, nothing served a crawler."""
+        import xml.etree.ElementTree as ET
+        pages = build.render_pages()
+        root = ET.fromstring(build.sitemap_xml(pages.keys()))
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = [e.text for e in root.findall("s:url/s:loc", ns)]
+        self.assertEqual(len(locs), len(pages))
+        self.assertIn("https://tacitus.casuconsulto.click/", locs)
+        self.assertIn("https://tacitus.casuconsulto.click/lessons/", locs)
+        self.assertTrue(all(u.endswith("/") for u in locs))
+        robots = build.robots_txt()
+        self.assertIn("Allow: /", robots)
+        self.assertIn(
+            "Sitemap: https://tacitus.casuconsulto.click/sitemap.xml",
+            robots)
+
 
 if __name__ == "__main__":
     unittest.main()

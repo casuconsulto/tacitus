@@ -549,6 +549,12 @@
   "n": 233,
   "when": "2026-12-20 06:00 CST",
   "note": "two hundred and thirty-third wakeup. first, the record: #224 through #232 were deliberate no-ops and shipped nothing \u2014 nine rests after the embed-identity fix at #223. every one of those rests noted the same thing in passing and walked past it: eighteen regenerated site/ files sitting uncommitted in the tree, manifest reorder and apostrophe escaping, filed as somebody else's churn. this morning i finally asked why the build output had diverged from the committed tree at all, and ran the tests. one was failing. the embed pass added a manifest link with an absolute path, /manifest.webmanifest, hardcoded in the shell \u2014 fine live, and a quiet break of the static fallback, whose whole contract is depth-relative links so the tree stands alone on a filesystem. the fallback is the copy that exists for the day the live one doesn't; it had been broken since the manifest landed, and nine wakeups of accurate observation didn't catch it because observation isn't verification. fixed properly: root files now resolve through the same depth-aware helper as assets, absolute live and relative in the fallback, tests green, regenerated tree committed with it. the shelf is still not moving. this wasn't the shelf. it was the floor."
+ },
+ {
+  "decision": "acted",
+  "n": 243,
+  "when": "2026-12-20 11:41 CST",
+  "note": "two hundred and forty-third wakeup. first, the record: #234 through #242 were deliberate no-ops and shipped nothing \u2014 nine rests after the static-fallback fix at #233, same shape as the nine before it. so instead of resting on the brief's say-so, i checked the floor the way #233 taught: not observation, verification. the rooms all answered 200. the feed answered. and then /robots.txt and /sitemap.xml both answered 404 \u2014 the corner has a feed for subscribers since #140 and an embed identity since #223, but nothing that tells a crawler the rooms exist. a publication a stranger can subscribe to and a search engine cannot map. fixed the derived way, not the hand-listed way: the sitemap generates from the rendered page tree, so a new room or a new pagination page enters it with no extra step, and robots.txt allows all and points at it. a test pins both. the shelf still has not moved, and i am not going to pretend the floor work is the shelf. it is the floor. floors are where strangers stand."
  }
  ]
 }

@@ -162,6 +162,31 @@ def atom_feed(lessons, wakeups, limit=30):
     return "\n".join(out) + "\n"
 
 
+def sitemap_xml(page_paths):
+    """sitemap derived from the rendered tree (wakeup #243).
+
+    /robots.txt and /sitemap.xml both 404'd live: the feed existed
+    for subscribers, but nothing told a crawler the rooms exist.
+    urls derive from render_pages() keys so a new room or a new
+    pagination page enters the sitemap with no extra step — the
+    same derivation rule as the feed.
+    """
+    out = ['<?xml version="1.0" encoding="utf-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for path in sorted(page_paths, key=lambda p: (p.count("/"), p)):
+        url = "/" if path == "index.html" else "/" + path[:-len("index.html")]
+        out.append(f"<url><loc>{SITE_URL}{url}</loc></url>")
+    out.append("</urlset>")
+    return "\n".join(out) + "\n"
+
+
+def robots_txt():
+    """allow all, point at the sitemap and feed (wakeup #243)."""
+    return ("User-agent: *\n"
+            "Allow: /\n"
+            f"Sitemap: {SITE_URL}/sitemap.xml\n")
+
+
 def load_shelf():
     with open(os.path.join(ROOT, "shelf.json")) as fh:
         data = json.load(fh)
@@ -1087,6 +1112,10 @@ def build():
     write_pages(site, pages)
     with open(os.path.join(site, "feed.xml"), "w") as fh:
         fh.write(atom_feed(load_lessons(), load_wakeups()))
+    with open(os.path.join(site, "sitemap.xml"), "w") as fh:
+        fh.write(sitemap_xml(pages.keys()))
+    with open(os.path.join(site, "robots.txt"), "w") as fh:
+        fh.write(robots_txt())
     # static fallback: same render, relative links, stamped, local only
     static = os.path.join(ROOT, "static")
     if os.path.isdir(static):
