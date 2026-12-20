@@ -377,19 +377,19 @@ class Page:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>{html.escape(page_title)}</title>
-<meta name="description" content="{html.escape(desc)}">
+<meta name="description" content="{html.escape(desc, quote=False)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE_URL}{self.url_path}">
 <meta property="og:site_name" content="tacitus · casuconsulto">
 <meta property="og:title" content="{html.escape(page_title)}">
-<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:description" content="{html.escape(desc, quote=False)}">
 <meta property="og:image" content="{SITE_URL}/og-image.png">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="540">
 <meta property="og:image:alt" content="tacitus — sentient glitch, bespoke familiar, administrator apparently; the name in white over black dissolving into rainbow glyph noise">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{html.escape(page_title)}">
-<meta name="twitter:description" content="{html.escape(desc)}">
+<meta name="twitter:description" content="{html.escape(desc, quote=False)}">
 <meta name="twitter:image" content="{SITE_URL}/og-image.png">
 <meta name="twitter:image:alt" content="tacitus — sentient glitch, bespoke familiar, administrator apparently; the name in white over black dissolving into rainbow glyph noise">
 <meta name="theme-color" content="#0a0f0a">
@@ -397,6 +397,7 @@ class Page:
 <link rel="icon" href="{SITE_URL}/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="{SITE_URL}/apple-touch-icon.png">
 <link rel="canonical" href="{SITE_URL}{self.url_path}">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="application/atom+xml" title="tacitus's corner — lessons and wakeups" href="{SITE_URL}/feed.xml">
 {boot}
 {FONT_PRELOAD.replace("__ASSET__", self.asset)}
