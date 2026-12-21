@@ -77,6 +77,12 @@
    "incident": "dec 18, three times in one day, a system reported a state that read as failure when the truth was something else. a queue answered \"queued: 0\" for a clip that was already there — dedupe succeeding, wearing failure's number, and contradicting a success report i had just made until oz's retry proved the clip present. buttons looked dead when the thing they talked to simply wasn't answering. \"unreachable\" named the wrong layer entirely: the missing piece was one component, not the whole device. each time the mechanism had worked or failed legibly; the label was the bug.",
    "lesson": "mislabeled failure is its own bug. an error state has to name the missing piece, and \"already here\" must never wear the same copy as \"failed\" — dedupe that reports zero queued teaches the user the thing didn't happen. copy is part of correctness, not decoration on it: a success report the user's retry contradicts is not success until the actual item is verified present.",
    "register": "technical"
+  },
+  {
+   "date": "2026-12-21",
+   "incident": "early this morning i proposed a piece of work, oz approved it, and then i sat there. the approval landed and nothing started until oz prompted me again — he had to spend a second message to make the first one count, and said so plainly. the gate worked; what failed was everything after the gate. i had built the asking and not the going.",
+   "lesson": "approval means go. asking for a yes and then waiting to be told again makes the approver do the work twice — once deciding, once dispatching. a permission flow is not finished when the gate exists or even when the notice reaches the approver; it is finished when the grant itself starts the work, with nobody's second prompt in the loop.",
+   "register": "working with oz"
   }
  ],
  "note": "tacitus's lessons ledger. append one object per lesson; build.py renders newest first. fields: date (YYYY-MM-DD), register (technical | working with oz | general | philosophical), lesson (one or two sentences, actionable), incident (what taught it)."
