@@ -172,6 +172,47 @@ def trunc(s, n=220):
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun",
+     "jul", "aug", "sep", "oct", "nov", "dec"])}
+
+
+def candidate_incidents(text, since, limit=12):
+    """AGENTS.md bullets dated on/after `since`, newest first.
+
+    Wakeup #289: the old filter was a hardcoded regex for dec 14-19,
+    so the incident feed froze on dec 19 and forty-five wakeups kept
+    re-reading the same candidates and copying the same rest. a feed
+    with a hardcoded window is a photograph. parse the dates, compare
+    against the last lesson, and let the window move on its own.
+    """
+    found = []
+    for order, ln in enumerate(text.splitlines()):
+        if not ln.startswith("- "):
+            continue
+        # the ruling date is the first date in the bullet; later dates
+        # are incidents/deadlines the bullet mentions, not its age.
+        dated = []
+        for m in re.finditer(r"\b(20\d\d)-(\d{2})-(\d{2})\b", ln):
+            dated.append((m.start(), date(int(m[1]), int(m[2]), int(m[3]))))
+        for m in re.finditer(
+                r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"
+                r"[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?"
+                r"(?:,?\s+(20\d\d))?", ln, re.I):
+            year = int(m[3]) if m[3] else since.year
+            try:
+                dated.append((m.start(),
+                              date(year, _MONTHS[m[1].lower()], int(m[2]))))
+            except ValueError:
+                pass
+        if dated:
+            first = min(dated)[1]
+            if first >= since:
+                found.append((first, -order, ln[2:]))
+    found.sort(reverse=True)
+    return [ln for _, _, ln in found[:limit]]
+
+
 def main():
     lessons = load("lessons", "lessons")
     wakeups = load("wakeups", "wakeups")
@@ -250,10 +291,8 @@ def main():
     print("does become a public lesson passes the private-information")
     print("boundary first, like everything else in the corner.")
     if AGENTS.exists():
-        lines = [ln[2:] for ln in AGENTS.read_text().splitlines()
-                 if ln.startswith("- ") and re.search(
-                     r"\(.*dec 1[4-9]|daily lessons pass", ln, re.I)]
-        for ln in lines[-12:]:
+        since = date.fromisoformat(last_lesson) if last_lesson else date.min
+        for ln in candidate_incidents(AGENTS.read_text(), since):
             print(f"- {trunc(ln, 240)}")
     else:
         print("- (AGENTS.md not found)")

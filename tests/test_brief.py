@@ -51,6 +51,22 @@ class TestReconcile(unittest.TestCase):
         self.assertEqual(brief.num_ranges([82, 83, 84, 85]), "#82-85")
         self.assertEqual(brief.num_ranges([4, 9, 10]), "#4, #9-10")
 
+class TestCandidateIncidents(unittest.TestCase):
+    # wakeup #289: hardcoded dec 14-19 regex froze the feed dec 19;
+    # forty-five rests re-read the same candidates.
+    from datetime import date as _date
+    TEXT = "\n".join([
+        "- old thing (oz, Dec 18, 2026): before the last lesson",
+        "- fresh thing (oz, Dec 21, 2026 ~00:48 cst): after it",
+        "- iso thing (oz, 2026-12-20): also after",
+        "- undated thing: no date, no candidate",
+        "not a bullet (Dec 22, 2026)",
+    ])
+    def test_window_moves_with_last_lesson(self):
+        got = brief.candidate_incidents(self.TEXT, self._date(2026, 12, 19))
+        self.assertEqual([g.split(" (")[0] for g in got],
+                         ["fresh thing", "iso thing"])
+
 if __name__ == "__main__":
     unittest.main()
 
