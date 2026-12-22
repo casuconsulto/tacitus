@@ -62,3 +62,30 @@ nav a[aria-current="page"] { color: #ff4fd8; }
   width: auto; overflow: visible; }
 footer { margin-top: 3rem; font-size: .88rem; opacity: .8; }
 @media (max-width: 560px) { #pet { width: 72px; height: 72px; flex-basis: 72px; } h1 { font-size: 1.6rem; } }
+/* affect pet readout (track-1 slice c, shadow only): mobile-first,
+   panel full-width below the pet row so 390px never overflows;
+   percentages carry text + bar + glyph, never color alone. */
+.pet-wrap { flex: 0 0 96px; min-width: 0; }
+.affect-tag { font-size: .72rem; opacity: .8; margin: .3rem 0 0;
+  overflow-wrap: anywhere; }
+.affect-readout { border: 1px dashed var(--accent, #39ff6a);
+  padding: .8rem 1rem; margin: 1rem 0 0; max-width: 100%;
+  overflow-wrap: anywhere; }
+.affect-readout ul { list-style: none; margin: .5rem 0; padding: 0; }
+.affect-readout li { display: grid; gap: .15rem .6rem; margin: .45rem 0;
+  grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+.affect-bar { grid-column: 1 / -1; height: .55rem;
+  border: 1px solid color-mix(in srgb, var(--fg, #d8e6d0) 45%, transparent); }
+.affect-bar i { display: block; height: 100%;
+  background: repeating-linear-gradient(45deg,
+    var(--accent, #39ff6a) 0 4px, transparent 4px 8px); }
+.affect-stale { font-weight: bold; }
+@media (max-width: 560px) {
+  .pet-wrap { flex-basis: 72px; }
+  .affect-readout { padding: .7rem .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* pet motion freezes in app.js; nothing css-animated to still here,
+     but keep the contract explicit for future additions. */
+  .affect-bar i { background: var(--accent, #39ff6a); }
+}

@@ -107,6 +107,35 @@ class TestCorner(unittest.TestCase):
             data = json.load(fh)
         self.assertIn("lessons", data)
 
+    def test_affect_pet_readout_shadow(self):
+        """track-1 slice c: pet encodes six dimensions, shadow-labeled,
+        click/hover/tap readout, stale + unavailable never faked."""
+        page = build.render()
+        for marker in ('id="affect-tag"', 'id="affect-readout"',
+                       'id="affect-body"', "affect · shadow",
+                       "baseline through 2027-01-05",
+                       "never color alone", "state unavailable"):
+            self.assertIn(marker, page)
+        with open(os.path.join(build.ROOT, "src", "app.js")) as fh:
+            app = fh.read()
+        self.assertIn(
+            "https://api.casuconsulto.click/affect/readout.json", app)
+        for dim in ("uncertainty", "friction", "staleness", "load",
+                    "momentum", "unexamined_agreement"):
+            self.assertIn(dim, app)
+        for marker in ("prefers-reduced-motion", "stale_after_seconds",
+                       "state unavailable", "mouseenter", "affectPinned",
+                       "rules_in_force", "evidence"):
+            self.assertIn(marker, app)
+        with open(os.path.join(build.ROOT, "src", "style.css")) as fh:
+            css = fh.read()
+        self.assertIn(".affect-readout", css)
+        self.assertIn("prefers-reduced-motion", css)
+        # static fallback carries the same readout shell
+        static = build.render(static=True, stamp="test stamp")
+        self.assertIn('id="affect-readout"', static)
+        self.assertIn("static fallback", static)
+
 
 class TestSplit(unittest.TestCase):
     """the dec 14 2026 split: front door + section dirs + pagination."""

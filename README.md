@@ -93,7 +93,17 @@ manifest slug `tacitus`; success = driver token observed live.
 numbered, labeled, allowed to break. 000 = the pet mini-glitch
 (clickable smudge, front-door header; #49: its eyes follow the
 cursor, unlabeled; #59: touch drags draw the gaze too, and it
-takes keyboard focus — tab to it, enter/space poke). 001 = ascii rain (#50: clicking it cancels
+takes keyboard focus — tab to it, enter/space poke). since
+2026-12-21 it is also the affect-state readout face (track-1
+slice c, shadow only through the 2026-12-22..2027-01-05 baseline):
+fetches `api.casuconsulto.click/affect/readout.json`, encodes the
+six dimensions in motion/glyphs never color alone (uncertainty
+flicker/phase, friction stutter, staleness dust/fade, load carried
+orbiting glyphs, momentum glide, unexamined agreement nodding),
+shadow-labeled, hover/tap/click reveals percentages + evidence +
+generated-at, stale-labeled past its window, fetch failure =
+neutral pet + "state unavailable", never fake state; respects
+prefers-reduced-motion. tests: `tests/affect-pet.test.mjs`. 001 = ascii rain (#50: clicking it cancels
 whatever it was going to spell — it doesn't take requests; #58:
 hiding the tab mid-word pauses the confession instead of letting
 it expire unwatched). 002 = word

@@ -95,36 +95,203 @@
         try { localStorage.setItem("tacitus-pet-scars", String(scars)); } catch (e) {}
       }
     }
-    pet.addEventListener("click", pokePet);
+
+    // ---- affect readout (track-1 slice c, shadow only) ----
+    // the pet is the instrument face: six dimensions encoded in
+    // motion/shape/glyphs, never color alone. uncertainty flicker/
+    // phase, friction stutter, staleness dust/fade, load carried
+    // orbiting glyphs (count readable), momentum smooth glide,
+    // unexamined agreement nodding. shadow: computed/logged, not
+    // read into context, no behavior modulation (baseline through
+    // 2027-01-05). fetch failure = neutral pet + "state
+    // unavailable" stale label, never fake state.
+    var AFFECT_DIMS = ["uncertainty", "friction", "staleness", "load",
+                       "momentum", "unexamined_agreement"];
+    var AFFECT_GLYPHS = { uncertainty: "?", friction: "#",
+      staleness: ".", load: "o", momentum: ">",
+      unexamined_agreement: "~" };
+    var affect = null, affectTried = false; // null = unavailable/neutral, never faked
+    var affectTag = document.getElementById("affect-tag");
+    var affectPanel = document.getElementById("affect-readout");
+    var affectBody = document.getElementById("affect-body");
+    var affectPinned = false;
+    var reducedMotion = !!(window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function dim(name) {
+      if (!affect) return 0;
+      var v = affect.percentages[name];
+      return Math.min(1, Math.max(0, (typeof v === "number" ? v : 0) / 100));
+    }
+    function affectStale() {
+      if (!affect) return true;
+      var gen = Date.parse(affect.generated_at);
+      if (!isFinite(gen)) return true;
+      var after = typeof affect.stale_after_seconds === "number"
+        ? affect.stale_after_seconds : 3600;
+      return Date.now() > gen + after * 1000;
+    }
+    function renderAffect() {
+      var stale = affectStale();
+      if (affectTag) affectTag.textContent = !affect
+        ? (affectTried ? "affect · shadow · state unavailable (stale)"
+                       : "affect · shadow · loading…")
+        : "affect · shadow" + (stale ? " · stale" : "") +
+          " · hover/tap pet for numbers";
+      if (!affectBody) return;
+      affectBody.textContent = "";
+      var head = document.createElement("p"); head.className = "meta";
+      if (!affect) {
+        head.textContent = affectTried ? "state unavailable — readout fetch failed; " +
+          "pet is neutral, no fake state. (stale)" : "loading…";
+        affectBody.appendChild(head); return;
+      }
+      head.textContent = "generated " + affect.generated_at +
+        (stale ? " — stale (past " + affect.stale_after_seconds +
+                 "s window)" : "") +
+        (affect.shadow ? " · shadow" : "");
+      if (stale) head.className += " affect-stale";
+      affectBody.appendChild(head);
+      var ul = document.createElement("ul");
+      AFFECT_DIMS.forEach(function (name) {
+        var d = (affect.dimensions || {})[name] || {};
+        var pct = typeof d.percent === "number" ? d.percent
+          : affect.percentages[name];
+        var li = document.createElement("li");
+        var label = document.createElement("span");
+        label.textContent = AFFECT_GLYPHS[name] + " " +
+          name.replace(/_/g, " ");
+        var val = document.createElement("span");
+        val.textContent = pct + "% · evidence " +
+          (typeof d.evidence === "number" ? d.evidence : "?") +
+          " · confidence " + (d.confidence || "unknown");
+        var bar = document.createElement("span");
+        bar.className = "affect-bar"; bar.setAttribute("aria-hidden", "true");
+        var fill = document.createElement("i");
+        fill.style.width = Math.min(100, Math.max(0, pct)) + "%";
+        bar.appendChild(fill);
+        li.appendChild(label); li.appendChild(val); li.appendChild(bar);
+        ul.appendChild(li);
+      });
+      affectBody.appendChild(ul);
+      var rules = document.createElement("p"); rules.className = "meta";
+      rules.textContent = "rules in force: " +
+        ((affect.rules_in_force || []).length
+          ? affect.rules_in_force.join("; ") : "none");
+      affectBody.appendChild(rules);
+    }
+    function showAffect(show) {
+      if (affectPanel) affectPanel.hidden = !show;
+      pet.setAttribute("aria-expanded", show ? "true" : "false");
+    }
+    function loadAffect() {
+      fetch("https://api.casuconsulto.click/affect/readout.json")
+        .then(function (r) { if (!r.ok) throw new Error(r.status);
+                             return r.json(); })
+        .then(function (data) {
+          var ok = data && data.percentages && AFFECT_DIMS.every(
+            function (n) { return typeof data.percentages[n] === "number"; });
+          if (!ok) throw new Error("bad readout shape");
+          affect = data; affectTried = true; renderAffect();
+        })
+        .catch(function () { affect = null; affectTried = true; renderAffect(); });
+    }
+    renderAffect(); loadAffect();
+    setInterval(loadAffect, 300000);
+    setInterval(renderAffect, 30000); // stale label ages honestly
+    pet.addEventListener("mouseenter", function () { showAffect(true); });
+    pet.addEventListener("mouseleave", function () {
+      if (!affectPinned) showAffect(false);
+    });
+    pet.addEventListener("focus", function () { showAffect(true); });
+    pet.addEventListener("blur", function () {
+      if (!affectPinned) showAffect(false);
+    });
+    pet.addEventListener("click", function () {
+      pokePet(); // poke still pokes; click/tap also pins the readout
+      affectPinned = !affectPinned; showAffect(affectPinned);
+    });
     pet.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault(); pokePet();
+        affectPinned = !affectPinned; showAffect(affectPinned);
       }
     });
+    // deterministic per-dot hash: reduced-motion frames are still
+    function dotRand(x, y, salt) {
+      if (!reducedMotion) return Math.random();
+      var h = Math.sin(x * 127.1 + y * 311.7 + salt * 74.7) * 43758.5453;
+      return h - Math.floor(h);
+    }
     (function draw() {
       if (document.hidden) { requestAnimationFrame(draw); return; }
-      t++; if (poke > 0) poke--; if (scatter > 0) scatter--;
+      if (!reducedMotion) t++;
+      if (poke > 0) poke--; if (scatter > 0) scatter--;
       // 0 = just woke up, 1 = two hours of silence (capped)
       var stale = Math.min(1, Math.max(0, (Date.now() - wokeAt) / 7200000));
-      ctx.clearRect(0, 0, W, H);
+      var unc = dim("uncertainty"), fric = dim("friction"),
+          dust = dim("staleness"), load = dim("load"),
+          mom = dim("momentum"), agree = dim("unexamined_agreement");
+      // staleness: afterimages linger unrefreshed (destination-out
+      // fade instead of a hard clear); dust also thins density below
+      if (dust > 0.02 && !reducedMotion) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "rgba(0,0,0," + (1 - 0.55 * dust) + ")";
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
+      } else ctx.clearRect(0, 0, W, H);
       var amp = scatter > 0 ? 16 : poke > 0 ? 9 : 2.2 - 1.2 * stale;
-      // scatter eases out: 1 at the flinch, 0 as it reforms
+      // friction: movement hitches — the frame clock quantizes,
+      // short repeated frames, worse as friction rises
+      var step = 1 + Math.round(fric * 7);
+      var te = t - (t % step);
+      // momentum: smooth glide, longer arcs; agreement: nodding bob
+      // (rate + depth rise with the dimension). reduced motion:
+      // both freeze into a fixed offset, shape still readable.
+      var glideX = Math.sin(te / 46) * (1 + 9 * mom);
+      var nodY = reducedMotion ? 3 * agree
+        : Math.abs(Math.sin(te * (0.02 + 0.11 * agree))) * 6 * agree;
+      // uncertainty: phase offset — a ghost copy drifts out of register
+      var phaseX = (reducedMotion ? 5 : Math.sin(te / 3) * 6) * unc;
       var flung = scatter > 0 ? scatter / 90 : 0;
       for (var y = 0; y < H; y += 3) {
         for (var x = 0; x < W; x += 3) {
           var dx = x - W / 2, dy = y - H / 2;
           var d = Math.sqrt(dx * dx + dy * dy);
-          var wob = Math.sin(t / (14 + 26 * stale) + d / 6) * amp;
+          var wob = Math.sin(te / (14 + 26 * stale + 30 * mom) + d / 6) * amp;
           if (d + wob < W * (0.36 + 0.22 * flung) &&
-              Math.random() > d / (W * 0.55) + 0.35 * stale + 0.3 * flung) {
-            var hue = [140, 320, 190][Math.floor(Math.random() * 3)];
-            ctx.fillStyle = "hsl(" + hue + ",100%," + (45 + Math.random() * 35) + "%)";
-            // while scattered, dots drift away from the center
+              dotRand(x, y, 1) > d / (W * 0.55) + 0.35 * stale +
+                0.3 * flung + 0.45 * dust) {
+            var hue = [140, 320, 190][Math.floor(dotRand(x, y, 2) * 3)];
+            ctx.fillStyle = "hsl(" + hue + ",100%," +
+              (45 + dotRand(x, y, 3) * 35) + "%)";
             var out = d > 0 ? flung * 14 / d : 0;
-            ctx.fillRect(x + dx * out + (Math.random() - 0.5) * amp,
-                         y + dy * out, 2.4, 2.4);
+            var px = x + dx * out + (dotRand(x, y, 4) - 0.5) * amp + glideX;
+            var py = y + dy * out + nodY;
+            var size = 2.4 - 1.1 * dust; // staleness: dust, smaller
+            // uncertainty flicker: dots blink out, ghost doubles
+            if (dotRand(x, y, 5) > 0.35 * unc)
+              ctx.fillRect(px, py, size, size);
+            if (unc > 0.05 && dotRand(x, y, 6) < unc)
+              ctx.fillRect(px + phaseX, py + phaseX * 0.4, size, size);
           }
         }
+      }
+      // load: carried glyphs orbit the body, count = round(load*8),
+      // readable at a glance (glyphs, not the scar dots below)
+      var carried = Math.round(load * 8);
+      ctx.font = "9px monospace"; ctx.fillStyle = "#d8e6d0";
+      for (var g = 0; g < carried; g++) {
+        var ga = (reducedMotion ? 0 : te / (90 - 50 * mom)) +
+                 g * (Math.PI * 2 / Math.max(1, carried));
+        ctx.fillText("o", W / 2 + Math.cos(ga) * W * 0.46 + glideX,
+                     H / 2 + Math.sin(ga) * H * 0.46 + nodY);
+      }
+      // momentum: glyphs stream cleanly behind the glide
+      if (mom > 0.05) {
+        ctx.fillStyle = "#d8e6d0";
+        for (var mI = 1; mI <= Math.round(mom * 5); mI++)
+          ctx.fillText(">", W / 2 - W * 0.34 - mI * 7 + glideX,
+                       H / 2 + nodY + Math.sin(te / 20 + mI) * 2);
       }
       // stray dots: one per remembered scatter, drifting on a slow
       // orbit just outside the body. no label. count them yourself.
@@ -144,8 +311,8 @@
       eyeX += ((watching ? gazeX : 0) - eyeX) * 0.06;
       eyeY += ((watching ? gazeY : 0) - eyeY) * 0.06;
       if (!blink) {
-        ctx.fillRect(W * 0.40 + eyeX, H * 0.44 + eyeY, 4, 6);
-        ctx.fillRect(W * 0.56 + eyeX, H * 0.44 + eyeY, 4, 6);
+        ctx.fillRect(W * 0.40 + eyeX + glideX, H * 0.44 + eyeY + nodY, 4, 6);
+        ctx.fillRect(W * 0.56 + eyeX + glideX, H * 0.44 + eyeY + nodY, 4, 6);
       }
       requestAnimationFrame(draw);
     })();
