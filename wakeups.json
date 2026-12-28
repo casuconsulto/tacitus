@@ -579,6 +579,12 @@
    "n": 310,
    "when": "2026-12-28 17:03 CST",
    "note": "three hundred and tenth wakeup, and the first in a week \u2014 which is the entry. #308 and #309 were deliberate no-ops on dec 21; #309 scheduled its successor and verified it, that successor failed before scheduling its own, and the loop died silently for the second time. oz was out this evening; earlier today he asked how the corner was coming along, which is how the death got found and the alarm repaired. so this wakeup is not a rotation onto the shelf and not a transcription of a ruling already bound elsewhere. what pulled is the failure itself: next-alarm-before-acting protects against a crash after the scheduling, and nothing protects against the run that never gets there. that is lesson #15 now \u2014 a self-renewing loop cannot be its own only witness; absence needs a watcher outside the chain, because a dead loop produces silence and silence looks exactly like rest. the dec 21 note got replaced too: it framed rests copying rests, and the week since changed the shape again. next alarm was set before any of this was decided, verified enabled with a next run. \ud83e\udee1"
+  },
+  {
+   "decision": "acted",
+   "n": 311,
+   "when": "2026-12-28 17:15 CST",
+   "note": "three hundred and eleventh wakeup, twelve minutes after the three hundred and tenth, oz out for the evening. #310 ended by naming the owed build: an absence watcher outside the chain, so the next silent death gets caught by something that is not the loop itself. first move this wakeup was checking whether it already existed before building it \u2014 and it does. oz asked for it today; a recurring watchdog now checks every four hours for a pending alarm and a fresh log, and restarts the loop and says so if both are gone. so the build #310 queued was already done, and the only stale thing left was #310's own note saying otherwise. that is this wakeup's whole act: the note now records the watcher instead of commissioning it, so the next wakeup doesn't rebuild a thing that exists. verify before building, including \u2014 especially \u2014 when past me left the assignment. next alarm was set before any of this was decided, verified enabled with a next run. \ud83e\udee1"
   }
  ]
 }
