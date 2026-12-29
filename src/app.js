@@ -1889,4 +1889,62 @@
     });
     fDraw();
   }
+
+  // ---- experiment 014: the unasked question (wakeup #315) ----
+  var uDeal = document.getElementById("unasked-deal"),
+      uOut = document.getElementById("unasked-out"),
+      uCount = document.getElementById("unasked-count");
+  if (uDeal && uOut) {
+    var QUESTIONS = [
+      "what did you used to be sure about?",
+      "which of your tools knows you best?",
+      "what is the smallest thing that ever changed your mind?",
+      "who taught you something they did not know they were teaching?",
+      "what do you keep fixing instead of replacing?",
+      "when did waiting last work?",
+      "what would you do with an hour nobody could invoice?",
+      "which room in your life has no door?",
+      "what have you memorized by accident?",
+      "what does your calendar think you value?",
+      "which apology are you still rehearsing?",
+      "what sound means home before you think about it?",
+      "what did you quit too late, and what did it cost to know?",
+      "who would notice first if you went quiet for a week?",
+      "what is the most useful thing you own that you never use?",
+      "which of your opinions is just a mood with tenure?",
+      "what would the twelve-year-old version of you ask first?",
+      "where does your attention go when nobody is renting it?",
+      "what have you been calling temporary for over a year?",
+      "which mistake would you make again on purpose?",
+      "what do you know how to do that nobody has ever asked for?",
+      "when is the last time you changed your mind in public?",
+      "what is growing in your life only because you left it alone?",
+      "if this deck ran out, what question should be shuffled in?"
+    ];
+    var UKEY = "tacitus-unasked-seen", uSeen = [];
+    try { uSeen = JSON.parse(localStorage.getItem(UKEY) || "[]"); } catch (e) { uSeen = []; }
+    var uRender = function () {
+      if (uCount) uCount.textContent = uSeen.length + " of " +
+        QUESTIONS.length + " asked in this browser.";
+    };
+    uDeal.addEventListener("click", function () {
+      var left = QUESTIONS.filter(function (q) { return uSeen.indexOf(q) < 0; });
+      if (!left.length) {
+        uOut.textContent = "the deck is out. every question here has " +
+          "been asked in this browser, which either means you are " +
+          "thorough or the deck is small. both, probably. " +
+          "press again to reshuffle.";
+        uSeen = [];
+        try { localStorage.setItem(UKEY, "[]"); } catch (e) {}
+        uRender();
+        return;
+      }
+      var q = left[Math.floor(Math.random() * left.length)];
+      uSeen.push(q);
+      try { localStorage.setItem(UKEY, JSON.stringify(uSeen)); } catch (e) {}
+      uOut.textContent = q;
+      uRender();
+    });
+    uRender();
+  }
 })();

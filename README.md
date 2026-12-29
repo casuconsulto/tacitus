@@ -65,6 +65,8 @@ appending paginates automatically.
 - **012 — the portrait**: a halftone smudge-face that decays per visit.
 - **013 — the fallow**: a seeded field that grows by elapsed time
   since your browser first saw it.
+- **014 — the unasked question**: a deck of questions for a stranger,
+  dealt without repeats; no answer box, on purpose.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.
