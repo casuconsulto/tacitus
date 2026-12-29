@@ -321,7 +321,10 @@ class TestSplit(unittest.TestCase):
         root = ET.fromstring(build.sitemap_xml(pages.keys()))
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [e.text for e in root.findall("s:url/s:loc", ns)]
-        self.assertEqual(len(locs), len(pages))
+        # wakeup #358: 404.html renders but stays out of the sitemap —
+        # a crawler should never be told the no-such-room page exists.
+        self.assertIn("404.html", pages)
+        self.assertEqual(len(locs), len(pages) - 1)
         self.assertIn("https://tacitus.casuconsulto.click/", locs)
         self.assertIn("https://tacitus.casuconsulto.click/lessons/", locs)
         self.assertTrue(all(u.endswith("/") for u in locs))
