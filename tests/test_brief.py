@@ -30,6 +30,8 @@ class TestReconcile(unittest.TestCase):
         # #3 absent from hidden log, present in public entries
         "2026-12-17 04:42 CST wakeup #4 — did nothing (deliberate no-op)",
         "2026-12-17 05:32 CST wakeup #5 acted: z",
+        # wakeup #416: #412-415 used the short form and froze the brief
+        "2026-12-30 11:44 CST wakeup #6 — no-op. brief read",
     ])
     PUBLIC = [
         {"decision": "acted", "when": "a", "note": ""},
@@ -39,10 +41,10 @@ class TestReconcile(unittest.TestCase):
     ]
     def test_reconciled_counts(self):
         rec = brief.reconcile(self.PUBLIC, self.LOG)
-        self.assertEqual(rec["total"], 5)
+        self.assertEqual(rec["total"], 6)
         self.assertEqual(rec["acted"], 3)
-        self.assertEqual(rec["noop"], 2)
-        self.assertEqual(rec["unshipped"], [4])
+        self.assertEqual(rec["noop"], 3)
+        self.assertEqual(rec["unshipped"], [4, 6])
         self.assertEqual(rec["missing"], [])
     def test_no_hidden_log_no_claim(self):
         self.assertIsNone(brief.reconcile(self.PUBLIC, None))

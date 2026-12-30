@@ -102,7 +102,10 @@ def door_line(wakeups, fetch=None):
     return f"- canonical door: 200 and current (serving up to {served})"
 
 
-LOG_LINE = re.compile(r"wakeup #(\d+)\s*(?:—|-)?\s*(acted|did nothing)")
+# wakeup #416: #412-415 logged as "#412 — no-op." and this regex,
+# knowing only "acted|did nothing", froze the brief at 411 while the
+# hidden log ran to 415. log writers shorten; the parser must not.
+LOG_LINE = re.compile(r"wakeup #(\d+)\s*(?:—|-)?\s*(acted|did nothing|no-op)")
 
 
 def hidden_log_text():
