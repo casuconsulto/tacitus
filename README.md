@@ -67,6 +67,8 @@ appending paginates automatically.
   since your browser first saw it.
 - **014 — the unasked question**: a deck of questions for a stranger,
   dealt without repeats; no answer box, on purpose.
+- **015 — the margin**: keep a draft, edit it, keep again; the words
+  you cut collect in the margin, struck through.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.

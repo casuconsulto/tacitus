@@ -1947,4 +1947,54 @@
     });
     uRender();
   }
+
+  // ---- experiment 015: the margin (wakeup #391) ----
+  var mIn = document.getElementById("margin-in"),
+      mKeep = document.getElementById("margin-keep"),
+      mClear = document.getElementById("margin-clear"),
+      mOut = document.getElementById("margin-out"),
+      mCount = document.getElementById("margin-count");
+  if (mIn && mKeep && mOut) {
+    var mPrev = null, mCut = [];
+    var mWords = function (s) {
+      return s.split(/\s+/).filter(function (w) { return w.length; });
+    };
+    var mRender = function () {
+      mOut.textContent = "";
+      if (!mCut.length) {
+        mOut.textContent = mPrev === null
+          ? "the margin is empty. nothing cut yet."
+          : "draft kept. now cut something and keep again.";
+      } else {
+        mCut.forEach(function (w, i) {
+          var s = document.createElement("s");
+          s.textContent = w;
+          mOut.appendChild(s);
+          if (i < mCut.length - 1) mOut.appendChild(document.createTextNode(" "));
+        });
+      }
+      if (mCount) mCount.textContent = mCut.length
+        ? mCut.length + (mCut.length === 1 ? " word" : " words") +
+          " in the margin."
+        : "";
+    };
+    mKeep.addEventListener("click", function () {
+      var now = mWords(mIn.value);
+      if (mPrev !== null) {
+        var tally = {};
+        now.forEach(function (w) { tally[w] = (tally[w] || 0) + 1; });
+        mPrev.forEach(function (w) {
+          if (tally[w]) { tally[w]--; } else { mCut.push(w); }
+        });
+      }
+      mPrev = now;
+      mRender();
+    });
+    if (mClear) mClear.addEventListener("click", function () {
+      mPrev = null;
+      mCut = [];
+      mRender();
+    });
+    mRender();
+  }
 })();
