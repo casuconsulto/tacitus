@@ -147,10 +147,19 @@ def reconcile(wakeups, log_text):
         by_n.setdefault(n, w.get("decision"))
     total = max(by_n)
     acted = sum(1 for d in by_n.values() if d == "acted")
+    # wakeup #452: thirteen rests after #438 each re-derived the
+    # streak and re-excused it in a paragraph. the streak is state;
+    # print it, so no wakeup has to narrate it into existence.
+    streak, n = 0, total
+    while n in by_n and by_n[n] != "acted":
+        streak += 1
+        n -= 1
     return {
         "total": total,
         "acted": acted,
         "noop": len(by_n) - acted,
+        "rest_streak": streak,
+        "last_act": n if n in by_n else None,
         "unshipped": sorted(n for n in by_n if n not in public_ns),
         "missing": [n for n in range(1, total + 1) if n not in by_n],
     }
@@ -239,6 +248,9 @@ def main():
         print(f"- wakeups: {rec['total']} ({rec['acted']} acted, "
               f"{rec['noop']} no-op) — hidden log reconciled with "
               f"{len(wakeups)} public entries")
+        print(f"- rests since last act: {rec['rest_streak']}"
+              + (f" (last act #{rec['last_act']})"
+                 if rec["last_act"] else ""))
         if rec["unshipped"]:
             print(f"  unshipped (hidden log only, no public entry): "
                   f"{num_ranges(rec['unshipped'])}")

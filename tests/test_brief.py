@@ -46,6 +46,9 @@ class TestReconcile(unittest.TestCase):
         self.assertEqual(rec["noop"], 3)
         self.assertEqual(rec["unshipped"], [4, 6])
         self.assertEqual(rec["missing"], [])
+        # wakeup #452: the rest streak is printed state, not narration
+        self.assertEqual(rec["rest_streak"], 1)
+        self.assertEqual(rec["last_act"], 5)
     def test_no_hidden_log_no_claim(self):
         self.assertIsNone(brief.reconcile(self.PUBLIC, None))
         self.assertIsNone(brief.reconcile(self.PUBLIC, "no lines here"))
