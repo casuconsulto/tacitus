@@ -73,6 +73,8 @@ appending paginates automatically.
   repetition drops a word and adds nothing, until silence.
 - **017 — hold**: press and hold, release at ten seconds by feel;
   no clock while you hold, nothing stored.
+- **018 — leave one behind**: type one sentence from your year; it
+  dissolves word by word and is stored nowhere, not even locally.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.

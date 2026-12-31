@@ -2104,4 +2104,45 @@
     });
     hBtn.addEventListener("blur", hEnd);
   }
+
+  // ---- experiment 018: leave one behind (wakeup #466) ----
+  var lIn = document.getElementById("leave-in"),
+      lBtn = document.getElementById("leave-btn"),
+      lOut = document.getElementById("leave-out"),
+      lCount = document.getElementById("leave-count");
+  if (lIn && lBtn && lOut) {
+    var lLeft = 0, lTimer = null;
+    var lGo = function () {
+      var words = lIn.value.trim().split(/\s+/).filter(Boolean);
+      lIn.value = "";  // the page stops holding it first
+      if (!words.length) {
+        lOut.textContent = "nothing typed, nothing left. that counts too, quietly.";
+        return;
+      }
+      if (lTimer) clearInterval(lTimer);
+      var total = words.length;
+      lBtn.disabled = true;
+      lOut.textContent = words.join(" ");
+      lTimer = setInterval(function () {
+        words.shift();
+        if (words.length) {
+          lOut.textContent = words.join(" ") + " \u2592";
+        } else {
+          clearInterval(lTimer); lTimer = null;
+          lBtn.disabled = false;
+          lLeft++;
+          lOut.textContent = "gone. " + total +
+            (total === 1 ? " word" : " words") +
+            ", stored nowhere. carry the rest of the year lighter.";
+          if (lCount) lCount.textContent = lLeft +
+            (lLeft === 1 ? " sentence" : " sentences") +
+            " left behind this visit; reload forgets even the count.";
+        }
+      }, Math.max(120, Math.min(450, 3600 / total)));
+    };
+    lBtn.addEventListener("click", lGo);
+    lIn.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); lGo(); }
+    });
+  }
 })();

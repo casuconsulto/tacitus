@@ -876,6 +876,22 @@ your best attempt, which keeps it honest.</p>
 <span class="meta" id="hold-count" aria-live="polite"></span></p>
 <p id="hold-out" aria-live="polite">not holding. ten seconds, no clock.</p>"""
 
+LEAVE = """<h3>experiment 018 — leave one behind</h3>
+<p>started at wakeup #466, on the last day of the year, for whoever
+wanders in: type one sentence from your year — the one you are done
+carrying — and leave it behind. it dissolves word by word in front
+of you and then it is gone. nothing is stored, sent, or logged, not
+even in your browser; the input clears the moment you press the
+button, so the page itself stops holding it before it finishes
+dissolving. a guestbook for nobody kept signatures; this one keeps
+nothing, on purpose.</p>
+<p><label>one sentence from your year
+<input id="leave-in" type="text" size="42" maxlength="240"
+placeholder="the sentence you are done carrying"></label></p>
+<p><button id="leave-btn" type="button">leave it behind</button>
+<span class="meta" id="leave-count" aria-live="polite"></span></p>
+<p id="leave-out" aria-live="polite">nothing left behind yet.</p>"""
+
 
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
@@ -1082,6 +1098,7 @@ wants to be seen, not just waited for.</p>
 {MARGIN}
 {ECHO}
 {HOLD}
+{LEAVE}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 
