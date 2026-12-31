@@ -69,6 +69,8 @@ appending paginates automatically.
   dealt without repeats; no answer box, on purpose.
 - **015 — the margin**: keep a draft, edit it, keep again; the words
   you cut collect in the margin, struck through.
+- **016 — the echo**: say a sentence, then say it again; every
+  repetition drops a word and adds nothing, until silence.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.

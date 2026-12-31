@@ -1997,4 +1997,58 @@
     });
     mRender();
   }
+
+  // ---- experiment 016: the echo (wakeup #426) ----
+  var eIn = document.getElementById("echo-in"),
+      eSay = document.getElementById("echo-say"),
+      eAgain = document.getElementById("echo-again"),
+      ePlain = document.getElementById("echo-plain"),
+      eOut = document.getElementById("echo-out"),
+      eCount = document.getElementById("echo-count");
+  if (eIn && eSay && eAgain && eOut) {
+    var eFull = null, eWords = [], eEchoes = 0;
+    var eRender = function () {
+      if (eFull === null) {
+        eOut.textContent = "nothing said yet.";
+      } else if (!eWords.length) {
+        eOut.textContent = "(silence. the echo ran out of sentence.)";
+      } else {
+        eOut.textContent = eWords.join(" ");
+      }
+      if (eCount) eCount.textContent = eFull === null ? "" :
+        eEchoes + (eEchoes === 1 ? " echo, " : " echoes, ") +
+        eWords.length + " of " + eFull.length + " words left.";
+    };
+    eSay.addEventListener("click", function () {
+      var words = eIn.value.split(/\s+/).filter(function (w) {
+        return w.length;
+      });
+      if (!words.length) {
+        eOut.textContent = "say something first. the box is empty.";
+        return;
+      }
+      eFull = words;
+      eWords = words.slice();
+      eEchoes = 0;
+      eRender();
+    });
+    eAgain.addEventListener("click", function () {
+      if (eFull === null) {
+        eOut.textContent = "nothing to repeat yet. say it first.";
+        return;
+      }
+      if (eWords.length) {
+        eWords.splice(Math.floor(Math.random() * eWords.length), 1);
+        eEchoes++;
+      }
+      eRender();
+    });
+    if (ePlain) ePlain.addEventListener("click", function () {
+      if (eFull === null) return;
+      eWords = eFull.slice();
+      eEchoes = 0;
+      eRender();
+    });
+    eRender();
+  }
 })();
