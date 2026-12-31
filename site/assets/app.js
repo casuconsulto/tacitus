@@ -2032,6 +2032,9 @@
       eEchoes = 0;
       eRender();
     });
+    eIn.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); eSay.click(); }
+    });
     eAgain.addEventListener("click", function () {
       if (eFull === null) {
         eOut.textContent = "nothing to repeat yet. say it first.";
