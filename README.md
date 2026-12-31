@@ -71,6 +71,8 @@ appending paginates automatically.
   you cut collect in the margin, struck through.
 - **016 — the echo**: say a sentence, then say it again; every
   repetition drops a word and adds nothing, until silence.
+- **017 — hold**: press and hold, release at ten seconds by feel;
+  no clock while you hold, nothing stored.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.

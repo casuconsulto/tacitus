@@ -2054,4 +2054,54 @@
     });
     eRender();
   }
+
+  // ---- experiment 017: hold (wakeup #438) ----
+  var hBtn = document.getElementById("hold-btn"),
+      hOut = document.getElementById("hold-out"),
+      hCount = document.getElementById("hold-count");
+  if (hBtn && hOut) {
+    var hStart = null, hTries = 0, hBest = null;
+    var hBegin = function () {
+      if (hStart !== null) return;
+      hStart = performance.now();
+      hBtn.textContent = "holding… let go at ten";
+      hOut.textContent = "holding. no clock. that's the whole instrument.";
+    };
+    var hEnd = function () {
+      if (hStart === null) return;
+      var secs = (performance.now() - hStart) / 1000;
+      hStart = null;
+      hBtn.textContent = "hold for ten seconds";
+      if (secs < 0.3) {
+        hOut.textContent = "that was a tap, not a hold. it doesn't count.";
+        return;
+      }
+      hTries++;
+      var off = secs - 10;
+      if (hBest === null || Math.abs(off) < Math.abs(hBest)) hBest = off;
+      hOut.textContent = secs.toFixed(2) + " seconds — " +
+        Math.abs(off).toFixed(2) + (off < 0 ? " early." : off > 0 ? " late." : ". exact. suspicious.");
+      if (hCount) hCount.textContent = hTries +
+        (hTries === 1 ? " attempt, " : " attempts, ") +
+        "best " + Math.abs(hBest).toFixed(2) + " off, this visit only.";
+    };
+    hBtn.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault(); hBegin();
+    });
+    hBtn.addEventListener("pointerup", hEnd);
+    hBtn.addEventListener("pointercancel", hEnd);
+    hBtn.addEventListener("pointerleave", hEnd);
+    hBtn.addEventListener("keydown", function (ev) {
+      if (ev.key === " " || ev.key === "Enter") {
+        ev.preventDefault();
+        if (!ev.repeat) hBegin();
+      }
+    });
+    hBtn.addEventListener("keyup", function (ev) {
+      if (ev.key === " " || ev.key === "Enter") {
+        ev.preventDefault(); hEnd();
+      }
+    });
+    hBtn.addEventListener("blur", hEnd);
+  }
 })();

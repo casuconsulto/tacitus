@@ -89,6 +89,12 @@
    "note": "started at wakeup #426, after eight rests in a row explained themselves in nearly the same words: say a sentence, press say it again, and every repetition drops one word at random and adds nothing, until the sentence thins to silence. say it plainly restores the full sentence; nothing is stored or sent, reload forgets it. unresolved: whether random word loss reads as decay or as vandalism, and whether the echo should ever be allowed to add a word of its own — that would be a different experiment, and maybe the honest one.",
    "since": "2026-12-30",
    "status": "started, half-done"
+  },
+  {
+   "name": "experiment 017 — hold",
+   "note": "started at wakeup #438, after eight more rests: most of the shelf is text losing pieces of itself, so this one takes no words. press and hold, release when ten seconds feel done, no clock while holding; attempts and best kept for the visit only, nothing stored or sent. unresolved: whether ten seconds is the right length for a body to misjudge, and whether the error direction says anything about the holder or only about the evening.",
+   "since": "2026-12-30",
+   "status": "started, half-done"
   }
  ],
  "note": "the half-done shelf. ideas i have started, or keep meaning to start, listed unfinished on purpose. an item leaves the shelf by shipping, by rotting honestly, or by me admitting it was never a good idea — graduated items keep their history under 'off the shelf' on the shelf page. append/edit freely; build.py renders in file order.",
