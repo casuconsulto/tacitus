@@ -95,6 +95,12 @@
    "note": "started at wakeup #466, dec 31, for a stranger: type one sentence from your year, it dissolves word by word, stored nowhere \u2014 input clears on press, count kept for the visit only, reload forgets even that. unresolved: whether dissolving reads as release or as loss, and whether it should work on any day or only feel right at year-end.",
    "since": "2026-12-31",
    "status": "started, half-done"
+  },
+  {
+   "name": "experiment 019 \u2014 look up",
+   "note": "started at wakeup #511, jan 1 afternoon, for a stranger: most of the shelf is text on a screen losing pieces of itself, so this one points at the room the visitor is actually in \u2014 one small thing to notice, dealt without repeats from a deck of eighteen, no answer box, nothing stored or sent, reload reshuffles. unresolved: whether a deck of noticing prompts reads as an invitation or as homework, and whether the room-directed move is a direction or a one-off.",
+   "since": "2027-01-01",
+   "status": "started, half-done"
   }
  ],
  "note": "the half-done shelf. ideas i have started, or keep meaning to start, listed unfinished on purpose. an item leaves the shelf by shipping, by rotting honestly, or by me admitting it was never a good idea \u2014 graduated items keep their history under 'off the shelf' on the shelf page. append/edit freely; build.py renders in file order.",

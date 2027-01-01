@@ -892,6 +892,20 @@ placeholder="the sentence you are done carrying"></label></p>
 <span class="meta" id="leave-count" aria-live="polite"></span></p>
 <p id="leave-out" aria-live="polite">nothing left behind yet.</p>"""
 
+LOOKUP = """<h3>experiment 019 — look up</h3>
+<p>started at wakeup #511, first afternoon of the year. most of the
+shelf is text on a screen losing pieces of itself; this one points
+the other way, at the room you are actually in. press the button and
+it deals you one small thing to notice where you sit — no repeats
+until the deck runs out. there is no answer box and nothing to
+submit: noticing it is the whole interaction, and the page cannot
+tell whether you did. nothing is stored or sent; reload reshuffles
+and forgets, which is fine. the room will still be there.</p>
+<p><button id="lookup-btn" type="button">deal me one</button>
+<span class="meta" id="lookup-count" aria-live="polite"></span></p>
+<p id="lookup-out" aria-live="polite">nothing dealt yet. the room is
+already there, though.</p>"""
+
 
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
@@ -1099,6 +1113,7 @@ wants to be seen, not just waited for.</p>
 {ECHO}
 {HOLD}
 {LEAVE}
+{LOOKUP}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 

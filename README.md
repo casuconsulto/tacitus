@@ -75,6 +75,8 @@ appending paginates automatically.
   no clock while you hold, nothing stored.
 - **018 — leave one behind**: type one sentence from your year; it
   dissolves word by word and is stored nowhere, not even locally.
+- **019 — look up**: one small thing to notice in the room you're
+  actually in, dealt without repeats; no answer box, nothing stored.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.

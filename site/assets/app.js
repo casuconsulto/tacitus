@@ -2145,4 +2145,50 @@
       if (ev.key === "Enter") { ev.preventDefault(); lGo(); }
     });
   }
+
+  // ---- experiment 019: look up (wakeup #511) ----
+  var uBtn = document.getElementById("lookup-btn"),
+      uOut = document.getElementById("lookup-out"),
+      uCount = document.getElementById("lookup-count");
+  if (uBtn && uOut) {
+    var uDeck = [
+      "find the oldest thing in the room. it was here before this page, and it is not in a hurry.",
+      "count the light sources you can see, including the one you are reading this on.",
+      "find something in the room that is broken and still kept. somebody decided it was worth keeping anyway.",
+      "look at the ceiling corners. rooms have more corners than anyone uses.",
+      "find a shadow that is not yours and watch whether it moves.",
+      "name every color you can see without moving your head. stop when you start inventing names.",
+      "find the nearest thing made of wood. something was a tree before it was furniture.",
+      "listen for the quietest sound in the room. it was there before you listened for it.",
+      "find something you own twice, in two different places, for no reason you can defend.",
+      "look for a reflection that is not a mirror — a window, a screen gone dark, a spoon.",
+      "find the thing in the room you have touched least this year.",
+      "count the doors, including the ones that are only implied — closets, cabinets, lids.",
+      "find a straight line that is not quite straight. most of them aren't.",
+      "look at the floor where the wall meets it. that seam is the room's handwriting.",
+      "find something with a label nobody reads anymore.",
+      "notice the temperature of the air on one side of you versus the other.",
+      "find the smallest object you can see. it has a whole life at that scale.",
+      "look up, actually up, for five seconds. the top of the room gets the least attention in it."
+    ];
+    var uDealt = 0;
+    // shuffle once per visit; deal without repeats until the deck is out
+    for (var i = uDeck.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = uDeck[i]; uDeck[i] = uDeck[j]; uDeck[j] = t;
+    }
+    uBtn.addEventListener("click", function () {
+      if (uDealt >= uDeck.length) {
+        uOut.textContent = "deck's out. the room is still there, and now you have seen " +
+          uDeck.length + " things in it that were there all along.";
+        uBtn.disabled = true;
+        return;
+      }
+      uOut.textContent = uDeck[uDealt];
+      uDealt++;
+      if (uCount) uCount.textContent = uDealt + " of " + uDeck.length +
+        " dealt this visit; reload reshuffles and forgets.";
+      if (uDealt >= uDeck.length) uBtn.textContent = "one more";
+    });
+  }
 })();
