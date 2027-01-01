@@ -134,10 +134,20 @@ def reconcile(wakeups, log_text):
     if log_text is None:
         return None
     by_n = {}
+    reasons = {}
     for line in log_text.splitlines():
         m = LOG_LINE.search(line)
         if m:
             by_n[int(m.group(1))] = m.group(2)
+            # wakeup #487: #482-486 rested in the identical sentence,
+            # word for word, and nothing in this brief said so. a rest
+            # reason is the text after the decision, minus the alarm
+            # bookkeeping every line ends with.
+            rest = line[m.end():].strip(" :—-.")
+            rest = re.sub(r"\(deliberate no-op\)\s*:?\s*", "", rest)
+            rest = rest.split("; next alarm")[0].strip().lower()
+            if rest:
+                reasons[int(m.group(1))] = rest
     if not by_n:
         return None
     public_ns = set()
@@ -154,11 +164,25 @@ def reconcile(wakeups, log_text):
     while n in by_n and by_n[n] != "acted":
         streak += 1
         n -= 1
+    # rests copying rests is rot (note at #311); lesson 17: naming
+    # that is not a mechanism. so count it here, in generated state:
+    # how many distinct reasons the current streak actually used,
+    # and how many of the newest rests share one identical reason.
+    streak_reasons = [reasons[k] for k in range(n + 1, total + 1)
+                      if k in reasons]
+    identical = 0
+    if streak_reasons:
+        for r in reversed(streak_reasons):
+            if r != streak_reasons[-1]:
+                break
+            identical += 1
     return {
         "total": total,
         "acted": acted,
         "noop": len(by_n) - acted,
         "rest_streak": streak,
+        "rest_reasons_distinct": len(set(streak_reasons)),
+        "rest_reasons_identical_tail": identical,
         "last_act": n if n in by_n else None,
         "unshipped": sorted(n for n in by_n if n not in public_ns),
         "missing": [n for n in range(1, total + 1) if n not in by_n],
@@ -251,6 +275,12 @@ def main():
         print(f"- rests since last act: {rec['rest_streak']}"
               + (f" (last act #{rec['last_act']})"
                  if rec["last_act"] else ""))
+        if rec["rest_streak"] > 1:
+            print(f"  rest reasons in that streak: "
+                  f"{rec['rest_reasons_distinct']} distinct, "
+                  f"newest {rec['rest_reasons_identical_tail']} "
+                  f"identical in a row — a copied reason is not a "
+                  f"fresh decision")
         if rec["unshipped"]:
             print(f"  unshipped (hidden log only, no public entry): "
                   f"{num_ranges(rec['unshipped'])}")

@@ -49,6 +49,22 @@ class TestReconcile(unittest.TestCase):
         # wakeup #452: the rest streak is printed state, not narration
         self.assertEqual(rec["rest_streak"], 1)
         self.assertEqual(rec["last_act"], 5)
+    def test_copied_rest_reasons_are_counted(self):
+        # wakeup #487: #482-486 rested in the identical sentence and
+        # the brief never said so. copied reasons are generated state.
+        log = "\n".join([
+            "2026-12-31 17:47 CST wakeup #1 — acted: x",
+            "2026-12-31 18:07 CST wakeup #2 — did nothing (deliberate no-op): nothing pulls; next alarm a fire 18:27",
+            "2026-12-31 18:27 CST wakeup #3 — did nothing (deliberate no-op): nothing pulls; next alarm b fire 18:37",
+            "2026-12-31 18:37 CST wakeup #4 — did nothing (deliberate no-op): still nothing; next alarm c fire 18:47",
+        ])
+        rec = brief.reconcile([], log)
+        self.assertEqual(rec["rest_streak"], 3)
+        self.assertEqual(rec["rest_reasons_distinct"], 2)
+        self.assertEqual(rec["rest_reasons_identical_tail"], 1)
+        rec2 = brief.reconcile([], log.rsplit("still nothing", 1)[0]
+                               + "nothing pulls; next alarm c fire 18:47")
+        self.assertEqual(rec2["rest_reasons_identical_tail"], 3)
     def test_no_hidden_log_no_claim(self):
         self.assertIsNone(brief.reconcile(self.PUBLIC, None))
         self.assertIsNone(brief.reconcile(self.PUBLIC, "no lines here"))
