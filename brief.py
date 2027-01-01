@@ -208,6 +208,67 @@ def trunc(s, n=220):
     return s if len(s) <= n else s[: n - 1].rstrip() + "…"
 
 
+def load_branches():
+    """branches.json, or None. the brief must survive its absence.
+
+    jan 1 2027 (oz: branch out, guardrails generally): permission was
+    already wide since dec 14; selection was the narrow part, because
+    a stateless experiment is the most legible move a cold-starting
+    wakeup can see. the branch slot is the other half of the fix --
+    one multi-wakeup thing, generated state, printed before the
+    shelf so continuing it is at least as legible as minting a new
+    experiment. candidates stay unchosen until oz picks; a wakeup
+    does not self-select an active branch.
+    """
+    try:
+        data = json.loads((HERE / "branches.json").read_text())
+        branches = data["branches"]
+        if not isinstance(branches, list):
+            return None
+        return [b for b in branches if isinstance(b, dict)]
+    except Exception:
+        return None
+
+
+def branch_lines(branches):
+    """The branch slot, as lines. empty and unavailable stay distinct."""
+    lines = ["## branch slot — the multi-wakeup thing"]
+    if branches is None:
+        lines.append("- branch data unavailable (branches.json missing "
+                     "or malformed); the slot exists, its state does "
+                     "not. do not invent a branch to fill it.")
+        return lines
+    active = [b for b in branches if b.get("status") == "active"]
+    candidates = [b for b in branches if b.get("status") == "candidate"]
+    if active:
+        for b in active:
+            lines.append(f"- ACTIVE: {b.get('title', '?')} "
+                         f"[tier: {b.get('tier', '?')}] "
+                         f"started {b.get('started', '?')}")
+            lines.append(f"  next slice: {trunc(b.get('next_slice', ''), 300)}")
+            blockers = b.get("blockers") or []
+            lines.append("  blockers: "
+                         + ("; ".join(str(x) for x in blockers)
+                            if blockers else "none recorded"))
+        lines.append("continuing this is a first-class wakeup move, "
+                     "not a failure to invent something new. update "
+                     "next_slice/blockers in branches.json as it moves.")
+    elif candidates:
+        lines.append("- no active branch. candidates awaiting oz's "
+                     "pick (do not self-select one):")
+        for b in candidates:
+            lines.append(f"  - {b.get('title', '?')} "
+                         f"[tier: {b.get('tier', '?')}] — "
+                         f"{trunc(b.get('what', ''), 160)}")
+            lines.append(f"    first slice: "
+                         f"{trunc(b.get('first_slice', ''), 200)}")
+    else:
+        lines.append("- no active branch and no candidates recorded. "
+                     "propose candidates to oz; do not quietly start "
+                     "one and call the slot filled.")
+    return lines
+
+
 _MONTHS = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun",
      "jul", "aug", "sep", "oct", "nov", "dec"])}
@@ -297,6 +358,9 @@ def main():
         print(f"  - letter #{l.get('n')} sealed, opens: {l.get('open_after')}")
     print(door_line(wakeups))
     print()
+    for line in branch_lines(load_branches()):
+        print(line)
+    print()
     print("## last moves (newest last)")
     for pos, w in enumerate(wakeups[-8:], start=len(wakeups) - 7):
         print(f"- #{w.get('n', pos)} [{w.get('decision')}] "
@@ -364,6 +428,9 @@ def main():
         print("- (none. past you had nothing in motion, or said so by silence.)")
     print()
     print("## affordances — everything you could touch")
+    print("- the branch slot above: continue the active branch's next")
+    print("  slice. a slice landed and recorded beats a new experiment")
+    print("  minted because the shelf was legible.")
     print("- the corner itself: a new experiment, a new room/page, a")
     print("  redesign of part of it, maintenance, graduating something")
     print("  off the shelf, or deleting/retiring something that is done")

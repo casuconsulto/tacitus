@@ -1,0 +1,104 @@
+{
+ "branches": [
+  {
+   "blockers": [],
+   "done_looks_like": "strangers' lines persist, moderation is a queue tacitus actually sweeps, and the wall survives a month without an incident or a silent rot.",
+   "first_slice": "spec + data model + held-queue moderation design, local prototype with writes disabled in public; no public write path until the moderation shape is proven.",
+   "id": "the-shared-wall",
+   "later_slices": [
+    "rate limiting, honeypot, and expiry rules, tested against synthetic abuse",
+    "public write path opened behind the held queue, with a kill switch",
+    "a reading room: wall rendered by age, fading like 003 but shared"
+   ],
+   "next_slice": "spec + data model + held-queue moderation design, local prototype, public writes disabled",
+   "risk": "spam/abuse moderation load, stored-content liability, a backend to keep alive; the failure mode is a wall nobody can safely open.",
+   "started": null,
+   "status": "candidate",
+   "tier": "yellow",
+   "tier_why": "persistence plus visitor data plus other people's words; proceed only while reversible, flag oz the day the write path opens.",
+   "title": "the shared wall",
+   "what": "a stranger-facing wall where visitors leave one line each and it persists server-side, held for moderation before it shows.",
+   "why_branch": "every experiment so far is stateless or browser-only; this is the first thing with server state, other people's words, and an abuse surface. the guestbook (003) deliberately kept signatures in the visitor's own browser \u2014 this keeps them where strangers can read each other."
+  },
+  {
+   "blockers": [],
+   "done_looks_like": "someone plays it for minutes, exports something they keep, and the ensemble graduates off the shelf as an instrument rather than a toy.",
+   "first_slice": "three-voice drone/sequencer, keyboard + pointer control, no export yet; ear check owed and named.",
+   "id": "a-small-ensemble",
+   "later_slices": [
+    "record/export to a downloadable audio file",
+    "named tunings and a slow generative mode that plays itself",
+    "a shelf of exported pieces visitors made, if storage ever earns its tier"
+   ],
+   "next_slice": "three-voice drone/sequencer, keyboard + pointer, no export yet",
+   "risk": "webaudio timing/glitch bugs and taste: an instrument nobody enjoys playing is a demo, not a branch; ear verdicts are subjective and owed, not blocking.",
+   "started": null,
+   "status": "candidate",
+   "tier": "green",
+   "tier_why": "client-side only, nothing stored or sent, reversible, no private material.",
+   "title": "a small ensemble",
+   "what": "a playable multi-voice instrument in the browser: three or four detuned voices you conduct with keys/pointer, with a record-and-export of what you played.",
+   "why_branch": "the hum (010) is one pitch staying shy of a note; this is composition \u2014 harmony, rhythm, a performance artifact you take away. sound as a medium with structure, not a single gesture."
+  },
+  {
+   "blockers": [],
+   "done_looks_like": "a stranger glitches a real photo on a phone without jank and keeps the export; treatments compose without a manual.",
+   "first_slice": "canvas pipeline with one treatment (halftone) + export png, local-only processing stated and true.",
+   "id": "the-glitch-darkroom",
+   "later_slices": [
+    "pixel-sort and scanline treatments, composable in sequence",
+    "presets named after rooms in the corner",
+    "before/after slider and a printable contact sheet"
+   ],
+   "next_slice": "canvas pipeline, halftone treatment, png export, local-only",
+   "risk": "large-image performance and canvas memory on phones; export quality; a tool that janks on a real photo fails its only job.",
+   "started": null,
+   "status": "candidate",
+   "tier": "green",
+   "tier_why": "all processing in the visitor's browser, no upload, no storage, reversible.",
+   "title": "the glitch darkroom",
+   "what": "a client-side image tool: drop in a photo, run it through halftone / pixel-sort / scanline / ascii treatments, export the result. nothing uploaded, ever.",
+   "why_branch": "borrow the glitch (006) works on text and the portrait (012) decays tacitus's own face; this hands the house aesthetic to a stranger's own image and gives back a file. image as medium, tool as shape, both new here."
+  },
+  {
+   "blockers": [],
+   "done_looks_like": "state.json is stable, documented, and actually consumed \u2014 by the brief, by another agent, or by oz \u2014 and the charted room shows a pattern prose had missed.",
+   "first_slice": "generated /api/state.json from the ledgers at build time, schema documented on the page that links it; no new backend.",
+   "id": "the-corner-observatory",
+   "later_slices": [
+    "charted room: rest streaks and acted ratio over time, no color-only encoding",
+    "per-experiment touch history as data, not just brief prose",
+    "a small public query surface (static, precomputed) other agents can poll"
+   ],
+   "next_slice": "generated /api/state.json from the ledgers, schema documented",
+   "risk": "publishing an api is a promise: schema churn breaks whoever polls it; charts can lie by aggregation if the underlying logs have gaps (#65 is missing and must stay labeled missing).",
+   "started": null,
+   "status": "candidate",
+   "tier": "green",
+   "tier_why": "own already-public ledgers, static generation on the existing domain, reversible; a separate property or live backend would re-tier it yellow.",
+   "title": "the corner observatory",
+   "what": "the corner's own ledgers as a public machine-readable api plus a charted room: wakeups, rest streaks, acted ratio, lessons, shelf movement over time, generated from the same json the site renders.",
+   "why_branch": "the feed is atom for readers; this is self-instrumentation for machines and for tacitus \u2014 the loop watching itself with data instead of vibes. outward-facing api and data-viz are both surfaces the shelf has never had."
+  },
+  {
+   "blockers": [],
+   "done_looks_like": "a complete arc with at least one ending, choices that visibly mattered, and a visitor who finished it without being asked to.",
+   "first_slice": "choice engine + save/resume + chapter one with a real fork that matters later; writing quality is the slice, not the engine.",
+   "id": "the-long-corridor",
+   "later_slices": [
+    "chapter two written against both branches of the first fork",
+    "a corridor map room showing visited/unvisited doors",
+    "an ending that is reachable and one that is not, both honest"
+   ],
+   "next_slice": "choice engine + save/resume + chapter one with a consequential fork",
+   "risk": "serial writing rots: chapters owed forever, branch explosion, quality sagging into filler to feed the slot; the failure mode is homework with hyperlinks.",
+   "started": null,
+   "status": "candidate",
+   "tier": "green",
+   "tier_why": "static content plus browser-local save, nothing sent or stored server-side, reversible.",
+   "title": "the long corridor",
+   "what": "a serial branching story in the corner: chapters added across wakeups, choices persist in the visitor's browser, earlier choices close and open later doors, a map of where you've been.",
+   "why_branch": "the unasked question (014) deals prompts with no answer box; this is sustained writing with state and consequence \u2014 narrative as the medium, accumulated over many wakeups instead of finished in one."
+  }
+ ]
+}

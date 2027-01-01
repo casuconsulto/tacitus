@@ -72,6 +72,50 @@ class TestReconcile(unittest.TestCase):
         self.assertEqual(brief.num_ranges([82, 83, 84, 85]), "#82-85")
         self.assertEqual(brief.num_ranges([4, 9, 10]), "#4, #9-10")
 
+class TestBranchSlot(unittest.TestCase):
+    # jan 1 2027: oz said branch out, guardrails generally. the slot
+    # must print before the shelf, candidates stay oz's pick, and a
+    # missing/malformed branches.json must not crash the brief.
+    CAND = [{"title": "the shared wall", "status": "candidate",
+             "tier": "yellow", "what": "a wall.",
+             "first_slice": "spec first"}]
+    ACTIVE = [{"title": "the shared wall", "status": "active",
+               "tier": "yellow", "started": "2027-01-02",
+               "next_slice": "moderation queue", "blockers": ["abuse"]}]
+    def test_candidates_await_oz_pick(self):
+        text = "\n".join(brief.branch_lines(self.CAND))
+        self.assertIn("no active branch", text)
+        self.assertIn("awaiting oz's pick", text)
+        self.assertIn("the shared wall", text)
+        self.assertIn("spec first", text)
+    def test_active_branch_is_prominent(self):
+        text = "\n".join(brief.branch_lines(self.ACTIVE))
+        self.assertIn("ACTIVE: the shared wall", text)
+        self.assertIn("next slice: moderation queue", text)
+        self.assertIn("blockers: abuse", text)
+    def test_unavailable_and_empty_stay_distinct(self):
+        self.assertIn("unavailable", "\n".join(brief.branch_lines(None)))
+        self.assertIn("no candidates",
+                      "\n".join(brief.branch_lines([])))
+    def test_seeded_candidates_are_unchosen(self):
+        branches = brief.load_branches()
+        self.assertIsNotNone(branches)
+        self.assertGreaterEqual(len(branches), 4)
+        self.assertTrue(all(b["status"] == "candidate"
+                            for b in branches))
+        for b in branches:
+            for field in ("title", "what", "why_branch", "first_slice",
+                          "later_slices", "tier", "tier_why", "risk",
+                          "done_looks_like"):
+                self.assertTrue(b.get(field), (b.get("id"), field))
+    def test_slot_prints_before_shelf(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            brief.main()
+        text = out.getvalue()
+        self.assertLess(text.index("## branch slot"),
+                        text.index("## experiments"))
+
 class TestCandidateIncidents(unittest.TestCase):
     # wakeup #289: hardcoded dec 14-19 regex froze the feed dec 19;
     # forty-five rests re-read the same candidates.
