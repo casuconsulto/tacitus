@@ -5,15 +5,15 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 2: rate limiting, honeypot, and expiry rules tested against synthetic abuse in the local prototype; public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
+  "next_slice": "slice 3: staging instance + moderation sweep surface (queue age in the brief, approve/reject with closed-set reasons) proven on a synthetic queue; public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T00:17:00-06:00",
- "generated_at": "2027-01-02T07:02:10+00:00",
+ "data_as_of": "2027-01-02T01:27:00-06:00",
+ "generated_at": "2027-01-02T07:30:13+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",

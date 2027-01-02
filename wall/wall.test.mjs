@@ -139,3 +139,42 @@ test("no raw submitter key stored, queue age is honest", () => {
   advance(2 * DAY);
   assert.equal(wall.queueAgeMs(), 2 * DAY);
 });
+
+test("url evasions and control-char laundering are refused", () => {
+  const { wall } = rig();
+  for (const line of ["pills at pills4u.co", "example . com",
+      "example dot com", "hxxp://evil.example", "bit.ly/abc",
+      "t.me/channel", "cool.dev is mine"])
+    assert.equal(sub(wall, line, `k-${line}`).error, "url", line);
+  assert.equal(sub(wall, "two\nlines", "nl").error, "control-chars");
+  assert.equal(sub(wall, "sneaky\u200bline", "zw").error,
+    "control-chars");
+  // a sentence is not a domain
+  assert.equal(sub(wall, "mr. smith said e.g. this, 3.14 times",
+    "human").ok, true);
+});
+
+test("duplicates in costume are still duplicates", () => {
+  const { wall } = rig();
+  assert.equal(sub(wall, "the wall remembers", "a").ok, true);
+  assert.equal(sub(wall, "THE WALL REMEMBERS!", "b").error,
+    "duplicate");
+  assert.equal(sub(wall, "  the   wall remembers. ", "c").error,
+    "duplicate");
+});
+
+test("synthetic abuse: 500 submissions, invariants hold", async () => {
+  const { runAbuse } = await import("./abuse.mjs");
+  const r = runAbuse();
+  assert.equal(r.submitted, 500);
+  assert.equal(r.counts.url, 120);
+  assert.equal(r.counts.honeypot, 80);
+  assert.equal(r.counts["too-fast"], 60);
+  assert.equal(r.counts.duplicate, 59);
+  assert.equal(r.counts["already-on-the-wall"], 76);
+  assert.equal(r.heldBefore, 65); // 60 legit + 1 dup + 4 flood
+  assert.equal(r.approvedWithoutDecision, 0);
+  assert.equal(r.cleared, 4);
+  assert.equal(r.heldAfter, 61);
+  assert.equal(r.approvedAfter, 0);
+});

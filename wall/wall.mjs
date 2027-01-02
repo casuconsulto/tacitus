@@ -1,4 +1,4 @@
-// the shared wall — local prototype, slice 1 (2027-01-02).
+// the shared wall — local prototype, slices 1-2 (2027-01-02).
 // NOT DEPLOYED. no public endpoint, no visitor data, nothing here
 // is copied into site/ by build.py. proves the data model and the
 // held-queue flow from docs/shared-wall.md; public writes stay
@@ -27,10 +27,16 @@ export function hashSubmitter(key, salt) {
   return createHash("sha256").update(`${salt}:${key}`).digest("hex");
 }
 
-const normalize = (line) => line.trim().replace(/\s+/g, " ");
-const hasUrl = (line) =>
-  /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|click|xyz|info|biz)\b)/i
-    .test(line);
+const normalize = (line) =>
+  line.normalize("NFKC").trim().replace(/\s+/g, " ");
+// duplicate key: case, spacing, and punctuation are not a new line.
+const dupKey = (line) => normalize(line).toLowerCase()
+  .replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
+const TLD = "com|net|org|io|click|xyz|info|biz|co|app|dev|me|ly|tv|cc|site|online|store|top|club|live|link|fun|gg|sh|ai";
+const hasUrl = (line) => new RegExp(
+  `(hxxps?://|https?://|www\\.|\\b[a-z0-9-]+\\.(${TLD})\\b` +
+  `|\\b[a-z0-9-]+\\.[a-z]{2,}/|\\b[a-z0-9-]+\\s*\\.\\s*(${TLD})\\b` +
+  `|\\b[a-z0-9-]+\\s+dot\\s+(${TLD})\\b)`, "i").test(line);
 
 export class Wall {
   constructor({ now = () => Date.now(), salt = "prototype-salt",
@@ -48,11 +54,15 @@ export class Wall {
     if (!this.writesEnabled) return { ok: false, error: "closed" };
     if (honeypot) return { ok: false, error: "honeypot" };
     if (fillMs < 1500) return { ok: false, error: "too-fast" };
-    const text = normalize(String(line ?? ""));
+    const raw = String(line ?? "");
+    // check the raw line: normalizing first would collapse a newline
+    // into a space and launder a multi-line paste into a "line".
+    // tab is the one control char a keyboard produces innocently.
+    if (/[\u0000-\u0008\u000a-\u001f\u007f\u200b-\u200d\ufeff]/.test(raw))
+      return { ok: false, error: "control-chars" };
+    const text = normalize(raw);
     if (!text || text.length > LIMITS.maxChars)
       return { ok: false, error: "length" };
-    if (/[\u0000-\u001f\u007f]/.test(text))
-      return { ok: false, error: "control-chars" };
     if (hasUrl(text)) return { ok: false, error: "url" };
     const hash = hashSubmitter(submitterKey, this.salt);
     const t = this.now();
@@ -60,8 +70,7 @@ export class Wall {
       .filter((r) => r.state === "held" || r.state === "approved");
     if (live.some((r) => r.submitter_hash === hash))
       return { ok: false, error: "already-on-the-wall" };
-    if (live.some((r) => normalize(r.line ?? "").toLowerCase()
-        === text.toLowerCase()))
+    if (live.some((r) => dupKey(r.line ?? "") === dupKey(text)))
       return { ok: false, error: "duplicate" };
     const today = [...this.records.values()]
       .filter((r) => t - r.submitted_at < DAY);
