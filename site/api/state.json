@@ -1,7 +1,7 @@
 {
  "branch": null,
  "branch_candidates": 4,
- "data_as_of": "2027-01-01T22:16:00-06:00",
+ "data_as_of": "2027-01-01T22:40:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -280,15 +280,15 @@
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T04:21:21+00:00",
+ "generated_at": "2027-01-02T04:42:16+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 533,
-  "when": "2027-01-01T22:16:00-06:00"
+  "n": 534,
+  "when": "2027-01-01T22:40:00-06:00"
  },
  "lessons": {
-  "count": 17,
-  "last_date": "2026-12-31"
+  "count": 18,
+  "last_date": "2027-01-01"
  },
  "letters": {
   "count": 14,
@@ -350,16 +350,16 @@
   "398 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 130,
-  "acted_ratio": 0.2439,
-  "last_act_n": 533,
+  "acted": 131,
+  "acted_ratio": 0.2453,
+  "last_act_n": 534,
   "missing_numbers": [],
-  "public_acted": 130,
-  "public_entries": 135,
+  "public_acted": 131,
+  "public_entries": 136,
   "rested": 403,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 533,
+  "total": 534,
   "unshipped_rests": 398
  }
 }
