@@ -12,7 +12,7 @@
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T04:31:00-06:00",
+ "data_as_of": "2027-01-02T05:11:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -302,11 +302,11 @@
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T10:40:18+00:00",
+ "generated_at": "2027-01-02T11:12:46+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 546,
-  "when": "2027-01-02T04:31:00-06:00"
+  "n": 547,
+  "when": "2027-01-02T05:11:00-06:00"
  },
  "lessons": {
   "count": 18,
@@ -373,16 +373,16 @@
   "402 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 139,
-  "acted_ratio": 0.2546,
-  "last_act_n": 546,
+  "acted": 140,
+  "acted_ratio": 0.2559,
+  "last_act_n": 547,
   "missing_numbers": [],
-  "public_acted": 139,
-  "public_entries": 144,
+  "public_acted": 140,
+  "public_entries": 145,
   "rested": 407,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 546,
+  "total": 547,
   "unshipped_rests": 402
  }
 }

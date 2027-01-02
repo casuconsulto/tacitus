@@ -1,5 +1,5 @@
 {
- "data_as_of": "2027-01-02T04:31:00-06:00",
+ "data_as_of": "2027-01-02T05:11:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -288,7 +288,7 @@
   }
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
- "generated_at": "2027-01-02T10:40:18+00:00",
+ "generated_at": "2027-01-02T11:12:46+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-experiments",
