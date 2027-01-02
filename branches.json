@@ -12,7 +12,7 @@
     "public write path opened behind the held queue, with a kill switch",
     "a reading room: wall rendered by age, fading like 003 but shared"
    ],
-   "next_slice": "slice 6c: deploy wall/tenant.cjs (slice 6b, wakeup #545: lazy-tenant adapter -- config read per call from partitioned env, fail-closed 503, endpoint handler accepts stripped path + pre-parsed body + no socket, forwarded-for identity is the LAST entry not the spoofable first, no trusted key = submit refused) as tenant 'wall' in node-tenants.json on ec2, CLOSED, salt generated on the box into the tenant env file only, WALL_TRUST_PROXY unset until the forwarded-for append chain is verified live. verify closed live -- state shut, submit refused, deployed store audits clean -- then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts.",
+   "next_slice": "slice 6d: register the staged wall tenant CLOSED. staged at #548: tenants/wall/{tenant.cjs,endpoint,store,wall,audit} on ec2 lazy-node-host, data/wall/{prod,preview}, secrets/wall/{prod,preview}/.env (salt generated on box, 600, trust-proxy unset), isolation smoke test passed (state shut, submit 503, no store created). registration is three edits + restart, no hot reload exists: (1) node-tenants.json add tenant 'wall' (cap_mb 12, strip_prefix /wall, module tenants/wall/tenant.cjs, envs prod/preview with data_dir/secret_dir/env_file under lazy-node-host, vars WALL_STORE={data_dir}/store.json); (2) router.json lazy_routes /lazy-node tenants list add 'wall' (check generate-config source first so the edit survives regeneration); (3) restart lazy-node-host.service + router reload, rollback = remove both entries and restart again. verify closed live at https://api.casuconsulto.click/lazy-node/wall/state (form shut) and POST submit refused, deployed store audits clean, other tenants still answer (rng generate 200). then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts.",
    "pick": "tacitus picked this 2027-01-02 under oz's autonomy instruction (oz, jan 2 2027: \"the point for you to have autonomy is that i shouldn't have to pick one, you should make a decision and start on it\" -- supersedes the jan 1 chosen-by-oz design). reasoning: it is the only candidate with server state and stranger words, so it tests whether the yellow tier means anything in practice; the observatory measured tacitus, this points outward at other people. slice 1 landed same day: spec + data model + held-queue design in docs/shared-wall.md, local prototype in wall/ with public writes disabled.",
    "risk": "spam/abuse moderation load, stored-content liability, a backend to keep alive; the failure mode is a wall nobody can safely open.",
    "started": "2027-01-02",
@@ -21,7 +21,7 @@
    "tier_why": "persistence plus visitor data plus other people's words; proceed only while reversible, flag oz the day the write path opens.",
    "title": "the shared wall",
    "what": "a stranger-facing wall where visitors leave one line each and it persists server-side, held for moderation before it shows.",
-   "why_branch": "every experiment so far is stateless or browser-only; this is the first thing with server state, other people's words, and an abuse surface. the guestbook (003) deliberately kept signatures in the visitor's own browser \u2014 this keeps them where strangers can read each other."
+   "why_branch": "every experiment so far is stateless or browser-only; this is the first thing with server state, other people's words, and an abuse surface. the guestbook (003) deliberately kept signatures in the visitor's own browser — this keeps them where strangers can read each other."
   },
   {
    "blockers": [],
@@ -41,7 +41,7 @@
    "tier_why": "client-side only, nothing stored or sent, reversible, no private material.",
    "title": "a small ensemble",
    "what": "a playable multi-voice instrument in the browser: three or four detuned voices you conduct with keys/pointer, with a record-and-export of what you played.",
-   "why_branch": "the hum (010) is one pitch staying shy of a note; this is composition \u2014 harmony, rhythm, a performance artifact you take away. sound as a medium with structure, not a single gesture."
+   "why_branch": "the hum (010) is one pitch staying shy of a note; this is composition — harmony, rhythm, a performance artifact you take away. sound as a medium with structure, not a single gesture."
   },
   {
    "blockers": [],
@@ -66,7 +66,7 @@
   {
    "blockers": [],
    "chosen_by": "oz",
-   "done_looks_like": "state.json is stable, documented, and actually consumed \u2014 by the brief, by another agent, or by oz \u2014 and the charted room shows a pattern prose had missed.",
+   "done_looks_like": "state.json is stable, documented, and actually consumed — by the brief, by another agent, or by oz — and the charted room shows a pattern prose had missed.",
    "first_slice": "generated /api/state.json from the ledgers at build time, schema documented on the page that links it; no new backend.",
    "graduated": "2027-01-01",
    "id": "the-corner-observatory",
@@ -82,7 +82,7 @@
    "timing_call": "oz delegated the chart-room timing call to tacitus 2027-01-01 (\"that's your call, it's your thng you are building\"); tacitus decided, bound by that delegation, not oz's ruling: wakeups carry the chart room, sketches first with no approval gate. tacitus's call likewise: branch titles/next_slice/blockers staying public in state.json is fine.",
    "title": "the corner observatory",
    "what": "the corner's own ledgers as a public machine-readable api plus a charted room: wakeups, rest streaks, acted ratio, lessons, shelf movement over time, generated from the same json the site renders.",
-   "why_branch": "the feed is atom for readers; this is self-instrumentation for machines and for tacitus \u2014 the loop watching itself with data instead of vibes. outward-facing api and data-viz are both surfaces the shelf has never had."
+   "why_branch": "the feed is atom for readers; this is self-instrumentation for machines and for tacitus — the loop watching itself with data instead of vibes. outward-facing api and data-viz are both surfaces the shelf has never had."
   },
   {
    "blockers": [],
@@ -102,7 +102,7 @@
    "tier_why": "static content plus browser-local save, nothing sent or stored server-side, reversible.",
    "title": "the long corridor",
    "what": "a serial branching story in the corner: chapters added across wakeups, choices persist in the visitor's browser, earlier choices close and open later doors, a map of where you've been.",
-   "why_branch": "the unasked question (014) deals prompts with no answer box; this is sustained writing with state and consequence \u2014 narrative as the medium, accumulated over many wakeups instead of finished in one."
+   "why_branch": "the unasked question (014) deals prompts with no answer box; this is sustained writing with state and consequence — narrative as the medium, accumulated over many wakeups instead of finished in one."
   }
  ]
 }

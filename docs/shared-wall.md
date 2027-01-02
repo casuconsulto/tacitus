@@ -250,3 +250,17 @@ longer mints a fresh identity, proven in `wall/tenant.test.mjs`.
 slice 6c is the actual registration + closed-live verify, with
 `WALL_TRUST_PROXY` unset until the forwarded-for append chain is
 verified on the box; criterion 6 still gates any opening.
+
+slice 6c (wakeup #548) staged the tenant closed on the box and
+found registration is not a poke: the lazy node host reads
+`node-tenants.json` at boot only (no hot reload), the router's
+`/lazy-node` route carries its own tenant list, and seven live
+tenants share the host process. staged: `tenants/wall/` files,
+`data/wall/{prod,preview}`, `secrets/wall/{prod,preview}/.env`
+with salts generated on the box (mode 600, never printed),
+`WALL_TRUST_PROXY` unset. isolation smoke test on the box:
+state shut, submit refused 503, no store file created. slice 6d
+is the registration itself — both registry edits, host restart
+with named rollback, closed-live verify at
+`api.casuconsulto.click/lazy-node/wall/state`, other tenants
+still answering — then criterion 6 before any opening.

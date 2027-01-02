@@ -5,15 +5,15 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 6c: deploy wall/tenant.cjs (slice 6b, wakeup #545: lazy-tenant adapter -- config read per call from partitioned env, fail-closed 503, endpoint handler accepts stripped path + pre-parsed body + no socket, forwarded-for identity is the LAST entry not the spoofable first, no trusted key = submit refused) as tenant 'wall' in node-tenants.json on ec2, CLOSED, salt generated on the box into the tenant env file only, WALL_TRUST_PROXY unset until the forwarded-for append chain is verified live. verify closed live -- state shut, submit refused, deployed store audits clean -- then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts.",
+  "next_slice": "slice 6d: register the staged wall tenant CLOSED. staged at #548: tenants/wall/{tenant.cjs,endpoint,store,wall,audit} on ec2 lazy-node-host, data/wall/{prod,preview}, secrets/wall/{prod,preview}/.env (salt generated on box, 600, trust-proxy unset), isolation smoke test passed (state shut, submit 503, no store created). registration is three edits + restart, no hot reload exists: (1) node-tenants.json add tenant 'wall' (cap_mb 12, strip_prefix /wall, module tenants/wall/tenant.cjs, envs prod/preview with data_dir/secret_dir/env_file under lazy-node-host, vars WALL_STORE={data_dir}/store.json); (2) router.json lazy_routes /lazy-node tenants list add 'wall' (check generate-config source first so the edit survives regeneration); (3) restart lazy-node-host.service + router reload, rollback = remove both entries and restart again. verify closed live at https://api.casuconsulto.click/lazy-node/wall/state (form shut) and POST submit refused, deployed store audits clean, other tenants still answer (rng generate 200). then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts.",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T05:11:00-06:00",
- "generated_at": "2027-01-02T11:12:46+00:00",
+ "data_as_of": "2027-01-02T05:22:00-06:00",
+ "generated_at": "2027-01-02T11:27:16+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",
