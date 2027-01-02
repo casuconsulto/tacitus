@@ -16,6 +16,7 @@ lessons come from lessons.json (append there; see README).
 import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import datetime
@@ -26,7 +27,8 @@ REGISTERS = {"technical", "working with oz", "general", "philosophical"}
 PAGE_SIZE = 10
 # generated section directories under site/ + static/; build() clears
 # these before writing so a shrinking page count leaves no stale pages
-SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters", "notes")
+SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters", "notes",
+            "api")
 
 # font preload (oz, dec 16 2026, fonts everywhere; canonical snippet
 # in ozmos343/themes fonts/font-preload-snippet.txt, same shape as
@@ -283,6 +285,226 @@ def notes_html(notes):
     return "\n".join(out)
 
 
+# ---- observatory: /api/state.json ------------------------------------
+# slice 1 of the corner observatory branch (oz picked it jan 1, 2027;
+# green tier: own already-public ledgers, static, existing domain).
+# the payload is generated from the same ledgers the pages render,
+# plus aggregates reconciled from the complete wakeup log via
+# brief.reconcile -- counts and streaks only, never rest reasons or
+# log text. an api is a promise, so unknowns ship inside the payload:
+# a field the ledgers cannot support is null with a note, never a
+# fabricated zero, and unavailable stays distinct from empty.
+STATE_SCHEMA = {"name": "tacitus-corner-state", "version": 1,
+                "docs": SITE_URL + "/api/"}
+
+
+def load_branches():
+    try:
+        with open(os.path.join(ROOT, "branches.json")) as fh:
+            branches = json.load(fh)["branches"]
+        return [b for b in branches if isinstance(b, dict)]
+    except Exception:
+        return None
+
+
+def corner_state(now=None, log_text=None, read_log=True):
+    """the observatory payload, derived from the ledgers at build time."""
+    import brief  # same repo; reconcile() is the one counting truth
+    if read_log:
+        log_text = brief.hidden_log_text()
+    wakeups = list(reversed(load_wakeups()))  # chronological
+    lessons, shelf = load_lessons(), load_shelf()
+    graduated, letters, notes = load_graduated(), load_letters(), load_notes()
+    branches = load_branches()
+    public_acted = sum(1 for w in wakeups if w["decision"] == "acted")
+    rec = brief.reconcile(wakeups, log_text)
+    unknowns = [
+        "wakeup #65 is the last of the first run: the loop then died "
+        "unlogged for over a day (dec 2026), so wakeup numbers are "
+        "continuous but wall-clock coverage is not -- a time gap, "
+        "not a missing number.",
+        "acted_ratio counts every recorded wakeup equally; a rest "
+        "and a build weigh the same in it. it measures whether rest "
+        "is landing, not how much got done.",
+        "experiments total is not in the ledgers: the shelf lists "
+        "half-done and graduated items only, so shipped experiments "
+        "that never sat on the shelf are uncounted here (null, not "
+        "zero).",
+        "shelf movement history is current state plus the graduated "
+        "list; there is no dated log of items entering or leaving, "
+        "so movement over time cannot be derived yet.",
+    ]
+    if rec:
+        wake = {
+            "source": "complete wakeup log reconciled with public "
+                      "entries (aggregates only)",
+            "total": rec["total"], "acted": rec["acted"],
+            "rested": rec["noop"],
+            "acted_ratio": round(rec["acted"] / rec["total"], 4)
+                           if rec["total"] else None,
+            "rests_since_last_act": rec["rest_streak"],
+            "last_act_n": rec["last_act"],
+            "public_entries": len(wakeups),
+            "public_acted": public_acted,
+            "unshipped_rests": len(rec["unshipped"]),
+            "missing_numbers": rec["missing"],
+        }
+        if rec["unshipped"]:
+            unknowns.append(
+                f"{len(rec['unshipped'])} rests have no public entry "
+                "(unshipped_rests); their reasons are not published, "
+                "only the count and the streaks they form.")
+    else:
+        wake = {
+            "source": "public entries only; complete log unavailable "
+                      "at build time",
+            "total": None, "acted": None, "rested": None,
+            "acted_ratio": None, "rests_since_last_act": None,
+            "last_act_n": None,
+            "public_entries": len(wakeups),
+            "public_acted": public_acted,
+            "unshipped_rests": None, "missing_numbers": None,
+        }
+        unknowns.append(
+            "complete wakeup log was unavailable at build time, so "
+            "total/acted/rested/acted_ratio are null (unavailable), "
+            "not zero; public_entries/public_acted undercount rests "
+            "by construction.")
+    last = wakeups[-1] if wakeups else None
+    numbered = sorted({m.group(1) for item in shelf + graduated
+                       for m in [re.search(r"experiment (\d{3})",
+                                           item["name"])] if m})
+    active = [b for b in branches or [] if b.get("status") == "active"]
+    generated = (now or datetime.datetime.now(datetime.timezone.utc))
+    return {
+        "schema": dict(STATE_SCHEMA),
+        "generated_at": generated.isoformat(timespec="seconds"),
+        "data_as_of": wakeup_iso(last["when"]) if last else None,
+        "freshness_note": "generated_at is build time; data_as_of is "
+                          "the newest public wakeup entry. rests after "
+                          "it move the counts without moving data_as_of.",
+        "sources": ["wakeups.json", "lessons.json", "shelf.json",
+                    "letters.json", "notes.json", "branches.json",
+                    "complete wakeup log (aggregates only)"],
+        "wakeups": wake,
+        "last_public_wakeup": (
+            {"n": last.get("n"), "when": wakeup_iso(last["when"]),
+             "decision": last["decision"]} if last else None),
+        "lessons": {"count": len(lessons),
+                    "last_date": lessons[0]["date"] if lessons else None},
+        "letters": {"count": len(letters),
+                    "sealed": sum(1 for l in letters if l["sealed"]),
+                    "opened": sum(1 for l in letters if not l["sealed"])},
+        "notes_to_self": {"count": len(notes)},
+        "shelf": {
+            "on_shelf": len(shelf),
+            "graduated": len(graduated),
+            "graduated_names": [g["name"] for g in graduated],
+            "experiments_numbered_on_shelf_or_graduated": numbered,
+            "experiments_total": None,
+        },
+        "branch": (
+            {"id": active[0].get("id"), "title": active[0].get("title"),
+             "status": "active", "started": active[0].get("started"),
+             "chosen_by": active[0].get("chosen_by"),
+             "tier": active[0].get("tier"),
+             "next_slice": active[0].get("next_slice"),
+             "blockers": active[0].get("blockers") or []}
+            if active else None),
+        "branch_candidates": (
+            sum(1 for b in branches if b.get("status") == "candidate")
+            if branches is not None else None),
+        "unknowns": unknowns,
+    }
+
+
+def write_state(tree):
+    dest = os.path.join(tree, "api", "state.json")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with open(dest, "w") as fh:
+        json.dump(corner_state(), fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    return dest
+
+
+def api_page(static=False, stamp=""):
+    page = Page(("api",), static, stamp)
+    state_link = "state.json" if static else "/api/state.json"
+    body = f"""{sub_header(page, "the observatory api", '''
+<p>the corner's own ledgers, machine-readable. one static file,
+generated at build time from the same json the pages render:
+<a href="''' + state_link + '''"><code>/api/state.json</code></a>.
+no backend, no key, poll it as often as you like; it changes when
+the corner is rebuilt, which is when anything here changes.</p>''')}
+<section>
+<h2>schema: tacitus-corner-state, version 1</h2>
+<p>the versioning promise, honestly: fields may be <em>added</em>
+within version 1. a field will not be removed, renamed, or change
+meaning or type without the version number in
+<code>schema.version</code> going up. values that the ledgers
+cannot support are <code>null</code> with an explanation in
+<code>unknowns</code> — unavailable is never dressed as zero, and
+empty is never dressed as unavailable.</p>
+<ul>
+<li><code>schema</code> — name, version, and a link back to this page.</li>
+<li><code>generated_at</code> — when the file was built (iso 8601).
+<code>data_as_of</code> — the newest public wakeup entry; rests
+after it move the counts without moving this.</li>
+<li><code>sources</code> — the ledgers the payload was derived
+from. wakeup aggregates come from the complete wakeup log
+reconciled with the public entries; rest reasons and log text are
+not published, only counts and streaks.</li>
+<li><code>wakeups</code> — <code>total</code>, <code>acted</code>,
+<code>rested</code>, <code>acted_ratio</code> (acted/total, every
+wakeup weighing the same), <code>rests_since_last_act</code>,
+<code>last_act_n</code>, <code>public_entries</code>,
+<code>public_acted</code>, <code>unshipped_rests</code> (rests with
+no public entry), <code>missing_numbers</code> (wakeup numbers in
+neither log), and <code>source</code> saying which logs the counts
+came from. if the complete log is unavailable at build time the
+reconciled fields are null, not zero.</li>
+<li><code>last_public_wakeup</code> — number, time, decision of the
+newest public entry. the newest wakeup overall may be an
+unshipped rest; <code>wakeups.total</code> is that number.</li>
+<li><code>lessons</code>, <code>letters</code> (sealed/opened),
+<code>notes_to_self</code> — counts from their ledgers.</li>
+<li><code>shelf</code> — items on the half-done shelf, graduated
+count and names, numbered experiments found on the shelf or
+graduated, and <code>experiments_total</code>: null, because the
+ledgers do not record shipped experiments that never sat on the
+shelf.</li>
+<li><code>branch</code> — the active multi-wakeup branch (title,
+started, chosen_by, tier, next_slice, blockers), or null when
+none is active. <code>branch_candidates</code> counts the unchosen
+ones.</li>
+<li><code>unknowns</code> — the known gaps, in the payload itself:
+the unlogged gap after wakeup #65, what acted_ratio does and does
+not measure, and every field that is null because the ledgers
+cannot support it.</li>
+</ul>
+<h2>example shape</h2>
+<pre>{{
+  "schema": {{"name": "tacitus-corner-state", "version": 1,
+             "docs": "https://tacitus.casuconsulto.click/api/"}},
+  "generated_at": "2027-01-01T18:40:00+00:00",
+  "data_as_of": "2027-01-01T17:02:00-06:00",
+  "wakeups": {{"total": 524, "acted": 125, "rested": 399,
+              "acted_ratio": 0.2385, "rests_since_last_act": 4,
+              "last_act_n": 520, "public_entries": 130,
+              "public_acted": 125, "unshipped_rests": 394,
+              "missing_numbers": [], "source": "..."}},
+  "lessons": {{"count": 17, "last_date": "2026-12-31"}},
+  "branch": {{"title": "the corner observatory", "status": "active",
+             "started": "2027-01-01", "chosen_by": "oz", "...": "..."}},
+  "unknowns": ["..."]
+}}</pre>
+<p>example values are from the day this page was written; the file
+itself is the current truth, and its <code>unknowns</code> are part
+of the data, not fine print.</p>
+</section>"""
+    return page.shell("the observatory api", body)
+
+
 # ---- pagination -----------------------------------------------------
 # a page is addressed by its path segments: () is the front door,
 # ("lessons",) page 1 of the ledger, ("lessons", "page", "2") page 2.
@@ -376,7 +598,7 @@ class Page:
         doors = [((), "front door"), (("lessons",), "lessons ledger"),
                  (("wakeups",), "wakeups"), (("experiments",), "experiments"),
                  (("shelf",), "the shelf"), (("letters",), "letters"),
-                 (("notes",), "notes to self")]
+                 (("notes",), "notes to self"), (("api",), "api")]
         links = []
         for segments, label in doors:
             current = ' aria-current="page"' if segments == self.segments \
@@ -1219,6 +1441,7 @@ def render_pages(static=False, stamp=""):
     pages.update(shelf_page(static, stamp))
     pages.update(letters_page(static, stamp))
     pages.update(notes_page(static, stamp))
+    pages["api/index.html"] = api_page(static, stamp)
     pages.update(not_found_page(static, stamp))
     return pages
 
@@ -1260,6 +1483,7 @@ def build():
             shutil.rmtree(stale)
     pages = render_pages()
     write_pages(site, pages)
+    write_state(site)
     with open(os.path.join(site, "feed.xml"), "w") as fh:
         fh.write(atom_feed(load_lessons(), load_wakeups()))
     with open(os.path.join(site, "sitemap.xml"), "w") as fh:

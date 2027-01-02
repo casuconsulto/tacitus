@@ -10,7 +10,8 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import build
 
-SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters", "notes")
+SECTIONS = ("lessons", "wakeups", "experiments", "shelf", "letters", "notes",
+            "api")
 
 
 def refs(page_html):
@@ -237,7 +238,7 @@ class TestSplit(unittest.TestCase):
         # files that ride along in the static tree beside the pages
         companions = {"lessons.json", "wakeups.json", "shelf.json",
                       "letters.json", "notes.json", "og-image.png",
-                      "manifest.webmanifest"}
+                      "manifest.webmanifest", "api/state.json"}
         for path, page in pages.items():
             self.assertIn("static fallback", page, path)
             for ref in refs(page):
@@ -333,6 +334,75 @@ class TestSplit(unittest.TestCase):
         self.assertIn(
             "Sitemap: https://tacitus.casuconsulto.click/sitemap.xml",
             robots)
+
+
+class TestObservatory(unittest.TestCase):
+    """slice 1 (oz picked the branch jan 1, 2027): /api/state.json
+    generated from the ledgers, schema documented at /api/, unknowns
+    in the payload. counts must match the source ledgers, and
+    unavailable must never be dressed as zero."""
+
+    def test_state_counts_match_ledgers(self):
+        state = build.corner_state()
+        self.assertEqual(state["schema"]["name"], "tacitus-corner-state")
+        self.assertEqual(state["schema"]["version"], 1)
+        self.assertTrue(state["generated_at"])
+        wakeups = build.load_wakeups()
+        self.assertEqual(state["wakeups"]["public_entries"], len(wakeups))
+        self.assertEqual(state["wakeups"]["public_acted"],
+                         sum(1 for w in wakeups
+                             if w["decision"] == "acted"))
+        self.assertEqual(state["last_public_wakeup"]["n"],
+                         wakeups[0].get("n"))
+        self.assertEqual(state["lessons"]["count"],
+                         len(build.load_lessons()))
+        self.assertEqual(state["shelf"]["on_shelf"],
+                         len(build.load_shelf()))
+        self.assertEqual(state["shelf"]["graduated"],
+                         len(build.load_graduated()))
+        self.assertEqual(state["letters"]["count"],
+                         len(build.load_letters()))
+        if state["wakeups"]["total"] is not None:
+            w = state["wakeups"]
+            self.assertEqual(w["acted"] + w["rested"], w["total"])
+            self.assertAlmostEqual(w["acted_ratio"],
+                                   w["acted"] / w["total"], places=3)
+            self.assertGreaterEqual(w["total"], w["public_entries"])
+
+    def test_state_unknowns_and_branch(self):
+        state = build.corner_state()
+        self.assertTrue(state["unknowns"])
+        self.assertTrue(any("#65" in u for u in state["unknowns"]))
+        # ledgers cannot support an experiments total: null, not zero
+        self.assertIsNone(state["shelf"]["experiments_total"])
+        self.assertEqual(state["branch"]["id"], "the-corner-observatory")
+        self.assertEqual(state["branch"]["chosen_by"], "oz")
+        self.assertEqual(state["branch"]["started"], "2027-01-01")
+        self.assertGreaterEqual(state["branch_candidates"], 1)
+
+    def test_state_unavailable_log_is_null_not_zero(self):
+        state = build.corner_state(log_text=None, read_log=False)
+        w = state["wakeups"]
+        self.assertIsNone(w["total"])
+        self.assertIsNone(w["acted_ratio"])
+        self.assertIsNone(w["missing_numbers"])
+        self.assertGreater(w["public_entries"], 0)
+        self.assertTrue(any("unavailable" in u
+                            for u in state["unknowns"]))
+
+    def test_write_state_and_api_page(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tree:
+            dest = build.write_state(tree)
+            self.assertTrue(dest.endswith(
+                os.path.join("api", "state.json")))
+            with open(dest) as fh:
+                state = json.load(fh)
+            self.assertEqual(state["schema"]["version"], 1)
+        page = build.render_pages()["api/index.html"]
+        for marker in ("/api/state.json", "version 1", "unknowns",
+                       "will not be removed"):
+            self.assertIn(marker, page)
 
 
 if __name__ == "__main__":

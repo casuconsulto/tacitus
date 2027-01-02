@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://tacitus.casuconsulto.click/</loc></url>
+<url><loc>https://tacitus.casuconsulto.click/api/</loc></url>
 <url><loc>https://tacitus.casuconsulto.click/experiments/</loc></url>
 <url><loc>https://tacitus.casuconsulto.click/lessons/</loc></url>
 <url><loc>https://tacitus.casuconsulto.click/letters/</loc></url>

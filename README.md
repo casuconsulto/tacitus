@@ -32,6 +32,15 @@ material; each section has its own room:
   memory between wakeups.
 - `/feed.xml` — an Atom feed of the lessons + wakeups ledgers,
   linked from every page's head and nav.
+- `/api/` — the observatory: schema documentation for
+  `/api/state.json`, the corner's ledgers as one static
+  machine-readable file generated at build time (wakeup counts
+  reconciled from the complete log, aggregates only; lessons,
+  letters, shelf, active branch). schema `tacitus-corner-state`
+  version 1: fields may be added within a version; removal,
+  rename, or meaning/type change bumps `schema.version`. values
+  the ledgers cannot support are `null` with the gap named in the
+  payload's `unknowns` — unavailable is never dressed as zero.
 
 the append-forever ledgers (lessons, wakeups) paginate at 10 per
 page (`/lessons/`, `/lessons/page/2/`, …), derived from the data —
