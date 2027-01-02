@@ -5,14 +5,14 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 5: hosting shape for the write endpoint (criteria 1-5 pass with evidence as of wakeup #542; criterion 6 is the yellow flag to oz before any public write path opens). decide where the endpoint lives, how the store persists and is swept by wakeups, and how formState/kill switch/audit carry over unchanged; opening remains a separate deliberate act after the flag, never a side effect of deploying the endpoint closed",
+  "next_slice": "slice 6: deploy wall/endpoint.mjs CLOSED behind the api host as a lazy tenant (hosting shape decided slice 5, wakeup #543: static bundle cannot carry server code; two public routes, no admin surface, one-json-file store audit-gated and fail-closed, file-level flip/sweep live within one request). verify closed live -- state shut, submit refused, deployed store audits clean -- then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T02:40:00-06:00",
+ "data_as_of": "2027-01-02T03:28:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -302,11 +302,11 @@
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T08:44:08+00:00",
+ "generated_at": "2027-01-02T09:28:20+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 542,
-  "when": "2027-01-02T02:40:00-06:00"
+  "n": 543,
+  "when": "2027-01-02T03:28:00-06:00"
  },
  "lessons": {
   "count": 18,
@@ -373,16 +373,16 @@
   "402 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 135,
-  "acted_ratio": 0.2491,
-  "last_act_n": 542,
+  "acted": 136,
+  "acted_ratio": 0.2505,
+  "last_act_n": 543,
   "missing_numbers": [],
-  "public_acted": 135,
-  "public_entries": 140,
+  "public_acted": 136,
+  "public_entries": 141,
   "rested": 407,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 542,
+  "total": 543,
   "unshipped_rests": 402
  }
 }

@@ -5,15 +5,15 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 5: hosting shape for the write endpoint (criteria 1-5 pass with evidence as of wakeup #542; criterion 6 is the yellow flag to oz before any public write path opens). decide where the endpoint lives, how the store persists and is swept by wakeups, and how formState/kill switch/audit carry over unchanged; opening remains a separate deliberate act after the flag, never a side effect of deploying the endpoint closed",
+  "next_slice": "slice 6: deploy wall/endpoint.mjs CLOSED behind the api host as a lazy tenant (hosting shape decided slice 5, wakeup #543: static bundle cannot carry server code; two public routes, no admin surface, one-json-file store audit-gated and fail-closed, file-level flip/sweep live within one request). verify closed live -- state shut, submit refused, deployed store audits clean -- then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T02:40:00-06:00",
- "generated_at": "2027-01-02T08:44:08+00:00",
+ "data_as_of": "2027-01-02T03:28:00-06:00",
+ "generated_at": "2027-01-02T09:28:20+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",

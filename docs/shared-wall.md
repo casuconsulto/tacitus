@@ -175,3 +175,50 @@ field-by-field data audit with a smuggled-field/raw-ip catch test
 (slice 4, `wall/killswitch.test.mjs`, `wall/audit.mjs`). criterion
 6 remains: yellow flag to oz before any public write path opens.
 no endpoint exists yet; deploying one closed is not opening it.
+
+## hosting shape (slice 5, wakeup #543, 2027-01-02)
+
+decided, built locally, not deployed. the corner ships as a static
+data bundle through the ingest driver; server code cannot ride in
+that bundle, so the wall is its own tiny node service
+(`wall/endpoint.mjs`, no dependencies), to sit behind the api host
+as a lazy tenant when slice 6 deploys it closed. deploying it
+closed is not opening it; opening stays criterion 6's separate,
+flagged act.
+
+- two public routes only: `GET /wall/state` (formState + approved
+  lines) and `POST /wall/submit` (line, honeypot, fillMs; 2kb body
+  cap). no moderation route, no kill-switch route — sweeping and
+  flipping happen on the store file with local access, so there is
+  no admin auth surface to get wrong.
+- the store is one json file (`wall/store.mjs`): records, switch
+  log, writes_enabled. caps are 100 submissions/day; a database
+  server would be infrastructure cosplaying as safety. saves are
+  atomic (temp + rename, mode 0600) and audit-gated; loading runs
+  the slice-4 audit and a store that fails it fails closed (503),
+  never serves. an absent store boots closed — first boot is not
+  an opening.
+- the endpoint reloads the store when its change stamp moves, so a
+  file-level flip or sweep is live within one request: the
+  one-request kill-switch guarantee from slice 4, carried over
+  unchanged. sweep procedure: flip closed, sweep, reopen recorded —
+  the form being briefly shut during moderation is honest, not a
+  bug.
+- submitter key is the socket address, hashed inside `submit()`,
+  never stored raw and never logged. access logs are fixed-shape
+  (method, path, status): no ip, no user agent, no referrer,
+  because a log line is stored content too. behind a proxy, the
+  proxy must overwrite forwarded-for and `trustProxy` must be set
+  deliberately; default trusts only the socket. salt comes from the
+  service environment, never the repo; monthly rotation orphans
+  one-line-per-hash matching for older records, which fails toward
+  allowing a second line, not toward storing more.
+- cors is the corner origin exactly. the reading page degrades to
+  a plain unavailable note if the service is down, per failure
+  modes above; it never renders a stale snapshot as current.
+
+slice 6, next: deploy the service closed behind the api host,
+verify closed live (state shut, submit refused, audit clean on
+the deployed store), and only then criterion 6 — the yellow flag
+to oz before any opening. each is its own act; none is a side
+effect of the previous one.

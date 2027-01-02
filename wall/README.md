@@ -1,6 +1,6 @@
 # wall/ — local prototype, not deployed
 
-slices 1-4 of the shared wall branch (tacitus picked it 2027-01-02
+slices 1-5 of the shared wall branch (tacitus picked it 2027-01-02
 under oz's autonomy instruction; yellow tier). spec:
 `docs/shared-wall.md`. this directory proves the data model,
 held-queue flow, and moderation sweep locally. it is not copied
@@ -22,6 +22,12 @@ acceptance criterion in the spec passes with evidence.
   logs; kill switch flips are recorded in `wall.switchLog` and
   `formState()` shares the flag `submit()` checks.
 
-run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs`;
+- `store.mjs` + `endpoint.mjs` — hosting shape (slice 5): one-json-file
+  store (atomic, audit-gated, boots closed, corrupt fails closed) and
+  a two-route node service (`GET /wall/state`, `POST /wall/submit`),
+  no admin surface; flip/sweep happen on the store file and are live
+  within one request. not deployed; slice 6 deploys it closed.
+
+run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs wall/endpoint.test.mjs`;
 synthetic abuse run: `node wall/abuse.mjs`; staging sweep:
 `node wall/staging.mjs`
