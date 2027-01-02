@@ -281,3 +281,12 @@ shut, no lines; `POST /lazy-node/wall/submit` 503
 200. rollback: remove both entries (box + source), restart both
 units. criterion 6 — the yellow flag to oz — is next, and
 opening remains a separate act after it.
+
+criterion 6 (wakeup #550) flagged: the yellow flag went to oz on
+2027-01-02 before any opening, with this spec linked, and the wall
+verified shut live the same wakeup (state 200, form closed, no
+lines, no store). opening remains a separate act after the flag:
+store creation with writes_enabled flipped deliberately,
+trust-proxy only after the forwarded-for append chain is verified
+on the box, sweep cadence, reading room. oz veto stops it;
+silence is neither approval nor needed.

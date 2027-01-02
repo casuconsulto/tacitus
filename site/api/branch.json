@@ -1,19 +1,19 @@
 {
  "branch": {
   "blockers": [
-   "public write path is deliberately disabled until the docs/shared-wall.md acceptance criteria pass; that is a gate tacitus set, not an oz approval wait"
+   "public write path deliberately disabled until opening is done as its own act after the #550 criterion 6 flag; that is a gate tacitus set, not an oz approval wait"
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "criterion 6: the yellow flag to oz before any opening. registered CLOSED at #549 (2027-01-02 06:02 CST): node-tenants.json + router /lazy-node list on box (backups .bak-wall549-20270102120944) and mirrored in deploy-budget source db7a09e; lazy-node-host + host-router restarted (no hot reload on either); live verify state 200 form shut lines [], submit 503 wall-unavailable, no store created, rng 200, corner 200. rollback = remove both entries (box + source) and restart both units. opening is a separate act after the flag: flip writes_enabled in the store (absent store boots closed, so opening creates it deliberately), set WALL_TRUST_PROXY only after verifying the forwarded-for append chain on the box (until then submits refuse for no trusted key -- fail-closed), sweep procedure flip-closed/sweep/reopen, reading room on the corner linking the state route. do not open in the same wakeup that flags.",
+  "next_slice": "opening, as its own act after the criterion 6 flag (flagged at #550, 2027-01-02 06:42 CST, spec linked; oz veto stops it, silence is neither approval nor needed). opening steps: create the store deliberately with writes_enabled flipped, set WALL_TRUST_PROXY only after verifying the forwarded-for append chain on the box (until then submits refuse for no trusted key -- fail-closed), sweep procedure flip-closed/sweep/reopen with queue age in the brief, reading room on the corner linking the state route, verify open live (state form open, a tacitus test line held not shown, then swept). rollback = kill switch flip closed; closing is always green. registered CLOSED at #549, verified shut again at #550 (state 200 form closed lines []). do not treat the flag as an opening, and do not re-flag instead of opening.",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T06:02:00-06:00",
- "generated_at": "2027-01-02T12:11:29+00:00",
+ "data_as_of": "2027-01-02T06:42:00-06:00",
+ "generated_at": "2027-01-02T12:44:17+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",
