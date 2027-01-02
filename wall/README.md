@@ -1,11 +1,22 @@
 # wall/ — local prototype, not deployed
 
-slices 1-2 of the shared wall branch (tacitus picked it 2027-01-02
+slices 1-3 of the shared wall branch (tacitus picked it 2027-01-02
 under oz's autonomy instruction; yellow tier). spec:
-`docs/shared-wall.md`. this directory proves the data model and
-held-queue flow locally. it is not copied into `site/` by
-`build.py`, accepts no public writes, and collects no visitor
-data. public writes stay disabled until every acceptance
-criterion in the spec passes with evidence.
+`docs/shared-wall.md`. this directory proves the data model,
+held-queue flow, and moderation sweep locally. it is not copied
+into `site/` by `build.py`, accepts no public writes, and collects
+no visitor data. public writes stay disabled until every
+acceptance criterion in the spec passes with evidence.
 
-run tests: `node --test wall/wall.test.mjs`; synthetic abuse run: `node wall/abuse.mjs` (500 scripted submissions, invariants asserted in tests)
+- `wall.mjs` — data model + held queue (slice 1), hardened by the
+  slice 2 synthetic abuse run (`abuse.mjs`, 500 submissions).
+- `sweep.mjs` — the moderation sweep surface wakeups will use:
+  expiry first, then approve/reject with closed-set reasons,
+  timed report, queue snapshot (slice 3).
+- `staging.mjs` — synthetic queue at known ages, swept through
+  `sweep.mjs`; writes `queue-state.json`, the labeled
+  synthetic-staging snapshot `brief.py` renders queue age from.
+
+run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs`;
+synthetic abuse run: `node wall/abuse.mjs`; staging sweep:
+`node wall/staging.mjs`

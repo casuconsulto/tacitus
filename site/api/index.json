@@ -1,5 +1,5 @@
 {
- "data_as_of": "2027-01-02T01:27:00-06:00",
+ "data_as_of": "2027-01-02T01:38:00-06:00",
  "endpoints": [
   {
    "path": "/api/index.json",
@@ -32,7 +32,7 @@
    "what": "shelf and graduated experiments with touch history (mentions, not edits -- see method)"
   }
  ],
- "generated_at": "2027-01-02T07:30:13+00:00",
+ "generated_at": "2027-01-02T07:43:51+00:00",
  "polling": {
   "auth": "none",
   "cadence_hint": "minutes to hours is plenty; the wakeup loop itself runs at 10-60 minute offsets",

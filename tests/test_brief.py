@@ -188,3 +188,27 @@ class TestDoorLine(unittest.TestCase):
             return (200, '<x data-since="2026-12-16T23:27:00-06:00">')
         self.assertIn("200 and current", brief.door_line(self.W, fetch=flaky))
         self.assertEqual(len(calls), 2)
+
+class TestWallQueueLine(unittest.TestCase):
+    # slice 3: queue age is generated state; missing != empty,
+    # and a synthetic snapshot labels itself and ages honestly.
+    def snap(self, tmp, obj):
+        p = os.path.join(tmp, "queue-state.json")
+        with open(p, "w") as f:
+            import json as _j; _j.dump(obj, f)
+        return p
+    def test_age_and_over_target(self):
+        import tempfile
+        now = 1_800_000_000_000
+        with tempfile.TemporaryDirectory() as tmp:
+            p = self.snap(tmp, {"kind": "synthetic-staging", "held": 3,
+                "oldest_submitted_at": now - 50 * 3600000,
+                "generated_at": now - 3600000, "writes_enabled": False})
+            line = brief.wall_queue_line(p, now_ms=now)
+            self.assertIn("3 held, oldest 50.0h", line)
+            self.assertIn("OVER the 48h", line)
+            self.assertIn("writes disabled", line)
+            self.assertIn("snapshot 1.0h old", line)
+    def test_missing_is_not_empty(self):
+        line = brief.wall_queue_line("/nonexistent/queue-state.json", now_ms=0)
+        self.assertIn("no staging snapshot", line)

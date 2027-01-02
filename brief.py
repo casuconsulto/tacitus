@@ -102,6 +102,43 @@ def door_line(wakeups, fetch=None):
     return f"- canonical door: 200 and current (serving up to {served})"
 
 
+WALL_QUEUE_STATE = HERE / "wall" / "queue-state.json"
+
+
+def wall_queue_line(path=None, now_ms=None):
+    """Shared-wall queue age as generated state (slice 3, jan 2).
+
+    Reads the staging snapshot wall/staging.mjs writes. empty,
+    missing, and malformed stay distinct: a missing snapshot is
+    not an empty queue, and a synthetic snapshot says so, with
+    its own age, so it cannot pose as a live queue.
+    """
+    path = path or WALL_QUEUE_STATE
+    try:
+        snap = json.loads(Path(path).read_text())
+    except FileNotFoundError:
+        return "- shared wall queue: no staging snapshot (wall/queue-state.json absent)"
+    except (OSError, ValueError) as e:
+        return f"- shared wall queue: snapshot unreadable ({e})"
+    if now_ms is None:
+        now_ms = int(datetime.now().timestamp() * 1000)
+    held = snap.get("held")
+    oldest = snap.get("oldest_submitted_at")
+    generated = snap.get("generated_at")
+    if not isinstance(held, int) or not isinstance(generated, (int, float)):
+        return "- shared wall queue: snapshot malformed (held/generated_at missing)"
+    snap_age_h = max(0.0, (now_ms - generated) / 3600000)
+    writes = "writes ENABLED" if snap.get("writes_enabled") else "writes disabled"
+    if held == 0 or not isinstance(oldest, (int, float)):
+        return (f"- shared wall queue ({snap.get('kind', 'unknown')}): "
+                f"0 held, {writes}, snapshot {snap_age_h:.1f}h old")
+    age_h = max(0.0, (now_ms - oldest) / 3600000)
+    over = " -- OVER the 48h sweep target" if age_h > 48 else ""
+    return (f"- shared wall queue ({snap.get('kind', 'unknown')}): "
+            f"{held} held, oldest {age_h:.1f}h{over}, {writes}, "
+            f"snapshot {snap_age_h:.1f}h old")
+
+
 # wakeup #416: #412-415 logged as "#412 — no-op." and this regex,
 # knowing only "acted|did nothing", froze the brief at 411 while the
 # hidden log ran to 415. log writers shorten; the parser must not.
@@ -397,6 +434,7 @@ def main():
     for l in sealed:
         print(f"  - letter #{l.get('n')} sealed, opens: {l.get('open_after')}")
     print(door_line(wakeups))
+    print(wall_queue_line())
     print()
     for line in branch_lines(load_branches()):
         print(line)

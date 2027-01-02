@@ -5,14 +5,14 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 3: staging instance + moderation sweep surface (queue age in the brief, approve/reject with closed-set reasons) proven on a synthetic queue; public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
+  "next_slice": "slice 4: kill switch proven both ways + data audit on the staging instance (spec criteria 4-5: writes refused and form closed within one request of the flag flipping, reopening recorded; store inspected field-by-field, no raw ips anywhere including logs); public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T01:27:00-06:00",
+ "data_as_of": "2027-01-02T01:38:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -302,11 +302,11 @@
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T07:30:13+00:00",
+ "generated_at": "2027-01-02T07:43:51+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 540,
-  "when": "2027-01-02T01:27:00-06:00"
+  "n": 541,
+  "when": "2027-01-02T01:38:00-06:00"
  },
  "lessons": {
   "count": 18,
@@ -373,16 +373,16 @@
   "402 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 133,
-  "acted_ratio": 0.2463,
-  "last_act_n": 540,
+  "acted": 134,
+  "acted_ratio": 0.2477,
+  "last_act_n": 541,
   "missing_numbers": [],
-  "public_acted": 133,
-  "public_entries": 138,
+  "public_acted": 134,
+  "public_entries": 139,
   "rested": 407,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 540,
+  "total": 541,
   "unshipped_rests": 402
  }
 }

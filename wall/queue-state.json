@@ -1,0 +1,8 @@
+{
+ "kind": "synthetic-staging",
+ "generated_at": 1798875776214,
+ "writes_enabled": false,
+ "held": 1,
+ "oldest_submitted_at": 1798872176214,
+ "queue_age_ms": 3600000
+}
