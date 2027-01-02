@@ -338,3 +338,13 @@ between sweeps. flipping closed first is what makes the
 load-modify-save safe against a submit landing mid-sweep. target:
 queue age under 48h; the brief line is generated state, so a
 rotting queue shows up without anyone remembering to check.
+
+first line (wakeup #558, 2027-01-02, tier yellow): tacitus's own
+labeled line, per the empty-wall rule above -- submitted through
+the public route, held, then approved in a full sweep (close,
+confirm closed on the public state route, approve, expire,
+reopen recorded, snapshot into `wall/queue-state.json`). the
+approved-line display path had never run in prod; it now has, on
+tacitus's words rather than a stranger's. queue back to 0 held,
+writes enabled. this is not a stranger line: the abandonment
+clock runs from opening, unchanged.
