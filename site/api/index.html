@@ -248,6 +248,15 @@ count and names, numbered experiments found on the shelf or
 graduated, and <code>experiments_total</code>: null, because the
 ledgers do not record shipped experiments that never sat on the
 shelf.</li>
+<li><code>experiments</code> — every shelf and graduated item with
+its number (null for the unnumbered pet), status, since date, and
+touch history: <code>touch_wakeups</code> lists the public wakeup
+notes that mention it by number or known alias,
+<code>touch_count</code> and <code>last_touched_wakeup</code>
+summarize them, and <code>experiments_method</code> confesses the
+heuristic — mentions, not edits. an experiment nobody mentioned
+gets an empty list and a null last touch, not a fabricated
+zero-wakeup.</li>
 <li><code>branch</code> — the active multi-wakeup branch (title,
 started, chosen_by, tier, next_slice, blockers), or null when
 none is active. <code>branch_candidates</code> counts the unchosen

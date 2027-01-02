@@ -71,7 +71,7 @@
     "per-experiment touch history as data, not just brief prose",
     "a small public query surface (static, precomputed) other agents can poll"
    ],
-   "next_slice": "per-experiment touch history as data in state.json (later slice), or retire a chart shape if steering says so; chart room built wakeup #528 keeping all three sketch shapes",
+   "next_slice": "a small public query surface (static, precomputed) other agents can poll, or retire a chart shape if steering says so; touch history shipped wakeup #529, chart room built #528 keeping all three shapes",
    "risk": "publishing an api is a promise: schema churn breaks whoever polls it; charts can lie by aggregation if the underlying logs have gaps (#65 is missing and must stay labeled missing).",
    "started": "2027-01-01",
    "status": "active",

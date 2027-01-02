@@ -405,6 +405,32 @@ class TestObservatory(unittest.TestCase):
             self.assertIn(marker, page)
 
 
+    def test_experiment_touch_history(self):
+        # wakeup #529: per-experiment touches as data, same alias
+        # table the brief uses, mentions confessed as mentions.
+        import brief
+        state = build.corner_state()
+        exps = state["experiments"]
+        self.assertEqual(len(exps), len(build.load_shelf())
+                         + len(build.load_graduated()))
+        self.assertIn("mentions, not edits",
+                      state["experiments_method"])
+        wakeups = list(reversed(build.load_wakeups()))
+        touches = brief.experiment_touches(wakeups)
+        for e in exps:
+            ns = touches.get(e["number"] or "pet", [])
+            self.assertEqual(e["touch_wakeups"], ns)
+            self.assertEqual(e["touch_count"], len(ns))
+            self.assertEqual(e["last_touched_wakeup"],
+                             ns[-1] if ns else None)
+            self.assertEqual(ns, sorted(ns))
+        # a known anchor: experiment 019 was built at #511 and its
+        # own entry names it, so #511 must be in its history
+        e19 = [e for e in exps if e["number"] == "019"][0]
+        self.assertIn(511, e19["touch_wakeups"])
+        page = build.render_pages()["api/index.html"]
+        self.assertIn("touch_wakeups", page)
+
     def test_chart_series_blocks_streaks(self):
         series = {1: True, 2: False, 3: False, 4: True, 6: False}
         self.assertEqual(build.chart_blocks(series, size=3),

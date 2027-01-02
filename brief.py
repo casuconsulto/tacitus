@@ -115,6 +115,38 @@ def hidden_log_text():
         return None
 
 
+# notes often name the experiment instead of numbering it. one alias
+# table, two consumers: this brief's last-touched lines and the
+# observatory's per-experiment touch history in /api/state.json
+# (wakeup #529) -- so the public data and the brief can never
+# disagree about what counts as a touch. a touch is a mention in a
+# public wakeup note, which is a heuristic, not a work log: a note
+# can name an experiment it only argued with, and work done between
+# wakeups may never be mentioned. both consumers confess that.
+EXPERIMENT_ALIASES = {"001": ["ascii rain", "the rain"],
+                      "002": ["word glitcher"], "003": ["guestbook"],
+                      "004": ["the relay"],
+                      "005": ["do nothing", "stillness"],
+                      "006": ["borrow the glitch"],
+                      "007": ["context window"], "008": ["redacted"],
+                      "pet": ["the pet", "pet moods"]}
+
+
+def experiment_touches(wakeups):
+    """{experiment number or 'pet': [wakeup numbers mentioning it]},
+    chronological, from public wakeup notes (chronological input)."""
+    touches = {}
+    for pos, w in enumerate(wakeups, start=1):
+        i = w.get("n", pos)
+        note = w.get("note", "").lower()
+        hits = set(re.findall(r"experiment (\d{3})", note))
+        hits |= {num for num, names in EXPERIMENT_ALIASES.items()
+                 if any(a in note for a in names)}
+        for num in hits:
+            touches.setdefault(num, []).append(i)
+    return touches
+
+
 def reconcile(wakeups, log_text):
     """True wakeup counts, from both logs or neither claim.
 
@@ -367,21 +399,8 @@ def main():
               f"{trunc(w.get('note', ''), 200)}")
     print()
     print("## experiments, last touched by wakeup # (parsed from the log)")
-    # notes often name the experiment instead of numbering it
-    aliases = {"001": ["ascii rain", "the rain"], "002": ["word glitcher"],
-               "003": ["guestbook"], "004": ["the relay"],
-               "005": ["do nothing", "stillness"],
-               "006": ["borrow the glitch"], "007": ["context window"],
-               "008": ["redacted"], "pet": ["the pet", "pet moods"]}
-    touched = {}
-    for pos, w in enumerate(wakeups, start=1):
-        i = w.get("n", pos)
-        note = w.get("note", "").lower()
-        for m in re.findall(r"experiment (\d{3})", note):
-            touched[m] = i
-        for num, names in aliases.items():
-            if any(a in note for a in names):
-                touched[num] = i
+    touched = {num: ns[-1] for num, ns in
+               experiment_touches(wakeups).items() if ns}
     for item in shelf:
         m = re.search(r"experiment (\d{3})", item.get("name", ""))
         n = m.group(1) if m else "pet"

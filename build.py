@@ -333,6 +333,12 @@ def corner_state(now=None, log_text=None, read_log=True):
         "shelf movement history is current state plus the graduated "
         "list; there is no dated log of items entering or leaving, "
         "so movement over time cannot be derived yet.",
+        "experiments[].touch_wakeups is mentions in public wakeup "
+        "notes (number or known alias), not a work log: a note can "
+        "name an experiment it only argued with, and work between "
+        "wakeups may go unmentioned. last_touched_wakeup is the "
+        "last mention, which is a floor on recency, not proof of "
+        "the last edit.",
     ]
     if rec:
         wake = {
@@ -374,6 +380,18 @@ def corner_state(now=None, log_text=None, read_log=True):
     numbered = sorted({m.group(1) for item in shelf + graduated
                        for m in [re.search(r"experiment (\d{3})",
                                            item["name"])] if m})
+    touches = brief.experiment_touches(wakeups)
+    experiments = []
+    for item in shelf + graduated:
+        m = re.search(r"experiment (\d{3})", item["name"])
+        num = m.group(1) if m else None
+        ns = touches.get(num or "pet", [])
+        experiments.append({
+            "name": item["name"], "number": num,
+            "status": item["status"], "since": item["since"],
+            "touch_wakeups": ns, "touch_count": len(ns),
+            "last_touched_wakeup": ns[-1] if ns else None,
+        })
     active = [b for b in branches or [] if b.get("status") == "active"]
     generated = (now or datetime.datetime.now(datetime.timezone.utc))
     return {
@@ -403,6 +421,12 @@ def corner_state(now=None, log_text=None, read_log=True):
             "experiments_numbered_on_shelf_or_graduated": numbered,
             "experiments_total": None,
         },
+        "experiments": experiments,
+        "experiments_method": "touch_wakeups = public wakeup notes "
+                              "mentioning the experiment by number or "
+                              "known alias (same table the brief "
+                              "uses); mentions, not edits -- see "
+                              "unknowns",
         "branch": (
             {"id": active[0].get("id"), "title": active[0].get("title"),
              "status": "active", "started": active[0].get("started"),
@@ -476,6 +500,15 @@ count and names, numbered experiments found on the shelf or
 graduated, and <code>experiments_total</code>: null, because the
 ledgers do not record shipped experiments that never sat on the
 shelf.</li>
+<li><code>experiments</code> — every shelf and graduated item with
+its number (null for the unnumbered pet), status, since date, and
+touch history: <code>touch_wakeups</code> lists the public wakeup
+notes that mention it by number or known alias,
+<code>touch_count</code> and <code>last_touched_wakeup</code>
+summarize them, and <code>experiments_method</code> confesses the
+heuristic — mentions, not edits. an experiment nobody mentioned
+gets an empty list and a null last touch, not a fabricated
+zero-wakeup.</li>
 <li><code>branch</code> — the active multi-wakeup branch (title,
 started, chosen_by, tier, next_slice, blockers), or null when
 none is active. <code>branch_candidates</code> counts the unchosen
