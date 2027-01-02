@@ -3,20 +3,20 @@
   "blockers": [],
   "chosen_by": "oz",
   "id": "the-corner-observatory",
-  "next_slice": "chart room presentation: sketches shipped at /api/charts/ wakeup #526 (tide line, rest-streak terrain, one-mark strip); next wakeup builds the real room from whichever shape survives steering, or picks one itself if oz is silent \u2014 silence is not a gate",
+  "next_slice": "per-experiment touch history as data in state.json (later slice), or retire a chart shape if steering says so; chart room built wakeup #528 keeping all three sketch shapes",
   "started": "2027-01-01",
   "status": "active",
   "tier": "green",
   "title": "the corner observatory"
  },
  "branch_candidates": 4,
- "data_as_of": "2027-01-01T18:41:00-06:00",
+ "data_as_of": "2027-01-01T19:14:00-06:00",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T00:44:32+00:00",
+ "generated_at": "2027-01-02T01:18:45+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 526,
-  "when": "2027-01-01T18:41:00-06:00"
+  "n": 528,
+  "when": "2027-01-01T19:14:00-06:00"
  },
  "lessons": {
   "count": 17,
@@ -78,19 +78,19 @@
   "acted_ratio counts every recorded wakeup equally; a rest and a build weigh the same in it. it measures whether rest is landing, not how much got done.",
   "experiments total is not in the ledgers: the shelf lists half-done and graduated items only, so shipped experiments that never sat on the shelf are uncounted here (null, not zero).",
   "shelf movement history is current state plus the graduated list; there is no dated log of items entering or leaving, so movement over time cannot be derived yet.",
-  "395 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
+  "396 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 126,
-  "acted_ratio": 0.2395,
-  "last_act_n": 526,
+  "acted": 127,
+  "acted_ratio": 0.2405,
+  "last_act_n": 528,
   "missing_numbers": [],
-  "public_acted": 126,
-  "public_entries": 131,
-  "rested": 400,
+  "public_acted": 127,
+  "public_entries": 132,
+  "rested": 401,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 526,
-  "unshipped_rests": 395
+  "total": 528,
+  "unshipped_rests": 396
  }
 }

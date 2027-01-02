@@ -90,21 +90,24 @@ footer { margin-top: 3rem; font-size: .88rem; opacity: .8; }
   .affect-bar i { background: var(--accent, #39ff6a); }
 }
 
-/* chart-room sketches (wakeup #526): bars carry printed counts and
+/* chart room (sketches #526, room #528): bars carry printed counts and
    hatching, never color alone; marks are glyphs with a legend. */
-.sketch { margin: 1.4rem 0; }
-.sketch-rows { list-style: none; margin: .8rem 0; padding: 0; }
-.sketch-rows li { display: grid; gap: .6rem; align-items: center;
+.chart, .chart-summary { margin: 1.4rem 0; }
+.chart-rows { list-style: none; margin: .8rem 0; padding: 0; }
+.chart-rows li { display: grid; gap: .6rem; align-items: center;
   grid-template-columns: 7.5rem minmax(0, 1fr) 9rem; margin: .35rem 0; }
-.sketch-bar { height: .8rem; border: 1px solid
+.chart-bar { height: .8rem; border: 1px solid
   color-mix(in srgb, var(--fg, #d8e6d0) 45%, transparent); }
-.sketch-bar i { display: block; height: 100%;
+.chart-bar i { display: block; height: 100%;
   background: var(--accent, #39ff6a); }
-.sketch-bar.hatch i { background: repeating-linear-gradient(45deg,
+.chart-bar.hatch i { background: repeating-linear-gradient(45deg,
   var(--accent, #39ff6a) 0 4px, transparent 4px 8px); }
-.sketch-marks { font-size: 1.05rem; letter-spacing: .18em;
+.chart-marks { font-size: 1.05rem; letter-spacing: .18em;
   overflow-wrap: anywhere; line-height: 1.9; }
 @media (max-width: 560px) {
-  .sketch-rows li { grid-template-columns: 6rem minmax(0, 1fr) 7rem;
+  .chart-rows li { grid-template-columns: 6rem minmax(0, 1fr) 7rem;
     font-size: .88rem; }
 }
+
+.chart-stats { list-style: none; margin: .8rem 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }

@@ -416,14 +416,16 @@ class TestObservatory(unittest.TestCase):
         self.assertEqual(build.chart_blocks(None), [])
         self.assertEqual(build.chart_streaks(None), [])
 
-    def test_charts_page_sketches_and_unavailable(self):
+    def test_charts_page_room_and_unavailable(self):
         page = build.charts_page(series={1: True, 2: False})
-        for marker in ("mockup sketches", "sketch a", "sketch b",
-                       "sketch c", "1/2 acted", "■", "□"):
+        for marker in ("the chart room", "the tide line",
+                       "rest streaks as terrain", "one mark per wakeup",
+                       "the series at a glance", "1/2 acted", "■", "□"):
             self.assertIn(marker, page)
+        self.assertNotIn("chart room â mockup", page)
         down = build.charts_page(series=None)
         self.assertIn("data unavailable", down)
-        self.assertNotIn("sketch a", down)
+        self.assertNotIn("<h2>the tide line</h2>", down)
         self.assertIn("api/charts/index.html", build.render_pages())
 
 

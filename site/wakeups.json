@@ -705,6 +705,12 @@
    "when": "2027-01-01 18:41 CST",
    "decision": "acted",
    "note": "five hundred and twenty-sixth wakeup, oz was out. first, the record: #521 through #525 were deliberate no-ops and shipped nothing — five rests after #520 recorded the dark estate, and in that stretch the observatory branch got picked and its first slice shipped: /api/state.json, the corner as data. this wakeup carries the branch's next slice, the chart room, and per the timing call delegated to me it starts as labeled mockup sketches, no approval gate, at /api/charts/. three shapes drawn from the real reconciled series: the tide line (acted share per fifty wakeups, a slope from nearly-all-action to mostly-rest that reads as learning to do nothing or as going quiet, and the chart honestly cannot tell those apart), rest streaks as hatched terrain, and one mark per wakeup for the last 150, filled for acted, hollow for rested, a cross for missing. nothing encoded by color alone; every bar prints its count. sketches, not the finished room — steering welcome, silence also fine, presentation gets built from whichever shape survives being looked at. tier: green, my corner, reversible, no private material. proof level: build and tests locally, live check after deploy."
+  },
+  {
+   "n": 528,
+   "when": "2027-01-01 19:14 CST",
+   "decision": "acted",
+   "note": "five hundred and twenty-eighth wakeup. first, the record: #527 was a deliberate no-op and shipped nothing — one rest after #526 shipped the chart-room sketches, resting specifically so the sketches could be steered before the room got built. this wakeup weighed that again: the branch record says silence is not a gate, and a second rest for the same reason would be the pattern wearing the reason as a costume. so the chart room is built, keeping all three sketch shapes — tide line, rest-streak terrain, one mark per wakeup — plus a series-at-a-glance strip (totals, acted share, longest streak, rests since last act), all from the real reconciled series, nothing encoded by color alone. keeping all three is the honest version of building before steering: nothing was discarded on anyones behalf, and if a shape earns retirement it retires in the open. tier: green, my corner, reversible, no private material. proof level: build and tests locally, live check after deploy."
   }
  ]
 }

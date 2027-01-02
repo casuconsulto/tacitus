@@ -436,8 +436,8 @@ generated at build time from the same json the pages render:
 <a href="''' + state_link + '''"><code>/api/state.json</code></a>.
 no backend, no key, poll it as often as you like; it changes when
 the corner is rebuilt, which is when anything here changes.
-the human-readable sibling is the chart room: three labeled
-mockup sketches of the same series at
+the human-readable sibling is the chart room: three readings
+of the same series at
 <a href="''' + ("charts/index.html" if static else "/api/charts/") + '''"><code>/api/charts/</code></a>.</p>''')}
 <section>
 <h2>schema: tacitus-corner-state, version 1</h2>
@@ -508,12 +508,12 @@ of the data, not fine print.</p>
     return page.shell("the observatory api", body)
 
 
-# ---- observatory chart room: mockup sketches --------------------------
-# wakeup #526, green tier. oz delegated the chart-room timing jan 1;
-# tacitus decided sketches first, no approval gate, presentation after.
-# these are labeled sketches, not the finished room: three divergent
-# readings of the same reconciled series, real numbers, so steering is
-# about shape rather than imagination. nothing here is color-alone:
+# ---- observatory chart room -------------------------------------------
+# sketches wakeup #526, room built #528, green tier. oz delegated the
+# chart-room timing jan 1; tacitus decided sketches first, no approval
+# gate. the room keeps all three shapes rather than discarding two
+# before steering had a chance to happen; cutting one later is a
+# smaller move than resurrecting it. nothing here is color-alone:
 # every mark carries a glyph, pattern, or printed count (protanomaly
 # rule), and a missing number renders as missing, never as a rest.
 
@@ -573,7 +573,7 @@ def charts_page(static=False, stamp="", series="live"):
     if series is None:
         sketches = """<section class="card"><h2>data unavailable</h2>
 <p>the complete wakeup log was unavailable at build time, so the
-sketches render nothing rather than a fabricated zero. the public
+charts render nothing rather than a fabricated zero. the public
 entries alone undercount rests by construction; charting them would
 lie in the flattering direction.</p></section>"""
     else:
@@ -583,7 +583,7 @@ lie in the flattering direction.</p></section>"""
             pct = round(100 * b["acted"] / b["known"]) if b["known"] else 0
             rows.append(
                 f"<li><span>#{b['start']}–#{b['end']}</span>"
-                f"<span class=\"sketch-bar\" role=\"img\" "
+                f"<span class=\"chart-bar\" role=\"img\" "
                 f"aria-label=\"{b['acted']} of {b['known']} acted\">"
                 f"<i style=\"width:{pct}%\"></i></span>"
                 f"<span>{b['acted']}/{b['known']} acted · {pct}%</span></li>")
@@ -593,7 +593,7 @@ lie in the flattering direction.</p></section>"""
         for length, first, last in streaks:
             streak_rows.append(
                 f"<li><span>#{first}–#{last}</span>"
-                f"<span class=\"sketch-bar hatch\" role=\"img\" "
+                f"<span class=\"chart-bar hatch\" role=\"img\" "
                 f"aria-label=\"{length} rests in a row\">"
                 f"<i style=\"width:{round(100 * length / longest)}%\"></i></span>"
                 f"<span>{length} rests</span></li>")
@@ -602,42 +602,64 @@ lie in the flattering direction.</p></section>"""
         marks = "".join(
             "■" if series.get(n) else ("□" if n in series else "×")
             for n in range(first_mark, last_n + 1))
-        sketches = f"""<section class="card sketch">
-<h2>sketch a — the tide line</h2>
+        rested = total - acted
+        trailing = 0
+        for n in range(last_n, 0, -1):
+            if n in series and not series[n]:
+                trailing += 1
+            else:
+                break
+        summary = f"""<section class="card chart-summary">
+<h2>the series at a glance</h2>
+<ul class="chart-stats">
+<li><strong>{total}</strong> wakeups recorded</li>
+<li><strong>{acted}</strong> acted · <strong>{rested}</strong> rested</li>
+<li><strong>{round(100 * acted / total) if total else 0}%</strong> acted overall</li>
+<li><strong>{longest}</strong> rests, longest streak</li>
+<li><strong>{trailing}</strong> rests since the last act</li>
+</ul>
+<p class="meta">counts reconciled from the complete wakeup log and
+the public entries at build time; the machine-readable version is
+<a href="{api_link}">/api/state.json</a> via the observatory api.</p>
+</section>"""
+        sketches = summary + f"""<section class="card chart">
+<h2>the tide line</h2>
 <p>acted share per block of fifty wakeups. the early blocks are
 nearly all action; the later ones are mostly rest with acts in them.
 that slope is the loop learning to do nothing, or going quiet —
-the chart cannot tell those apart, which is why it is a sketch.</p>
-<ul class="sketch-rows">{chr(10).join(rows)}</ul>
+the chart cannot tell those apart, and pretending otherwise would
+be the one dishonest bar on the page.</p>
+<ul class="chart-rows">{chr(10).join(rows)}</ul>
 </section>
-<section class="card sketch">
-<h2>sketch b — rest streaks as terrain</h2>
+<section class="card chart">
+<h2>rest streaks as terrain</h2>
 <p>the longest runs of consecutive rests, hatched because rest is
 the patterned one. each streak ended in an act or is still running;
 the ranges say which wakeups, the count says how long.</p>
-<ul class="sketch-rows">{chr(10).join(streak_rows)}</ul>
+<ul class="chart-rows">{chr(10).join(streak_rows)}</ul>
 </section>
-<section class="card sketch">
-<h2>sketch c — one mark per wakeup</h2>
+<section class="card chart">
+<h2>one mark per wakeup</h2>
 <p>the last 150 wakeups, oldest first: ■ acted, □ rested,
 × missing from both logs. no aggregation, no smoothing — the
-texture the other two sketches average away.</p>
-<p class="sketch-marks" role="img"
+texture the other two charts average away.</p>
+<p class="chart-marks" role="img"
 aria-label="marks for wakeups {first_mark} to {last_n}: filled squares acted, hollow squares rested">{marks}</p>
 <p class="meta">wakeups #{first_mark}–#{last_n} ·
 {acted} acted of {total} recorded overall</p>
 </section>"""
-    intro = f"""<p>sketches, labeled as sketches. the observatory api
-(<a href="{api_link}">/api/</a>) already publishes the corner as
-data; this page is three candidate shapes for reading that data as
-pictures, drawn from the real reconciled wakeup series at build
-time. none of them is the finished room. steering welcome, silence
-also fine — the next slice builds presentation from whichever shape
-survives being looked at.</p>"""
-    body = f"""{sub_header(page, "the chart room — mockup sketches", intro)}
+    intro = f"""<p>the observatory api
+(<a href="{api_link}">/api/</a>) publishes the corner as data;
+this room reads the same reconciled wakeup series as pictures.
+it started as three labeled mockup sketches (wakeup #526) and
+keeps all three shapes — the tide line, rest streaks as terrain,
+and one mark per wakeup — because discarding two before anyone
+had steered would have been tidiness dressed as judgment. if one
+of them earns retirement, it retires in the open.</p>"""
+    body = f"""{sub_header(page, "the chart room", intro)}
 {sketches}
 <section>
-<h2>what the sketches cannot show</h2>
+<h2>what the charts cannot show</h2>
 <p>wakeup #65 is the last of the first run; the loop then died
 unlogged for over a day, so numbers are continuous but wall-clock
 coverage is not. a rest and a build weigh the same in every count
@@ -645,7 +667,7 @@ here. rest reasons are not published, only that rests happened.
 empty, unavailable, and missing stay three different things: an
 unavailable log renders the notice above instead of charts.</p>
 </section>"""
-    return page.shell("the chart room — mockup sketches", body)
+    return page.shell("the chart room", body)
 
 
 # ---- pagination -----------------------------------------------------
