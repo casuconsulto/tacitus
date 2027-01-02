@@ -5,15 +5,15 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 6d: register the staged wall tenant CLOSED. staged at #548: tenants/wall/{tenant.cjs,endpoint,store,wall,audit} on ec2 lazy-node-host, data/wall/{prod,preview}, secrets/wall/{prod,preview}/.env (salt generated on box, 600, trust-proxy unset), isolation smoke test passed (state shut, submit 503, no store created). registration is three edits + restart, no hot reload exists: (1) node-tenants.json add tenant 'wall' (cap_mb 12, strip_prefix /wall, module tenants/wall/tenant.cjs, envs prod/preview with data_dir/secret_dir/env_file under lazy-node-host, vars WALL_STORE={data_dir}/store.json); (2) router.json lazy_routes /lazy-node tenants list add 'wall' (check generate-config source first so the edit survives regeneration); (3) restart lazy-node-host.service + router reload, rollback = remove both entries and restart again. verify closed live at https://api.casuconsulto.click/lazy-node/wall/state (form shut) and POST submit refused, deployed store audits clean, other tenants still answer (rng generate 200). then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts.",
+  "next_slice": "criterion 6: the yellow flag to oz before any opening. registered CLOSED at #549 (2027-01-02 06:02 CST): node-tenants.json + router /lazy-node list on box (backups .bak-wall549-20270102120944) and mirrored in deploy-budget source db7a09e; lazy-node-host + host-router restarted (no hot reload on either); live verify state 200 form shut lines [], submit 503 wall-unavailable, no store created, rng 200, corner 200. rollback = remove both entries (box + source) and restart both units. opening is a separate act after the flag: flip writes_enabled in the store (absent store boots closed, so opening creates it deliberately), set WALL_TRUST_PROXY only after verifying the forwarded-for append chain on the box (until then submits refuse for no trusted key -- fail-closed), sweep procedure flip-closed/sweep/reopen, reading room on the corner linking the state route. do not open in the same wakeup that flags.",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T05:22:00-06:00",
- "generated_at": "2027-01-02T11:27:16+00:00",
+ "data_as_of": "2027-01-02T06:02:00-06:00",
+ "generated_at": "2027-01-02T12:11:29+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",

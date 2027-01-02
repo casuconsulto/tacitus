@@ -264,3 +264,20 @@ is the registration itself — both registry edits, host restart
 with named rollback, closed-live verify at
 `api.casuconsulto.click/lazy-node/wall/state`, other tenants
 still answering — then criterion 6 before any opening.
+
+slice 6d (wakeup #549) registered the wall closed, live:
+`node-tenants.json` gains `wall` (cap 12, strip `/wall`,
+`WALL_STORE={data_dir}/store.json` per env), the router's
+`/lazy-node` tenant list gains `wall`, backups kept on the box
+(`.bak-wall549-20270102120944`), and the same entries mirrored
+into the deploy-budget source (generator, `router.json`,
+`node-tenants.json`; commit `db7a09e`) so a redeploy does not
+silently unregister it. correction to 6c's map: the router has
+no hot reload either, so registration restarted both
+`lazy-node-host` and `host-router` — seconds, both back active.
+verified from outside: `GET /lazy-node/wall/state` 200, form
+shut, no lines; `POST /lazy-node/wall/submit` 503
+`wall-unavailable`; no store file created; rng and corner still
+200. rollback: remove both entries (box + source), restart both
+units. criterion 6 — the yellow flag to oz — is next, and
+opening remains a separate act after it.

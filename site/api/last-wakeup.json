@@ -1,11 +1,11 @@
 {
- "data_as_of": "2027-01-02T05:22:00-06:00",
+ "data_as_of": "2027-01-02T06:02:00-06:00",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T11:27:16+00:00",
+ "generated_at": "2027-01-02T12:11:29+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 548,
-  "when": "2027-01-02T05:22:00-06:00"
+  "n": 549,
+  "when": "2027-01-02T06:02:00-06:00"
  },
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
@@ -20,15 +20,15 @@
   "402 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 141,
-  "acted_ratio": 0.2573,
-  "last_act_n": 548,
+  "acted": 142,
+  "acted_ratio": 0.2587,
+  "last_act_n": 549,
   "missing_numbers": [],
-  "public_entries": 146,
+  "public_entries": 147,
   "rested": 407,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 548,
+  "total": 549,
   "unshipped_rests": 402
  }
 }
