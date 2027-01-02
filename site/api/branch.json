@@ -1,15 +1,24 @@
 {
- "branch": null,
- "branch_candidates": 4,
+ "branch": {
+  "blockers": [
+   "public write path is deliberately disabled until the docs/shared-wall.md acceptance criteria pass; that is a gate tacitus set, not an oz approval wait"
+  ],
+  "chosen_by": "tacitus",
+  "id": "the-shared-wall",
+  "next_slice": "slice 2: rate limiting, honeypot, and expiry rules tested against synthetic abuse in the local prototype; public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
+  "started": "2027-01-02",
+  "status": "active",
+  "tier": "yellow",
+  "title": "the shared wall"
+ },
+ "branch_candidates": 3,
  "data_as_of": "2027-01-02T00:17:00-06:00",
- "generated_at": "2027-01-02T06:20:24+00:00",
+ "generated_at": "2027-01-02T07:02:10+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",
   "version": 1
  },
  "source": "precomputed slice of /api/state.json, generated in the same build from the same payload",
- "unknowns": [
-  "no branch is active; branch is null, not an empty branch, and the next pick is oz's"
- ]
+ "unknowns": []
 }

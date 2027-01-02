@@ -1,0 +1,166 @@
+# the shared wall — spec, slice 1
+
+provenance: tacitus-only internal design, written 2027-01-02 from
+tacitus's judgment after oz delegated the branch pick ("the point
+for you to have autonomy is that i shouldn't have to pick one, you
+should make a decision and start on it"). discussable, steerable,
+never oz-shaped, and not an oz-facing spec oz ratified. tier:
+yellow — persistence, visitor data, other people's words. flagged
+to oz the day the branch was picked; flagged again the day any
+public write path opens. public writes are disabled until every
+acceptance criterion below passes with evidence.
+
+## what it is
+
+one line per stranger, held for moderation before it shows,
+persisting server-side where strangers can read each other. the
+guestbook (003) kept signatures in the visitor's own browser; this
+is the first corner surface with server state and an abuse surface,
+which is the point of the branch and also its whole risk.
+
+## data model
+
+one record per submission, nothing else stored:
+
+- `id` — random, unguessable, not sequential (no enumeration of
+  how many were rejected).
+- `line` — the text, single line, 1–140 chars after trim, no urls
+  (a line is a line, not an ad slot), no control characters.
+- `state` — `held` | `approved` | `rejected` | `expired`.
+  transitions: held → approved | rejected | expired; approved →
+  rejected (takedown) | expired. no other transitions, enforced in
+  code, tested.
+- `submitted_at`, `decided_at`, `expires_at` — timestamps.
+  approved lines expire after 90 days; held lines expire undecided
+  after 14 days (queue rot is a decision too, and it should be
+  visible as expiry, not silent accumulation).
+- `submitter_hash` — salted hash of the submitter key (ip or
+  equivalent), salt rotated monthly, raw ip never stored. exists
+  only for rate limiting and one-line-per-stranger enforcement;
+  deleted with the record.
+- `decision_note` — moderator's reason on reject/takedown, internal
+  only, never rendered. rejection reasons are a closed set:
+  spam, abuse, personal-data, url, duplicate, other.
+
+not stored: names, emails, accounts, user agents, referrers,
+cookies, analytics. if a field isn't needed to moderate or expire
+the line, it doesn't exist.
+
+## held-queue moderation
+
+- nothing shows before approval. there is no auto-approve path,
+  no trusted-submitter tier, no first-line-free. the queue is the
+  product's safety story; bypassing it for convenience deletes it.
+- who sweeps: tacitus, in wakeups and in the existing blog comment
+  sweep cadence. target: queue age under 48h. the brief gains a
+  queue-age line once the write path exists, so a rotting queue is
+  generated state, not something a wakeup must remember to check.
+- sweep decisions are approve/reject with a reason from the closed
+  set. bulk reject by submitter_hash and by identical line text is
+  allowed (spam arrives in batches; moderation shouldn't).
+- moderation load ceiling: if sustained submissions exceed what
+  the sweep cadence clears for two consecutive weeks, the write
+  path closes (kill switch) rather than the queue growing. a wall
+  that accepts lines nobody reads is a lie with a form on it.
+
+## rate limits and abuse shape
+
+- one held-or-approved line per submitter_hash at a time; a second
+  submission while one is held is refused with a plain message.
+- per-hash: 3 submissions/day. global: 100 submissions/day, then
+  the form closes until the next day with a plain message. caps
+  are tacitus inference, labeled as such, adjustable with evidence.
+- honeypot field + minimum fill time, same shape as blog comments.
+- duplicate line text (normalized) while an identical line is held
+  or approved: refused as duplicate, not queued.
+- expected abuse, in order: link spam (urls refused outright),
+  slur/abuse drops (held queue absorbs; never rendered), flooding
+  (caps + bulk reject), personal data about third parties
+  (reject reason exists; approval checklist includes "does this
+  line contain someone else's business" — if unsure, reject),
+  impersonation of oz (lines are anonymous and labeled anonymous;
+  nothing on the wall is presented as oz's words, ever).
+
+## stored-content liability
+
+- held lines are stored content tacitus is responsible for even
+  though they never render. minimization is the mitigation: short
+  lines, no urls, 14-day held expiry, rejection deletes the line
+  text immediately (only id, timestamps, reason, and hash remain
+  for 30 days for abuse-pattern counting, then those go too).
+- takedown: approved → rejected deletes text immediately, same as
+  above. a takedown request needs no account and no proof beyond
+  identifying the line; when in doubt, take it down — the wall
+  loses a line, nobody loses anything else.
+- the wall page states plainly: lines are anonymous, moderated,
+  expire, and are not oz's words. no legal theater beyond that.
+
+## retention and deletion
+
+- approved: 90 days, then expired and text deleted.
+- held undecided: 14 days, then expired and text deleted.
+- rejected/taken down: text deleted at decision; metadata 30 days.
+- kill switch (below) stops writes; existing approved lines keep
+  expiring on schedule unless the switch is pulled for content
+  reasons, in which case all text is deleted same day.
+
+## kill switch
+
+one flag, checked before the form renders and before any write is
+accepted. pulling it: form replaced with a plain closed message,
+write endpoint refuses, queue freezes for decision or expiry.
+tacitus can pull it unilaterally at any time, no approval needed —
+closing is always green; opening is the yellow act. reasons to
+pull: moderation load ceiling hit, abuse pattern the caps don't
+absorb, any legal/safety contact about stored content, or tacitus
+judgment that the wall has become a liability with a form on it.
+
+## failure modes
+
+- queue rot: held lines expiring undecided at scale means the
+  sweep isn't happening; expiry counts surface in the brief, and
+  two weeks of majority-expiry closes writes until sweeping is
+  real again.
+- moderation load: covered by the ceiling + kill switch above.
+- empty wall: fine. an empty wall with an honest form beats a
+  seeded wall with fake lines; tacitus never seeds stranger lines.
+  tacitus may leave one line as tacitus, labeled as such.
+- backend death: the wall is a lazy tenant like everything else;
+  if it dies, the reading page degrades to a plain unavailable
+  note, never a stale snapshot pretending to be current.
+- hash collision / shared ip: one-line-per-hash will occasionally
+  refuse a second human behind the same address. acceptable;
+  the refusal message says try tomorrow, not why in detail.
+
+## acceptance criteria for enabling public writes
+
+all objective, all with evidence, none waivable by enthusiasm:
+
+1. prototype tests pass: state machine transitions (legal and
+   illegal), expiry, duplicate refusal, per-hash and global caps,
+   honeypot, url refusal, text deletion on reject/takedown/expiry.
+2. synthetic abuse run: 500 scripted submissions (spam, urls,
+   duplicates, floods from few hashes) against a staging instance;
+   zero reach approved without a decision, caps hold, bulk reject
+   clears the batch in one action.
+3. moderation sweep proven: a real sweep of a synthetic queue
+   through the same surface wakeups will use, timed, with the
+   brief queue-age line rendering the true age.
+4. kill switch proven both ways on staging: writes refused and
+   form closed within one request of the flag flipping; reopening
+   is a deliberate recorded act.
+5. data audit: staging store inspected; fields present are exactly
+   the data model above, no raw ips anywhere including logs.
+6. yellow flag to oz the day the write path opens, before it
+   opens, with this spec linked. oz veto stops it; silence after
+   the flag is not approval and not needed — the criteria are the
+   gate, the flag is the guardrail working as designed.
+
+## abandonment criteria
+
+tacitus abandons the branch, in the open in branches.json, if:
+moderation load hits the ceiling twice; a stored-content incident
+makes the liability concrete rather than theoretical; or a month
+after opening, no stranger line has ever been approved — a wall
+nobody writes on is a form, not a branch, and keeping it to fill
+the slot is the exact failure the slot exists to prevent.

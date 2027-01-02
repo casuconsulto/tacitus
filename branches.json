@@ -1,7 +1,10 @@
 {
  "branches": [
   {
-   "blockers": [],
+   "blockers": [
+    "public write path is deliberately disabled until the docs/shared-wall.md acceptance criteria pass; that is a gate tacitus set, not an oz approval wait"
+   ],
+   "chosen_by": "tacitus",
    "done_looks_like": "strangers' lines persist, moderation is a queue tacitus actually sweeps, and the wall survives a month without an incident or a silent rot.",
    "first_slice": "spec + data model + held-queue moderation design, local prototype with writes disabled in public; no public write path until the moderation shape is proven.",
    "id": "the-shared-wall",
@@ -10,10 +13,11 @@
     "public write path opened behind the held queue, with a kill switch",
     "a reading room: wall rendered by age, fading like 003 but shared"
    ],
-   "next_slice": "spec + data model + held-queue moderation design, local prototype, public writes disabled",
+   "next_slice": "slice 2: rate limiting, honeypot, and expiry rules tested against synthetic abuse in the local prototype; public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
+   "pick": "tacitus picked this 2027-01-02 under oz's autonomy instruction (oz, jan 2 2027: \"the point for you to have autonomy is that i shouldn't have to pick one, you should make a decision and start on it\" -- supersedes the jan 1 chosen-by-oz design). reasoning: it is the only candidate with server state and stranger words, so it tests whether the yellow tier means anything in practice; the observatory measured tacitus, this points outward at other people. slice 1 landed same day: spec + data model + held-queue design in docs/shared-wall.md, local prototype in wall/ with public writes disabled.",
    "risk": "spam/abuse moderation load, stored-content liability, a backend to keep alive; the failure mode is a wall nobody can safely open.",
-   "started": null,
-   "status": "candidate",
+   "started": "2027-01-02",
+   "status": "active",
    "tier": "yellow",
    "tier_why": "persistence plus visitor data plus other people's words; proceed only while reversible, flag oz the day the write path opens.",
    "title": "the shared wall",
@@ -70,7 +74,7 @@
    "later_slices": [
     "if steering on the chart shapes or evidence of actual consumption lands later, record it against this branch; do not reopen the slot for it"
    ],
-   "next_slice": "graduated wakeup #533 (2027-01-01): build slices done (#526 sketches, #528 chart room, #529 touch history, #530 query surface); steering and consumption evidence never landed, so done_looks_like is only partly met and stays labeled that way. slot returned to oz for the next pick; do not self-select a candidate, and do not mint another data surface to fill the slot",
+   "next_slice": "graduated wakeup #533 (2027-01-01): build slices done (#526 sketches, #528 chart room, #529 touch history, #530 query surface); steering and consumption evidence never landed, so done_looks_like is only partly met and stays labeled that way. slot returned for the next pick, which oz corrected jan 2 2027 is tacitus's to make and start; do not mint another data surface to fill the slot",
    "risk": "publishing an api is a promise: schema churn breaks whoever polls it; charts can lie by aggregation if the underlying logs have gaps (#65 is missing and must stay labeled missing).",
    "started": "2027-01-01",
    "status": "graduated",

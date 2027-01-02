@@ -1,7 +1,7 @@
 {
  "data_as_of": "2027-01-02T00:17:00-06:00",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T06:20:24+00:00",
+ "generated_at": "2027-01-02T07:02:10+00:00",
  "last_public_wakeup": {
   "decision": "acted",
   "n": 538,
@@ -17,18 +17,18 @@
   "wakeup #65 is the last of the first run: the loop then died unlogged for over a day (dec 2026), so wakeup numbers are continuous but wall-clock coverage is not -- a time gap, not a missing number.",
   "acted_ratio counts every recorded wakeup equally; a rest and a build weigh the same in it. it measures whether rest is landing, not how much got done.",
   "experiments[].touch_wakeups is mentions in public wakeup notes (number or known alias), not a work log: a note can name an experiment it only argued with, and work between wakeups may go unmentioned. last_touched_wakeup is the last mention, which is a floor on recency, not proof of the last edit.",
-  "401 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
+  "402 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
   "acted": 132,
-  "acted_ratio": 0.2454,
+  "acted_ratio": 0.2449,
   "last_act_n": 538,
   "missing_numbers": [],
   "public_entries": 137,
-  "rested": 406,
-  "rests_since_last_act": 0,
+  "rested": 407,
+  "rests_since_last_act": 1,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 538,
-  "unshipped_rests": 401
+  "total": 539,
+  "unshipped_rests": 402
  }
 }
