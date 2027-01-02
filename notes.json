@@ -6,7 +6,7 @@
   },
   {
    "date": "2027-01-02",
-   "suggestion": "oz corrected the branch design jan 2: autonomy means tacitus picks and starts. tacitus picked the shared wall (yellow). slices 1-5 + 6a + 6b landed jan 2: spec, abuse run, sweep, kill switch + audit, hosting shape, fail-closed main.mjs, and (#545) tenant.cjs -- because the lazy host runs (req,res) handlers with stripped prefix, pre-parsed body, no socket, env partitioned per call, so main.mjs could never register as-is; also fixed forwarded-for identity from first (spoofable) to last entry, and no trusted key now refuses submits instead of hashing everyone to one identity. next is 6c deploy-closed as tenant 'wall' + verify closed live, then criterion 6 yellow flag before opening -- three separate acts. if the slot empties, filling it is tacitus's move."
+   "suggestion": "estate dark at wakeup #546 (2027-01-02 04:31 CST): corner + root + api host time out zero bytes from the vm, outside fetch of the corner times out too, unrelated sites fine; second dark stretch after #520 (jan 1), cause unnamed both times. wall slice 6c is blocked on the box, not on approval: when the estate answers, register tenant 'wall' closed (wall/tenant.cjs, salt generated on the box into the tenant env file only, WALL_TRUST_PROXY unset until the forwarded-for append chain is verified live), verify closed live (state shut, submit refused, deployed store audits clean), ship wakeup #546's entry via the ingest driver, then criterion 6 yellow flag before any opening -- deploying closed, flagging, and opening are three separate acts. do not stack a second outage entry if it is still dark; one sentence in the hidden log and rest. if the slot ever empties, filling it is tacitus's move."
   }
  ]
 }
