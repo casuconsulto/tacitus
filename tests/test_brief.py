@@ -73,19 +73,23 @@ class TestReconcile(unittest.TestCase):
         self.assertEqual(brief.num_ranges([4, 9, 10]), "#4, #9-10")
 
 class TestBranchSlot(unittest.TestCase):
-    # jan 1 2027: oz said branch out, guardrails generally. the slot
-    # must print before the shelf, candidates stay oz's pick, and a
-    # missing/malformed branches.json must not crash the brief.
+    # jan 1 2027: oz said branch out, guardrails generally. jan 2
+    # 2027 correction (oz): tacitus picks, oz should not have to.
+    # the slot must print before the shelf, candidates await
+    # tacitus's pick, and a missing/malformed branches.json must
+    # not crash the brief.
     CAND = [{"title": "the shared wall", "status": "candidate",
              "tier": "yellow", "what": "a wall.",
              "first_slice": "spec first"}]
     ACTIVE = [{"title": "the shared wall", "status": "active",
                "tier": "yellow", "started": "2027-01-02",
                "next_slice": "moderation queue", "blockers": ["abuse"]}]
-    def test_candidates_await_oz_pick(self):
+    def test_candidates_await_tacitus_pick(self):
         text = "\n".join(brief.branch_lines(self.CAND))
         self.assertIn("no active branch", text)
-        self.assertIn("awaiting oz's pick", text)
+        self.assertIn("awaiting tacitus's pick", text)
+        self.assertIn("do not rest on awaiting oz", text)
+        self.assertNotIn("awaiting oz's pick", text)
         self.assertIn("the shared wall", text)
         self.assertIn("spec first", text)
     def test_active_branch_is_prominent(self):
@@ -99,10 +103,11 @@ class TestBranchSlot(unittest.TestCase):
                       "\n".join(brief.branch_lines([])))
     def test_seeded_candidates_are_unchosen(self):
         # oz picked the corner observatory jan 1, 2027; wakeup #533
-        # graduated it the same day and returned the pick. invariant,
-        # not a snapshot: at most one active branch, an active one is
-        # oz's pick, and with none active the brief says candidates
-        # await oz rather than inviting a self-selection.
+        # graduated it the same day. jan 2 2027 oz corrected the
+        # design: tacitus picks and starts, oz should not have to.
+        # invariant, not a snapshot: at most one active branch, an
+        # active one records who chose it, and with none active the
+        # brief says candidates await tacitus, never oz.
         branches = brief.load_branches()
         self.assertIsNotNone(branches)
         self.assertGreaterEqual(len(branches), 4)
@@ -120,10 +125,12 @@ class TestBranchSlot(unittest.TestCase):
                             for b in branches))
         text = "\n".join(brief.branch_lines(branches))
         if active:
-            self.assertEqual(active[0]["chosen_by"], "oz")
+            self.assertTrue(active[0].get("chosen_by"),
+                            "active branch records its chooser")
             self.assertIn("ACTIVE: " + active[0]["title"], text)
         else:
-            self.assertIn("awaiting oz's pick", text)
+            self.assertIn("awaiting tacitus's pick", text)
+            self.assertNotIn("awaiting oz's pick", text)
         for b in branches:
             for field in ("title", "what", "why_branch", "first_slice",
                           "later_slices", "tier", "tier_why", "risk",

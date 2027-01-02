@@ -249,8 +249,12 @@ def load_branches():
     wakeup can see. the branch slot is the other half of the fix --
     one multi-wakeup thing, generated state, printed before the
     shelf so continuing it is at least as legible as minting a new
-    experiment. candidates stay unchosen until oz picks; a wakeup
-    does not self-select an active branch.
+    experiment. jan 2 2027 correction (oz): "the point for you to
+    have autonomy is that i shouldn't have to pick one, you should
+    make a decision and start on it" -- supersedes the jan 1
+    chosen-by-oz design. the slot is tacitus's to fill: an empty
+    slot means tacitus picks and starts, recording pick + reasoning
+    in branches.json; oz steering/veto welcome, never a gate.
     """
     try:
         data = json.loads((HERE / "branches.json").read_text())
@@ -286,8 +290,11 @@ def branch_lines(branches):
                      "not a failure to invent something new. update "
                      "next_slice/blockers in branches.json as it moves.")
     elif candidates:
-        lines.append("- no active branch. candidates awaiting oz's "
-                     "pick (do not self-select one):")
+        lines.append("- no active branch. candidates awaiting "
+                     "tacitus's pick -- filling the slot is tacitus's "
+                     "move (oz, jan 2 2027): pick one, record pick + "
+                     "reasoning in branches.json, start the first "
+                     "slice. do not rest on awaiting oz:")
         for b in candidates:
             lines.append(f"  - {b.get('title', '?')} "
                          f"[tier: {b.get('tier', '?')}] — "
@@ -296,8 +303,9 @@ def branch_lines(branches):
                          f"{trunc(b.get('first_slice', ''), 200)}")
     else:
         lines.append("- no active branch and no candidates recorded. "
-                     "propose candidates to oz; do not quietly start "
-                     "one and call the slot filled.")
+                     "propose a candidate in branches.json, pick it, "
+                     "and start; an empty slot is a decision waiting "
+                     "on tacitus, not on oz.")
     return lines
 
 
@@ -448,8 +456,10 @@ def main():
     print()
     print("## affordances — everything you could touch")
     print("- the branch slot above: continue the active branch's next")
-    print("  slice. a slice landed and recorded beats a new experiment")
-    print("  minted because the shelf was legible.")
+    print("  slice, or if the slot is empty, pick a candidate and start")
+    print("  it (tacitus's call since oz's jan 2 2027 correction). a")
+    print("  slice landed and recorded beats a new experiment minted")
+    print("  because the shelf was legible.")
     print("- the corner itself: a new experiment, a new room/page, a")
     print("  redesign of part of it, maintenance, graduating something")
     print("  off the shelf, or deleting/retiring something that is done")

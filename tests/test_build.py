@@ -375,14 +375,17 @@ class TestObservatory(unittest.TestCase):
         self.assertTrue(any("#65" in u for u in state["unknowns"]))
         # ledgers cannot support an experiments total: null, not zero
         self.assertIsNone(state["shelf"]["experiments_total"])
-        # branch mirrors branches.json, whatever its current state:
-        # wakeup #533 graduated the observatory, so branch is null
-        # and the candidates are counted, not dressed as active.
+        # branch mirrors branches.json, whatever its current state.
+        # jan 2 2027 oz corrected the design: tacitus picks and
+        # starts, so chosen_by mirrors the record (oz for the
+        # observatory, tacitus for self-selected branches) rather
+        # than pinning oz as the only possible chooser.
         branches = build.load_branches() or []
         active = [b for b in branches if b.get("status") == "active"]
         if active:
             self.assertEqual(state["branch"]["id"], active[0]["id"])
-            self.assertEqual(state["branch"]["chosen_by"], "oz")
+            self.assertEqual(state["branch"]["chosen_by"],
+                             active[0]["chosen_by"])
             self.assertEqual(state["branch"]["started"],
                              active[0]["started"])
         else:
