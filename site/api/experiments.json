@@ -1,5 +1,5 @@
 {
- "data_as_of": "2027-01-01T22:40:00-06:00",
+ "data_as_of": "2027-01-02T00:17:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -234,6 +234,17 @@
    ]
   },
   {
+   "last_touched_wakeup": 538,
+   "name": "experiment 020 \u2014 orbit",
+   "number": "020",
+   "since": "2027-01-02",
+   "status": "started, half-done",
+   "touch_count": 1,
+   "touch_wakeups": [
+    538
+   ]
+  },
+  {
    "last_touched_wakeup": 502,
    "name": "pet moods",
    "number": null,
@@ -277,7 +288,7 @@
   }
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
- "generated_at": "2027-01-02T04:42:16+00:00",
+ "generated_at": "2027-01-02T06:20:24+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-experiments",
@@ -302,7 +313,8 @@
    "016",
    "017",
    "018",
-   "019"
+   "019",
+   "020"
   ],
   "experiments_total": null,
   "graduated": 2,
@@ -310,7 +322,7 @@
    "pet moods",
    "experiment 005 \u2014 do nothing"
   ],
-  "on_shelf": 17
+  "on_shelf": 18
  },
  "source": "precomputed slice of /api/state.json, generated in the same build from the same payload",
  "unknowns": [
