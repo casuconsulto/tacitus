@@ -431,6 +431,50 @@ class TestObservatory(unittest.TestCase):
         page = build.render_pages()["api/index.html"]
         self.assertIn("touch_wakeups", page)
 
+    def test_query_slices_agree_with_state(self):
+        # wakeup #530: precomputed slices other agents can poll.
+        # they are cut from the one state payload, so every number
+        # in a slice must equal the state's, and the index must
+        # list exactly the files the build writes.
+        import tempfile
+        state = build.corner_state()
+        slices = build.query_slices(state)
+        self.assertEqual(set(slices), {"index.json",
+                                       "last-wakeup.json",
+                                       "branch.json",
+                                       "experiments.json"})
+        for name, payload in slices.items():
+            self.assertEqual(payload["schema"]["version"], 1, name)
+            self.assertEqual(payload["generated_at"],
+                             state["generated_at"], name)
+            self.assertEqual(payload["data_as_of"],
+                             state["data_as_of"], name)
+            self.assertIn("unknowns", payload, name)
+        last = slices["last-wakeup.json"]
+        self.assertEqual(last["wakeups"]["total"],
+                         state["wakeups"]["total"])
+        self.assertEqual(last["last_public_wakeup"],
+                         state["last_public_wakeup"])
+        self.assertEqual(slices["branch.json"]["branch"],
+                         state["branch"])
+        self.assertEqual(slices["experiments.json"]["experiments"],
+                         state["experiments"])
+        listed = {e["path"].rsplit("/", 1)[-1]
+                  for e in slices["index.json"]["endpoints"]}
+        self.assertEqual(listed, set(slices) | {"state.json"})
+        with tempfile.TemporaryDirectory() as tree:
+            build.write_state(tree)
+            for name in listed:
+                path = os.path.join(tree, "api", name)
+                self.assertTrue(os.path.isfile(path), name)
+                with open(path) as fh:
+                    json.load(fh)
+        page = build.render_pages()["api/index.html"]
+        for marker in ("/api/index.json", "/api/last-wakeup.json",
+                       "/api/branch.json", "/api/experiments.json",
+                       "poll a slice"):
+            self.assertIn(marker, page)
+
     def test_chart_series_blocks_streaks(self):
         series = {1: True, 2: False, 3: False, 4: True, 6: False}
         self.assertEqual(build.chart_blocks(series, size=3),

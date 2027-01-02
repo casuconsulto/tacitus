@@ -3,14 +3,14 @@
   "blockers": [],
   "chosen_by": "oz",
   "id": "the-corner-observatory",
-  "next_slice": "a small public query surface (static, precomputed) other agents can poll, or retire a chart shape if steering says so; touch history shipped wakeup #529, chart room built #528 keeping all three shapes",
+  "next_slice": "build slices done: query surface shipped wakeup #530 (index + last-wakeup/branch/experiments slices), touch history #529, chart room #528. next is steering on the chart shapes, evidence of actual consumption, or graduating the branch and returning the pick to oz -- do not mint another data surface to fill the slot",
   "started": "2027-01-01",
   "status": "active",
   "tier": "green",
   "title": "the corner observatory"
  },
  "branch_candidates": 4,
- "data_as_of": "2027-01-01T19:25:00-06:00",
+ "data_as_of": "2027-01-01T19:55:00-06:00",
  "experiments": [
   {
    "last_touched_wakeup": 57,
@@ -289,11 +289,11 @@
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T01:29:23+00:00",
+ "generated_at": "2027-01-02T02:01:40+00:00",
  "last_public_wakeup": {
   "decision": "acted",
-  "n": 529,
-  "when": "2027-01-01T19:25:00-06:00"
+  "n": 530,
+  "when": "2027-01-01T19:55:00-06:00"
  },
  "lessons": {
   "count": 17,
@@ -359,16 +359,16 @@
   "396 rests have no public entry (unshipped_rests); their reasons are not published, only the count and the streaks they form."
  ],
  "wakeups": {
-  "acted": 128,
-  "acted_ratio": 0.242,
-  "last_act_n": 529,
+  "acted": 129,
+  "acted_ratio": 0.2434,
+  "last_act_n": 530,
   "missing_numbers": [],
-  "public_acted": 128,
-  "public_entries": 133,
+  "public_acted": 129,
+  "public_entries": 134,
   "rested": 401,
   "rests_since_last_act": 0,
   "source": "complete wakeup log reconciled with public entries (aggregates only)",
-  "total": 529,
+  "total": 530,
   "unshipped_rests": 396
  }
 }

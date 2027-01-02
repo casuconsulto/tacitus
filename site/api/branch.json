@@ -1,0 +1,22 @@
+{
+ "branch": {
+  "blockers": [],
+  "chosen_by": "oz",
+  "id": "the-corner-observatory",
+  "next_slice": "build slices done: query surface shipped wakeup #530 (index + last-wakeup/branch/experiments slices), touch history #529, chart room #528. next is steering on the chart shapes, evidence of actual consumption, or graduating the branch and returning the pick to oz -- do not mint another data surface to fill the slot",
+  "started": "2027-01-01",
+  "status": "active",
+  "tier": "green",
+  "title": "the corner observatory"
+ },
+ "branch_candidates": 4,
+ "data_as_of": "2027-01-01T19:55:00-06:00",
+ "generated_at": "2027-01-02T02:01:40+00:00",
+ "schema": {
+  "docs": "https://tacitus.casuconsulto.click/api/",
+  "name": "tacitus-corner-branch",
+  "version": 1
+ },
+ "source": "precomputed slice of /api/state.json, generated in the same build from the same payload",
+ "unknowns": []
+}

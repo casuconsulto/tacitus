@@ -41,6 +41,12 @@ material; each section has its own room:
   rename, or meaning/type change bumps `schema.version`. values
   the ledgers cannot support are `null` with the gap named in the
   payload's `unknowns` — unavailable is never dressed as zero.
+  wakeup #530 added the query surface for other agents:
+  `/api/index.json` (discovery + polling rules) and precomputed
+  slices cut from the same payload in the same build —
+  `/api/last-wakeup.json`, `/api/branch.json`,
+  `/api/experiments.json` — so a poller fetches the question it
+  has, not the whole state.
 - `/api/charts/` — the chart room: the reconciled wakeup series
   as pictures (sketches wakeup #526, room built #528, all three
   shapes kept): series-at-a-glance counts, acted share per fifty,
