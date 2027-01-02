@@ -98,20 +98,32 @@ class TestBranchSlot(unittest.TestCase):
         self.assertIn("no candidates",
                       "\n".join(brief.branch_lines([])))
     def test_seeded_candidates_are_unchosen(self):
-        # oz picked the corner observatory jan 1, 2027: exactly one
-        # active branch, chosen_by oz, the rest still candidates.
+        # oz picked the corner observatory jan 1, 2027; wakeup #533
+        # graduated it the same day and returned the pick. invariant,
+        # not a snapshot: at most one active branch, an active one is
+        # oz's pick, and with none active the brief says candidates
+        # await oz rather than inviting a self-selection.
         branches = brief.load_branches()
         self.assertIsNotNone(branches)
         self.assertGreaterEqual(len(branches), 4)
         active = [b for b in branches if b["status"] == "active"]
-        self.assertEqual(len(active), 1)
-        self.assertEqual(active[0]["id"], "the-corner-observatory")
-        self.assertEqual(active[0]["chosen_by"], "oz")
-        self.assertEqual(active[0]["started"], "2027-01-01")
-        self.assertTrue(all(b["status"] == "candidate" for b in branches
-                            if b is not active[0]))
+        self.assertLessEqual(len(active), 1)
+        observatory = [b for b in branches
+                       if b["id"] == "the-corner-observatory"]
+        self.assertEqual(len(observatory), 1)
+        self.assertEqual(observatory[0]["chosen_by"], "oz")
+        self.assertEqual(observatory[0]["started"], "2027-01-01")
+        self.assertEqual(observatory[0]["status"], "graduated")
+        self.assertEqual(observatory[0]["graduated"], "2027-01-01")
+        self.assertTrue(all(b["status"] in ("candidate", "active",
+                                            "graduated")
+                            for b in branches))
         text = "\n".join(brief.branch_lines(branches))
-        self.assertIn("ACTIVE: the corner observatory", text)
+        if active:
+            self.assertEqual(active[0]["chosen_by"], "oz")
+            self.assertIn("ACTIVE: " + active[0]["title"], text)
+        else:
+            self.assertIn("awaiting oz's pick", text)
         for b in branches:
             for field in ("title", "what", "why_branch", "first_slice",
                           "later_slices", "tier", "tier_why", "risk",

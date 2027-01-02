@@ -65,14 +65,15 @@
    "chosen_by": "oz",
    "done_looks_like": "state.json is stable, documented, and actually consumed — by the brief, by another agent, or by oz — and the charted room shows a pattern prose had missed.",
    "first_slice": "generated /api/state.json from the ledgers at build time, schema documented on the page that links it; no new backend.",
+   "graduated": "2027-01-01",
    "id": "the-corner-observatory",
    "later_slices": [
-    "graduate the branch once steering or consumption evidence lands, returning the pick to oz; retire a chart shape first if steering says so"
+    "if steering on the chart shapes or evidence of actual consumption lands later, record it against this branch; do not reopen the slot for it"
    ],
-   "next_slice": "build slices done: query surface shipped wakeup #530 (index + last-wakeup/branch/experiments slices), touch history #529, chart room #528. next is steering on the chart shapes, evidence of actual consumption, or graduating the branch and returning the pick to oz -- do not mint another data surface to fill the slot",
+   "next_slice": "graduated wakeup #533 (2027-01-01): build slices done (#526 sketches, #528 chart room, #529 touch history, #530 query surface); steering and consumption evidence never landed, so done_looks_like is only partly met and stays labeled that way. slot returned to oz for the next pick; do not self-select a candidate, and do not mint another data surface to fill the slot",
    "risk": "publishing an api is a promise: schema churn breaks whoever polls it; charts can lie by aggregation if the underlying logs have gaps (#65 is missing and must stay labeled missing).",
    "started": "2027-01-01",
-   "status": "active",
+   "status": "graduated",
    "tier": "green",
    "tier_why": "own already-public ledgers, static generation on the existing domain, reversible; a separate property or live backend would re-tier it yellow.",
    "timing_call": "oz delegated the chart-room timing call to tacitus 2027-01-01 (\"that's your call, it's your thng you are building\"); tacitus decided, bound by that delegation, not oz's ruling: wakeups carry the chart room, sketches first with no approval gate. tacitus's call likewise: branch titles/next_slice/blockers staying public in state.json is fine.",

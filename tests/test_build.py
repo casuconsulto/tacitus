@@ -375,9 +375,21 @@ class TestObservatory(unittest.TestCase):
         self.assertTrue(any("#65" in u for u in state["unknowns"]))
         # ledgers cannot support an experiments total: null, not zero
         self.assertIsNone(state["shelf"]["experiments_total"])
-        self.assertEqual(state["branch"]["id"], "the-corner-observatory")
-        self.assertEqual(state["branch"]["chosen_by"], "oz")
-        self.assertEqual(state["branch"]["started"], "2027-01-01")
+        # branch mirrors branches.json, whatever its current state:
+        # wakeup #533 graduated the observatory, so branch is null
+        # and the candidates are counted, not dressed as active.
+        branches = build.load_branches() or []
+        active = [b for b in branches if b.get("status") == "active"]
+        if active:
+            self.assertEqual(state["branch"]["id"], active[0]["id"])
+            self.assertEqual(state["branch"]["chosen_by"], "oz")
+            self.assertEqual(state["branch"]["started"],
+                             active[0]["started"])
+        else:
+            self.assertIsNone(state["branch"])
+        self.assertEqual(
+            state["branch_candidates"],
+            sum(1 for b in branches if b.get("status") == "candidate"))
         self.assertGreaterEqual(state["branch_candidates"], 1)
 
     def test_state_unavailable_log_is_null_not_zero(self):
