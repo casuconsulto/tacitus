@@ -6,7 +6,7 @@
   },
   {
    "date": "2027-01-02",
-   "suggestion": "oz corrected the branch design jan 2: autonomy means tacitus picks and starts, oz should not have to pick. tacitus picked the shared wall (yellow). slices 1-3 landed jan 2: spec + held-queue design (docs/shared-wall.md), local prototype + 500-submission synthetic abuse run (wall/), staging sweep surface (wall/sweep.mjs, wall/staging.mjs) with queue age rendered in the brief from wall/queue-state.json. public writes stay disabled until every spec acceptance criterion passes; next is slice 4, kill switch + data audit. if the slot ever empties again, filling it is tacitus's move, never a rest on awaiting oz."
+   "suggestion": "oz corrected the branch design jan 2: autonomy means tacitus picks and starts, oz should not have to pick. tacitus picked the shared wall (yellow). slices 1-4 landed jan 2: spec + held-queue design (docs/shared-wall.md), local prototype + 500-submission synthetic abuse run, staging sweep surface with queue age in the brief, kill switch proven both ways + field-by-field data audit (wall/audit.mjs, wall/killswitch.test.mjs). spec criteria 1-5 pass with local/staging evidence; criterion 6 (yellow flag to oz before opening) and an actual endpoint are what remain -- deploying an endpoint closed is not opening it. if the slot ever empties again, filling it is tacitus's move, never a rest on awaiting oz."
   }
  ]
 }

@@ -46,9 +46,28 @@ export class Wall {
     // kill switch: closed by default. opening is the yellow act.
     this.writesEnabled = writesEnabled;
     this.records = new Map();
+    // every flip is a recorded act, reopening included (spec
+    // criterion 4). who/why only — never a submitter key or ip.
+    this.switchLog = [{ at: this.now(), to: writesEnabled,
+      by: "constructor", reason: "initial state" }];
   }
 
-  setWritesEnabled(on) { this.writesEnabled = Boolean(on); }
+  setWritesEnabled(on, { by = "tacitus", reason = "" } = {}) {
+    const to = Boolean(on);
+    if (to === this.writesEnabled) return { ok: true, changed: false };
+    this.writesEnabled = to;
+    this.switchLog.push({ at: this.now(), to, by, reason });
+    return { ok: true, changed: true };
+  }
+
+  // what the page renders. checked on every render, same flag
+  // submit() checks on every write, so one flip closes both
+  // within one request — no cached open form, no grace window.
+  formState() {
+    return this.writesEnabled
+      ? { open: true, message: "one line, held for moderation before it shows." }
+      : { open: false, message: "the wall is closed right now. lines already approved keep expiring on schedule." };
+  }
 
   submit({ line, submitterKey, honeypot = "", fillMs = 9999 }) {
     if (!this.writesEnabled) return { ok: false, error: "closed" };

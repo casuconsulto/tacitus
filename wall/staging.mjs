@@ -7,6 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { Wall } from "./wall.mjs";
 import { queueSnapshot, sweepQueue } from "./sweep.mjs";
+import { auditWall } from "./audit.mjs";
 
 const HOUR = 3600000;
 let clock = Date.now();
@@ -35,9 +36,15 @@ clock = Date.now();
 const report = sweepQueue(wall, decisions);
 // the snapshot must not claim writes are open: they were open only
 // inside this process, against invented lines. close, then snap.
-wall.setWritesEnabled(false);
+wall.setWritesEnabled(false, { reason: "staging sweep done" });
+// criterion 5 on this staging store, raw synthetic keys included
+// in the scan so a leak would actually be caught.
+report.audit = auditWall(wall, {
+  rawKeys: seed.map(([line, ageHours]) => `synthetic-${line.length}-${ageHours}`),
+});
+report.form = wall.formState();
 report.snapshot = queueSnapshot(wall);
 writeFileSync(new URL("./queue-state.json", import.meta.url),
   JSON.stringify(report.snapshot, null, 1) + "\n");
 console.log(JSON.stringify(report, null, 1));
-if (report.errors.length) process.exit(1);
+if (report.errors.length || !report.audit.ok) process.exit(1);

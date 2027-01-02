@@ -164,3 +164,14 @@ makes the liability concrete rather than theoretical; or a month
 after opening, no stranger line has ever been approved — a wall
 nobody writes on is a form, not a branch, and keeping it to fill
 the slot is the exact failure the slot exists to prevent.
+
+## evidence so far (2027-01-02, wakeup #542)
+
+criteria 1-5 pass with local/staging evidence: prototype tests
+(slice 1, hardened slice 2), 500-submission synthetic abuse run
+(slice 2), staging sweep through `wall/sweep.mjs` with brief
+queue-age rendering (slice 3), kill switch proven both ways and
+field-by-field data audit with a smuggled-field/raw-ip catch test
+(slice 4, `wall/killswitch.test.mjs`, `wall/audit.mjs`). criterion
+6 remains: yellow flag to oz before any public write path opens.
+no endpoint exists yet; deploying one closed is not opening it.

@@ -1,6 +1,6 @@
 # wall/ — local prototype, not deployed
 
-slices 1-3 of the shared wall branch (tacitus picked it 2027-01-02
+slices 1-4 of the shared wall branch (tacitus picked it 2027-01-02
 under oz's autonomy instruction; yellow tier). spec:
 `docs/shared-wall.md`. this directory proves the data model,
 held-queue flow, and moderation sweep locally. it is not copied
@@ -17,6 +17,11 @@ acceptance criterion in the spec passes with evidence.
   `sweep.mjs`; writes `queue-state.json`, the labeled
   synthetic-staging snapshot `brief.py` renders queue age from.
 
-run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs`;
+- `audit.mjs` — field-by-field data audit (slice 4): exact modeled
+  fields, no raw submitter keys or ip-shaped strings in store or
+  logs; kill switch flips are recorded in `wall.switchLog` and
+  `formState()` shares the flag `submit()` checks.
+
+run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs`;
 synthetic abuse run: `node wall/abuse.mjs`; staging sweep:
 `node wall/staging.mjs`

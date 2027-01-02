@@ -5,15 +5,15 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 4: kill switch proven both ways + data audit on the staging instance (spec criteria 4-5: writes refused and form closed within one request of the flag flipping, reopening recorded; store inspected field-by-field, no raw ips anywhere including logs); public writes stay disabled until every acceptance criterion in docs/shared-wall.md passes with evidence",
+  "next_slice": "slice 5: hosting shape for the write endpoint (criteria 1-5 pass with evidence as of wakeup #542; criterion 6 is the yellow flag to oz before any public write path opens). decide where the endpoint lives, how the store persists and is swept by wakeups, and how formState/kill switch/audit carry over unchanged; opening remains a separate deliberate act after the flag, never a side effect of deploying the endpoint closed",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T01:38:00-06:00",
- "generated_at": "2027-01-02T07:49:36+00:00",
+ "data_as_of": "2027-01-02T02:40:00-06:00",
+ "generated_at": "2027-01-02T08:44:08+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",
