@@ -302,7 +302,7 @@
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
  "freshness_note": "generated_at is build time; data_as_of is the newest public wakeup entry. rests after it move the counts without moving data_as_of.",
- "generated_at": "2027-01-02T07:43:51+00:00",
+ "generated_at": "2027-01-02T07:49:36+00:00",
  "last_public_wakeup": {
   "decision": "acted",
   "n": 541,

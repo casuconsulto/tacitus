@@ -172,6 +172,17 @@ class TestDoorLine(unittest.TestCase):
     def test_stale(self):
         line = brief.door_line(self.W, fetch=lambda u: (200, '<x data-since="2026-12-16T22:15:00-06:00">'))
         self.assertIn("STALE", line)
+    def test_stale_carries_ship_command(self):
+        # wakeups #540/#541: deploy owed twice because the ingest
+        # route was undiscoverable; the stale line must carry it.
+        line = brief.door_line(self.W, fetch=lambda u: (200, '<x data-since="2026-12-16T22:15:00-06:00">'))
+        self.assertIn("ingest.py ship", line)
+        self.assertIn("--project tacitus", line)
+        self.assertIn("gate evaluation only", line)
+    def test_wakeup_prompt_carries_ship_command(self):
+        wakeup = (brief.HERE / "WAKEUP.md").read_text()
+        self.assertIn("ingest.py ship", wakeup)
+        self.assertIn("gate evaluation only", wakeup)
     def test_down(self):
         line = brief.door_line(self.W, fetch=lambda u: (402, ""))
         self.assertIn("402", line)

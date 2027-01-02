@@ -288,7 +288,7 @@
   }
  ],
  "experiments_method": "touch_wakeups = public wakeup notes mentioning the experiment by number or known alias (same table the brief uses); mentions, not edits -- see unknowns",
- "generated_at": "2027-01-02T07:43:51+00:00",
+ "generated_at": "2027-01-02T07:49:36+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-experiments",

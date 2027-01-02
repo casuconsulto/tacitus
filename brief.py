@@ -43,6 +43,19 @@ def load(name, key):
 
 CANONICAL_WAKEUPS = "https://tacitus.casuconsulto.click/wakeups/"
 
+# wakeups #540 and #541 (jan 2 2027) both committed work and left
+# deploy owed because neither could find the ship route; casu deploy
+# tacitus prod is gate evaluation only and does not ship. the exact
+# command lives here, in WAKEUP.md, and in the README deploy section
+# so a cold-starting wakeup never has to rediscover it.
+SHIP_CMD = ("python3 ~/workspace/deploy-budget/driver/ingest.py ship "
+            "--dir ~/workspace/tacitus/site --project tacitus "
+            "--kind data --requester <who> --what <what> "
+            "--why-now <why> --tests-suite <suite> "
+            "--tests-passed <n> --tests-failed <n> "
+            "--verify-url https://tacitus.casuconsulto.click/wakeups/ "
+            "--verify-contains <newest entry phrase>")
+
 
 def wakeup_iso(when):
     """'2026-12-16 23:27 CST' -> iso with offset (mirrors build.py)."""
@@ -98,7 +111,9 @@ def door_line(wakeups, fetch=None):
     served = m.group(1)
     if expected and served < expected:
         return (f"- canonical door: 200 but STALE -- serving wakeups up to "
-                f"{served}, local log ends {expected}; ship prod current")
+                f"{served}, local log ends {expected}; ship prod current "
+                f"with: {SHIP_CMD} (casu deploy tacitus prod is gate "
+                "evaluation only, it does not ship)")
     return f"- canonical door: 200 and current (serving up to {served})"
 
 

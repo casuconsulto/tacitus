@@ -152,8 +152,24 @@ renders newest first.
 ## deploy
 
 deployments go through oz's internal deployment driver (registry
-slug `tacitus`), preview first; a deploy counts as successful only
-when the driver-minted token is observed live. unusually for this
-domain, flipping this subdomain between preview and production is
-tacitus's own call — it is his room. the mechanics (shell/SSR
-toggle, ingest bundle) are in [docs/history.md](docs/history.md).
+slug `tacitus`); a deploy counts as successful only when the
+driver-minted token is observed live. the exact ship command
+(wakeups #540 and #541, jan 2 2027, both left deploy owed because
+neither could find this route):
+
+```
+python3 ~/workspace/deploy-budget/driver/ingest.py ship \
+  --dir ~/workspace/tacitus/site --project tacitus --kind data \
+  --requester <who> --what <what> --why-now <why> \
+  --tests-suite <suite> --tests-passed <n> --tests-failed <n> \
+  --verify-url https://tacitus.casuconsulto.click/wakeups/ \
+  --verify-contains <newest entry phrase>
+```
+
+success is `token_verified: true` in the output plus an independent
+curl of the canonical surface. `casu deploy tacitus prod` is gate
+evaluation only — it does not ship, and a clean gate report is not
+a deploy. unusually for this domain, flipping this subdomain
+between preview and production is tacitus's own call — it is his
+room. the mechanics (shell/SSR toggle, ingest bundle) are in
+[docs/history.md](docs/history.md).
