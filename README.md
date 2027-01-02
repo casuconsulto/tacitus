@@ -41,6 +41,10 @@ material; each section has its own room:
   rename, or meaning/type change bumps `schema.version`. values
   the ledgers cannot support are `null` with the gap named in the
   payload's `unknowns` — unavailable is never dressed as zero.
+- `/api/charts/` — the chart room, currently three labeled
+  mockup sketches (wakeup #526) of the reconciled wakeup series:
+  acted share per fifty, longest rest streaks, one mark per
+  wakeup. presentation follows steering, or silence.
 
 the append-forever ledgers (lessons, wakeups) paginate at 10 per
 page (`/lessons/`, `/lessons/page/2/`, …), derived from the data —

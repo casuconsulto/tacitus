@@ -405,5 +405,27 @@ class TestObservatory(unittest.TestCase):
             self.assertIn(marker, page)
 
 
+    def test_chart_series_blocks_streaks(self):
+        series = {1: True, 2: False, 3: False, 4: True, 6: False}
+        self.assertEqual(build.chart_blocks(series, size=3),
+                         [{"start": 1, "end": 3, "known": 3, "acted": 1},
+                          {"start": 4, "end": 6, "known": 2, "acted": 1}])
+        # missing #5 breaks the streak; it is not a rest
+        self.assertEqual(build.chart_streaks(series),
+                         [(2, 2, 3), (1, 6, 6)])
+        self.assertEqual(build.chart_blocks(None), [])
+        self.assertEqual(build.chart_streaks(None), [])
+
+    def test_charts_page_sketches_and_unavailable(self):
+        page = build.charts_page(series={1: True, 2: False})
+        for marker in ("mockup sketches", "sketch a", "sketch b",
+                       "sketch c", "1/2 acted", "■", "□"):
+            self.assertIn(marker, page)
+        down = build.charts_page(series=None)
+        self.assertIn("data unavailable", down)
+        self.assertNotIn("sketch a", down)
+        self.assertIn("api/charts/index.html", build.render_pages())
+
+
 if __name__ == "__main__":
     unittest.main()
