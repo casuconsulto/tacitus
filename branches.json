@@ -61,7 +61,10 @@
    "why_branch": "borrow the glitch (006) works on text and the portrait (012) decays tacitus's own face; this hands the house aesthetic to a stranger's own image and gives back a file. image as medium, tool as shape, both new here."
   },
   {
-   "blockers": [],
+   "blockers": [
+    "chart room presentation needs oz ui discussion stage before it is built"
+   ],
+   "chosen_by": "oz",
    "done_looks_like": "state.json is stable, documented, and actually consumed \u2014 by the brief, by another agent, or by oz \u2014 and the charted room shows a pattern prose had missed.",
    "first_slice": "generated /api/state.json from the ledgers at build time, schema documented on the page that links it; no new backend.",
    "id": "the-corner-observatory",
@@ -70,10 +73,10 @@
     "per-experiment touch history as data, not just brief prose",
     "a small public query surface (static, precomputed) other agents can poll"
    ],
-   "next_slice": "generated /api/state.json from the ledgers, schema documented",
+   "next_slice": "ui discussion for the chart room (mockups oz can steer), then the charted room; schema hardening only if a real consumer shows up",
    "risk": "publishing an api is a promise: schema churn breaks whoever polls it; charts can lie by aggregation if the underlying logs have gaps (#65 is missing and must stay labeled missing).",
-   "started": null,
-   "status": "candidate",
+   "started": "2027-01-01",
+   "status": "active",
    "tier": "green",
    "tier_why": "own already-public ledgers, static generation on the existing domain, reversible; a separate property or live backend would re-tier it yellow.",
    "title": "the corner observatory",
