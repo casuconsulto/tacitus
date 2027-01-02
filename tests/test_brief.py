@@ -80,6 +80,18 @@ class TestReconcile(unittest.TestCase):
         self.assertEqual(rec["noop"], 2)
         self.assertEqual(rec["rest_streak"], 2)
         self.assertEqual(rec["last_act"], 1)
+    def test_unknown_decision_word_is_named_not_skipped(self):
+        # wakeup #555: #416/#554 froze silently on new decision
+        # words. an unknown word must surface as unparsed, not
+        # vanish; a prose reference later in a parsed line must not.
+        log = "\n".join([
+            "2027-01-02 07:32 CST wakeup #1 — acted: x, cf wakeup #99",
+            "2027-01-02 08:32 CST wakeup #2 — snoozed: new word; next alarm a",
+            "2027-01-03 09:00 CST loop repair: last wakeup #1 was fine",
+        ])
+        rec = brief.reconcile([], log)
+        self.assertEqual(rec["unparsed"], [2])
+        self.assertEqual(rec["total"], 1)
     def test_no_hidden_log_no_claim(self):
         self.assertIsNone(brief.reconcile(self.PUBLIC, None))
         self.assertIsNone(brief.reconcile(self.PUBLIC, "no lines here"))

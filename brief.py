@@ -227,8 +227,20 @@ def reconcile(wakeups, log_text):
         return None
     by_n = {}
     reasons = {}
+    unparsed = []
     for line in log_text.splitlines():
         m = LOG_LINE.search(line)
+        # wakeup #555: #416 and #554 both froze this brief the same
+        # way -- a new decision word the regex did not know, skipped
+        # silently, counts frozen at the last word it did know.
+        # adding words one freeze at a time is not a mechanism. a
+        # line whose first "wakeup #N" carries no known decision
+        # word is named in the brief, so the next vocabulary drift
+        # is loud instead of polite.
+        first = re.search(r"wakeup #(\d+)", line)
+        if first and not (m and m.group(1) == first.group(1)
+                          and m.start() == first.start()):
+            unparsed.append(int(first.group(1)))
         if m:
             by_n[int(m.group(1))] = m.group(2)
             # wakeup #487: #482-486 rested in the identical sentence,
@@ -278,6 +290,10 @@ def reconcile(wakeups, log_text):
         "last_act": n if n in by_n else None,
         "unshipped": sorted(n for n in by_n if n not in public_ns),
         "missing": [n for n in range(1, total + 1) if n not in by_n],
+        # a number already counted from its own line is not frozen,
+        # whatever a later repair note says about it (#309, caught
+        # as a false alarm the first run of this check, #555)
+        "unparsed": sorted(set(unparsed) - set(by_n)),
     }
 
 
@@ -447,6 +463,10 @@ def main():
                   f"{num_ranges(rec['unshipped'])}")
         if rec["missing"]:
             print(f"  missing from both logs: {num_ranges(rec['missing'])}")
+        if rec["unparsed"]:
+            print(f"  UNPARSED log lines (unknown decision word; "
+                  f"counts above may be frozen): "
+                  f"{num_ranges(rec['unparsed'])}")
     else:
         print(f"- wakeups: {len(wakeups)} ({acted} acted, "
               f"{len(wakeups) - acted} no-op) — public entries only, "
