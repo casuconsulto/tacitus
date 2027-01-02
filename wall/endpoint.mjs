@@ -26,7 +26,7 @@ import { loadWall, saveWall, storeMtimeMs } from "./store.mjs";
 
 const MAX_BODY = 2048;
 
-export function createWallServer({
+export function createWallHandler({
   storePath, salt, now = () => Date.now(),
   origin = "https://tacitus.casuconsulto.click",
   trustProxy = false, log = () => {},
@@ -58,48 +58,77 @@ export function createWallServer({
     return status;
   };
 
-  const server = createServer((req, res) => {
+  return async (req, res) => {
     let status = 500;
     try {
       reloadIfChanged();
-      const path = new URL(req.url, "http://wall").pathname;
-      if (req.method === "GET" && path === "/wall/state") {
+      // standalone main.mjs serves /wall/*; the lazy tenant host
+      // strips the /wall tenant segment before the handler runs,
+      // so both shapes name the same two routes and nothing else.
+      const rawPath = new URL(req.url, "http://wall").pathname;
+      const path = rawPath.startsWith("/wall/")
+        ? rawPath.slice(5) : rawPath;
+      if (req.method === "GET" && path === "/state") {
         status = send(res, 200, {
           form: wall.formState(),
           lines: wall.approvedLines(),
         });
-      } else if (req.method === "POST" && path === "/wall/submit") {
-        const chunks = [];
-        let size = 0;
-        req.on("data", (c) => {
-          size += c.length;
-          if (size <= MAX_BODY) chunks.push(c);
-        });
-        req.on("end", () => {
-          let s;
-          try {
-            if (size > MAX_BODY) {
-              s = send(res, 413, { ok: false, error: "too-big" });
-            } else {
-              const body = JSON.parse(Buffer.concat(chunks).toString());
-              const submitterKey = trustProxy
-                ? String(req.headers["x-forwarded-for"] ?? "")
-                    .split(",")[0].trim() || req.socket.remoteAddress
-                : req.socket.remoteAddress;
-              const r = wall.submit({
-                line: body.line, honeypot: body.honeypot ?? "",
-                fillMs: body.fillMs ?? 0, submitterKey,
-              });
-              if (r.ok) persist();
-              s = send(res, r.ok ? 201 : 403, r);
-            }
-          } catch {
-            s = send(res, 400, { ok: false, error: "bad-json" });
+      } else if (req.method === "POST" && path === "/submit") {
+        // two transports, one cap: standalone streams the body;
+        // the lazy host hands over a pre-parsed req.body (object
+        // for json, Buffer otherwise) and no socket at all.
+        let body = null, size = 0, badJson = false;
+        if (req.body !== undefined) {
+          if (Buffer.isBuffer(req.body) || typeof req.body === "string") {
+            size = Buffer.byteLength(req.body);
+            try { body = JSON.parse(req.body.toString()); }
+            catch { badJson = true; }
+          } else {
+            body = req.body;
+            size = Buffer.byteLength(JSON.stringify(body ?? null));
           }
-          log(`${req.method} ${path} ${s}`);
-        });
-        return;
-      } else if (req.method === "OPTIONS" && path.startsWith("/wall/")) {
+        } else {
+          const chunks = [];
+          for await (const c of req) {
+            size += c.length;
+            if (size <= MAX_BODY) chunks.push(c);
+          }
+          if (size <= MAX_BODY) {
+            try { body = JSON.parse(Buffer.concat(chunks).toString()); }
+            catch { badJson = true; }
+          }
+        }
+        if (size > MAX_BODY) {
+          status = send(res, 413, { ok: false, error: "too-big" });
+        } else if (badJson || body === null || typeof body !== "object") {
+          status = send(res, 400, { ok: false, error: "bad-json" });
+        } else {
+          // trustProxy takes the LAST forwarded-for entry: the
+          // entry the nearest proxy appended is its peer; earlier
+          // entries are whatever the client claimed. taking the
+          // first (slice 5) let a submitter mint a fresh identity
+          // per request by spoofing the header.
+          const forwarded = String(req.headers["x-forwarded-for"] ?? "")
+            .split(",").map((x) => x.trim()).filter(Boolean);
+          const submitterKey = trustProxy
+            ? forwarded[forwarded.length - 1] || req.socket?.remoteAddress
+            : req.socket?.remoteAddress;
+          if (!submitterKey) {
+            // no socket and no trusted forwarded key: every
+            // stranger would hash to the same identity, so refuse
+            // rather than enforce one-line-per-everyone.
+            status = send(res, 503, { ok: false, error: "wall-unavailable" });
+          } else {
+            const r = wall.submit({
+              line: body.line, honeypot: body.honeypot ?? "",
+              fillMs: body.fillMs ?? 0, submitterKey,
+            });
+            if (r.ok) persist();
+            status = send(res, r.ok ? 201 : 403, r);
+          }
+        }
+      } else if (req.method === "OPTIONS" &&
+          (path === "/state" || path === "/submit")) {
         res.writeHead(204, {
           "access-control-allow-origin": origin,
           "access-control-allow-methods": "GET, POST",
@@ -115,6 +144,9 @@ export function createWallServer({
       status = send(res, 503, { ok: false, error: "wall-unavailable" });
     }
     log(`${req.method} ${new URL(req.url, "http://wall").pathname} ${status}`);
-  });
-  return server;
+  };
+}
+
+export function createWallServer(opts = {}) {
+  return createServer(createWallHandler(opts));
 }

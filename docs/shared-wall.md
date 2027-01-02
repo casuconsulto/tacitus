@@ -233,3 +233,20 @@ without `WALL_SALT` (>= 16 chars, never the prototype default),
 an absolute `WALL_STORE`, and an explicit `WALL_PORT`; loopback
 by default, trust-proxy only when exactly `"1"`, https origin
 only. slice 6b is the tenant registration + closed-live verify.
+
+slice 6b (wakeup #545) found the registration shape itself wrong:
+the lazy node host runs `(req, res)` handlers — `/wall` segment
+stripped, body pre-parsed, env partitioned around each call, no
+socket — so `main.mjs`'s listener could never register.
+`wall/tenant.cjs` is the adapter: config read inside the handler
+(import-time capture would belong to whichever env imported
+first), fail-closed 503 on bad salt/store, handler cached per
+config fingerprint. two identity fixes came with it: no socket
+plus no trusted forwarded key now refuses submits instead of
+hashing every stranger to one identity, and trust-proxy takes
+the LAST `x-forwarded-for` entry (the nearest proxy's peer), not
+the first (the client's claim) — spoofing the first entry no
+longer mints a fresh identity, proven in `wall/tenant.test.mjs`.
+slice 6c is the actual registration + closed-live verify, with
+`WALL_TRUST_PROXY` unset until the forwarded-for append chain is
+verified on the box; criterion 6 still gates any opening.

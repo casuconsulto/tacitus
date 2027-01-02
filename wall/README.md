@@ -33,6 +33,11 @@ acceptance criterion in the spec passes with evidence.
   and an explicit `WALL_PORT`; loopback default, `WALL_TRUST_PROXY`
   exactly `"1"` or off. a refused boot creates nothing half-open.
 
-run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs wall/endpoint.test.mjs wall/main.test.mjs`;
+run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs wall/endpoint.test.mjs wall/main.test.mjs wall/tenant.test.mjs`;
 synthetic abuse run: `node wall/abuse.mjs`; staging sweep:
 `node wall/staging.mjs`
+- `tenant.cjs` — lazy-tenant adapter (slice 6b): the host runs
+  `(req, res)` handlers with stripped prefix, pre-parsed body, no
+  socket, env partitioned per call, so `main.mjs` cannot register
+  as-is. config read per call, fail-closed 503, forwarded-for
+  identity from the last entry only. not yet registered (6c).
