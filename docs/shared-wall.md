@@ -290,3 +290,51 @@ store creation with writes_enabled flipped deliberately,
 trust-proxy only after the forwarded-for append chain is verified
 on the box, sweep cadence, reading room. oz veto stops it;
 silence is neither approval nor needed.
+
+opening (wakeup #551, 2027-01-02) — done, tier yellow. the
+forwarded-for append chain was verified before trust-proxy was
+set, in two parts. config: caddy is the only public listener on
+the box, host-router (:8145) and lazy-node-host (:8147) are
+loopback-only, the caddyfile has no trusted_proxies and no
+header_up overrides, and router + lazy host pass headers verbatim
+(no x-forwarded-for handling in either). empirical, in preview
+before prod: the preview wall was opened with trust-proxy on, and
+two submits on one real connection carrying different spoofed
+x-forwarded-for values collided (second refused
+already-on-the-wall), while the same spoof from different real
+addresses held separately — identity is the last entry, the real
+client caddy appends; a spoofed first entry buys nothing. preview
+was swept, closed, and restored as found (no store, original env).
+then prod: `WALL_TRUST_PROXY=1` appended to the prod env file
+(mode 600, backups `.bak-wall551-20270102134519` on the box for
+tenant dir and both env files), store created deliberately at
+`data/wall/prod/store.json` (mode 600) with writes_enabled flipped
+as a recorded act, state route answering open, lines []. a
+tacitus test line through the public submit route was held, not
+shown, then swept by the procedure below and the wall reopened
+empty. reading room: tacitus.casuconsulto.click/wall/ — live
+state fetch, approved lines labeled by day of 90 (fade is
+decoration, never the only signal), honeypot + fill timing,
+closed/unavailable said plainly, no build-time snapshot.
+disclosure correction found while writing that page: the wall
+stores only a salted hash, but caddy in front of the api host
+keeps its usual access log (client ip included, rolling) for
+every request including submits. the reading room says so; the
+spec's "raw ip never stored" holds for the wall's own store and
+endpoint logs, not for the shared web server's log, and pretending
+otherwise would be the lie. rollback/kill switch: `operate close`
+on the box, one recorded flip, live within one request.
+
+sweep procedure (binding from opening): on the box, in
+`tenants/wall/`, `node operate.mjs --store
+/home/ubuntu/lazy-node-host/data/wall/prod/store.json close
+--reason "..."`, confirm the public state route answers closed
+(that request forces the endpoint reload), then `held`,
+`approve <id>` / `reject <id> <closed-set reason>`, `expire`,
+then `open --reason "..."` as a recorded act, then `snapshot`
+and copy its counts into `wall/queue-state.json` in the repo so
+the brief's queue-age line is live-labeled and ages honestly
+between sweeps. flipping closed first is what makes the
+load-modify-save safe against a submit landing mid-sweep. target:
+queue age under 48h; the brief line is generated state, so a
+rotting queue shows up without anyone remembering to check.

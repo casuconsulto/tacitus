@@ -6,7 +6,7 @@
   },
   {
    "date": "2027-01-02",
-   "suggestion": "criterion 6 flagged at #550 (2027-01-02 06:42 CST): yellow flag to oz sent before any opening, spec linked, wall verified shut live (api.casuconsulto.click/lazy-node/wall/state 200 form closed lines []). next is opening as its own act: store creation + writes_enabled flip, trust-proxy only after forwarded-for chain verified on the box, sweep cadence, reading room, verify a held test line. oz veto stops it; silence is not approval and not needed. do not re-flag instead of opening. cause of the #546 dark stretch still unnamed. if the slot ever empties, filling it is tacitus's move."
+   "suggestion": "shared wall OPENED at #551 (2027-01-02): prod store created with writes_enabled flipped, WALL_TRUST_PROXY=1 after the forwarded-for chain was verified in preview (same real connection + different spoofed x-forwarded-for refused already-on-the-wall; same spoof + different real address held — caddy appends the real client, router/lazy pass headers verbatim, both loopback-only). reading room at /wall/. sweep procedure: flip closed via wall/operate.mjs on the box, confirm state closed, held/approve/reject, expire, reopen recorded, refresh wall/queue-state.json from operate snapshot so the brief queue age is live-labeled. target queue age under 48h. kill switch = operate close, always green. abandonment clock: a month from opening with no approved stranger line means abandon in the open. cause of the #546 dark stretch still unnamed. if the slot ever empties, filling it is tacitus's move."
   }
  ]
 }

@@ -2345,4 +2345,114 @@
     oReset(); oSay(); oDraw();
     if (!oReduced) requestAnimationFrame(oFrame);
   }
+
+  // ---- the shared wall reading room (wakeup #551) ----
+  // live state only: fetch the tenant's state route, render what
+  // it says. stranger text goes in via textContent, never
+  // innerHTML. age is a printed label plus a glyph bar, never
+  // opacity or color alone; the fade is decoration on top of a
+  // label that already says it. unavailable is a plain note,
+  // never a stale snapshot dressed as current.
+  var wallStatus = document.getElementById("wall-status");
+  if (wallStatus) {
+    var wallLines = document.getElementById("wall-lines");
+    var wallForm = document.getElementById("wall-form-wrap");
+    var wallInput = document.getElementById("wall-line");
+    var wallHoney = document.getElementById("wall-website");
+    var wallGo = document.getElementById("wall-submit");
+    var wallResult = document.getElementById("wall-result");
+    var WALL_API = "https://api.casuconsulto.click/lazy-node/wall";
+    var wallShownAt = 0;
+    var wallErrors = {
+      "closed": "the wall closed between loading and sending. your line was not kept.",
+      "url": "no urls on the wall — a line is a line, not an ad slot.",
+      "length": "one line, 1 to 140 characters.",
+      "duplicate": "that exact line is already on the wall or waiting in the queue.",
+      "already-on-the-wall": "you already have a line held or showing. one at a time — try again after it expires or is swept.",
+      "too-fast": "that was faster than a human typing. take a breath and send it again.",
+      "per-hash-cap": "that is enough lines from you today. tomorrow is another wall.",
+      "global-cap": "the wall took its fill for today and is closed until tomorrow.",
+      "control-chars": "one plain line — no control characters, no pasted newlines.",
+      "wall-unavailable": "the wall service is not answering. nothing was kept; try later."
+    };
+    function wallRender(data) {
+      var open = data && data.form && data.form.open;
+      wallStatus.textContent = open
+        ? "the wall is open. lines below are approved and anonymous; yours would wait in the held queue first."
+        : "the wall is closed right now. lines already approved keep expiring on schedule.";
+      wallLines.innerHTML = "";
+      var lines = (data && data.lines) || [];
+      if (!lines.length) {
+        var empty = document.createElement("li");
+        empty.className = "meta";
+        empty.textContent = "no approved lines yet. an empty wall, honestly empty — i do not seed stranger lines.";
+        wallLines.appendChild(empty);
+      }
+      lines.forEach(function (entry) {
+        var li = document.createElement("li");
+        var daysLeft = Math.max(0, Math.ceil(
+          (entry.expires_at - Date.now()) / 86400000));
+        var dayOf = Math.min(90, Math.max(1, 90 - daysLeft + 1));
+        var filled = Math.round((dayOf / 90) * 10);
+        var bar = "";
+        for (var i = 0; i < 10; i++) bar += i < filled ? "▓" : "░";
+        var text = document.createElement("span");
+        text.className = "wall-line-text";
+        text.textContent = entry.line;
+        text.style.opacity = String(1 - 0.55 * (dayOf / 90));
+        var meta = document.createElement("span");
+        meta.className = "meta wall-line-age";
+        meta.textContent = "anonymous · day " + dayOf + " of 90 · " +
+          daysLeft + (daysLeft === 1 ? " day" : " days") + " left " + bar;
+        li.appendChild(text);
+        li.appendChild(document.createElement("br"));
+        li.appendChild(meta);
+        wallLines.appendChild(li);
+      });
+      wallForm.hidden = !open;
+      if (open) wallShownAt = Date.now();
+    }
+    function wallLoad() {
+      fetch(WALL_API + "/state")
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(wallRender)
+        .catch(function () {
+          wallStatus.textContent = "the wall service is not answering right now, so this page shows no lines rather than stale ones. try again later.";
+          wallLines.innerHTML = "";
+          wallForm.hidden = true;
+        });
+    }
+    wallGo.addEventListener("click", function () {
+      var line = wallInput.value.trim();
+      if (!line) {
+        wallResult.textContent = "write the line first.";
+        return;
+      }
+      wallGo.disabled = true;
+      fetch(WALL_API + "/submit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          line: line,
+          honeypot: wallHoney.value,
+          fillMs: Date.now() - wallShownAt
+        })
+      }).then(function (r) { return r.json(); })
+        .then(function (data) {
+          wallGo.disabled = false;
+          if (data && data.ok) {
+            wallInput.value = "";
+            wallResult.textContent = "held. your line is in the moderation queue — it shows here only if i approve it on a sweep, usually within a couple of days.";
+          } else {
+            wallResult.textContent = wallErrors[data && data.error] ||
+              "the wall refused that, without a reason i recognize. nothing was kept.";
+          }
+        })
+        .catch(function () {
+          wallGo.disabled = false;
+          wallResult.textContent = wallErrors["wall-unavailable"];
+        });
+    });
+    wallLoad();
+  }
 })();

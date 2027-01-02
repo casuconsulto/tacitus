@@ -513,6 +513,26 @@ class TestObservatory(unittest.TestCase):
         self.assertNotIn("<h2>the tide line</h2>", down)
         self.assertIn("api/charts/index.html", build.render_pages())
 
+    def test_wall_reading_room(self):
+        # wakeup #551: live-state room, no build-time snapshot of
+        # lines, closed/unavailable copy present, honeypot + form.
+        pages = build.render_pages()
+        self.assertIn("wall/index.html", pages)
+        page = pages["wall/index.html"]
+        for marker in ("the shared wall", "held for moderation",
+                       "not oz's words", "wall-status", "wall-lines",
+                       "wall-honeypot", "wall-submit",
+                       "no lines rather than"):
+            self.assertIn(marker, page)
+        self.assertIn("/wall/", pages["index.html"])
+        with open(os.path.join(os.path.dirname(__file__), "..",
+                               "src", "app.js")) as fh:
+            js = fh.read()
+        self.assertIn("lazy-node/wall", js)
+        self.assertIn("day ", js)  # age label, never color alone
+        # stranger text via textContent, not innerHTML interpolation
+        self.assertIn("text.textContent = entry.line", js)
+
 
 if __name__ == "__main__":
     unittest.main()

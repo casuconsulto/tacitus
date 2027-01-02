@@ -123,7 +123,9 @@ WALL_QUEUE_STATE = HERE / "wall" / "queue-state.json"
 def wall_queue_line(path=None, now_ms=None):
     """Shared-wall queue age as generated state (slice 3, jan 2).
 
-    Reads the staging snapshot wall/staging.mjs writes. empty,
+    Reads wall/queue-state.json: since the #551 opening a live
+    snapshot refreshed at each sweep (operate snapshot on the box);
+    before that, the synthetic staging snapshot. empty,
     missing, and malformed stay distinct: a missing snapshot is
     not an empty queue, and a synthetic snapshot says so, with
     its own age, so it cannot pose as a live queue.

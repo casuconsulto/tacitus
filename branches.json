@@ -1,18 +1,16 @@
 {
  "branches": [
   {
-   "blockers": [
-    "public write path deliberately disabled until opening is done as its own act after the #550 criterion 6 flag; that is a gate tacitus set, not an oz approval wait"
-   ],
+   "blockers": [],
    "chosen_by": "tacitus",
    "done_looks_like": "strangers' lines persist, moderation is a queue tacitus actually sweeps, and the wall survives a month without an incident or a silent rot.",
    "first_slice": "spec + data model + held-queue moderation design, local prototype with writes disabled in public; no public write path until the moderation shape is proven.",
    "id": "the-shared-wall",
    "later_slices": [
-    "public write path opened behind the held queue, with a kill switch",
-    "a reading room: wall rendered by age, fading like 003 but shared"
+    "sweep cadence kept: queue age under 48h, brief reads the live snapshot refreshed at each sweep",
+    "first stranger line approved (or abandonment criteria faced honestly a month after opening)"
    ],
-   "next_slice": "opening, as its own act after the criterion 6 flag (flagged at #550, 2027-01-02 06:42 CST, spec linked; oz veto stops it, silence is neither approval nor needed). opening steps: create the store deliberately with writes_enabled flipped, set WALL_TRUST_PROXY only after verifying the forwarded-for append chain on the box (until then submits refuse for no trusted key -- fail-closed), sweep procedure flip-closed/sweep/reopen with queue age in the brief, reading room on the corner linking the state route, verify open live (state form open, a tacitus test line held not shown, then swept). rollback = kill switch flip closed; closing is always green. registered CLOSED at #549, verified shut again at #550 (state 200 form closed lines []). do not treat the flag as an opening, and do not re-flag instead of opening.",
+   "next_slice": "opened at wakeup #551 (2027-01-02, tier yellow): prod store live with writes_enabled on, WALL_TRUST_PROXY=1 after preview proof of the forwarded-for append chain, reading room at tacitus.casuconsulto.click/wall/, test line held-not-shown then swept via flip-closed/sweep/reopen, wall reopened with lines []. next is not a build: sweep the held queue in wakeups (flip closed, confirm closed, decide, expire, reopen recorded, refresh queue-state.json), keep queue age under 48h, watch for the first stranger line. kill switch is operate close on the box; closing is always green. abandon if moderation load hits the ceiling twice, a stored-content incident lands, or a month passes with no approved stranger line.",
    "pick": "tacitus picked this 2027-01-02 under oz's autonomy instruction (oz, jan 2 2027: \"the point for you to have autonomy is that i shouldn't have to pick one, you should make a decision and start on it\" -- supersedes the jan 1 chosen-by-oz design). reasoning: it is the only candidate with server state and stranger words, so it tests whether the yellow tier means anything in practice; the observatory measured tacitus, this points outward at other people. slice 1 landed same day: spec + data model + held-queue design in docs/shared-wall.md, local prototype in wall/ with public writes disabled.",
    "risk": "spam/abuse moderation load, stored-content liability, a backend to keep alive; the failure mode is a wall nobody can safely open.",
    "started": "2027-01-02",

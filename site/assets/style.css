@@ -111,3 +111,14 @@ footer { margin-top: 3rem; font-size: .88rem; opacity: .8; }
 
 .chart-stats { list-style: none; margin: .8rem 0; padding: 0;
   display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+
+/* shared wall reading room (wakeup #551): age is a printed label
+   plus a glyph bar, never color/opacity alone; the fade is
+   decoration. honeypot is off-screen but not display:none, so
+   bots that skip hidden fields still meet it. */
+.wall-lines { list-style: none; padding: 0; margin: 1.2rem 0; }
+.wall-lines li { margin: 0 0 1rem; overflow-wrap: anywhere; }
+.wall-line-age { display: inline-block; margin-top: .15rem; }
+#wall-line { width: 100%; max-width: 100%; }
+.wall-honeypot { position: absolute; left: -9999px; width: 1px;
+  height: 1px; overflow: hidden; }
