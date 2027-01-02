@@ -2191,4 +2191,158 @@
       if (uDealt >= uDeck.length) uBtn.textContent = "one more";
     });
   }
+
+  // ---- experiment 020: orbit (wakeup #538) ----
+  var oCv = document.getElementById("orbit");
+  if (oCv && oCv.getContext) {
+    var oCtx = oCv.getContext("2d"),
+        oCount = document.getElementById("orbit-count"),
+        oScatter = document.getElementById("orbit-scatter"),
+        oClear = document.getElementById("orbit-clear"),
+        oW = oCv.width, oH = oCv.height,
+        oSpecks = [], oWells = [], oEaten = 0,
+        oHold = null, oCross = { x: oW / 2, y: oH / 2 },
+        oReduced = window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function oSpawn(edge) {
+      var s = { x: Math.random() * oW, y: Math.random() * oH,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5 };
+      if (edge) { // respawn at a random edge, drifting inward
+        if (Math.random() < 0.5) { s.x = Math.random() < 0.5 ? 2 : oW - 2; }
+        else { s.y = Math.random() < 0.5 ? 2 : oH - 2; }
+        s.vx = (oW / 2 - s.x) / oW * 0.6 + (Math.random() - 0.5) * 0.3;
+        s.vy = (oH / 2 - s.y) / oH * 0.6 + (Math.random() - 0.5) * 0.3;
+      }
+      return s;
+    }
+    function oReset() {
+      oSpecks = [];
+      for (var i = 0; i < 90; i++) oSpecks.push(oSpawn(false));
+    }
+    function oSay() {
+      if (!oCount) return;
+      oCount.textContent = oWells.length === 0
+        ? "no wells yet. the specks are just drifting." +
+          (oEaten ? " " + oEaten + " eaten so far this visit." : "")
+        : oWells.length + (oWells.length === 1 ? " well" : " wells") +
+          " placed; " + oEaten + " specks eaten this visit. " +
+          "reload forgets all of it.";
+    }
+    function oPlace(x, y, mass) {
+      oWells.push({ x: x, y: y, m: mass });
+      if (oWells.length > 6) oWells.shift(); // seventh replaces oldest
+      oSay();
+    }
+    function oStep() {
+      for (var i = 0; i < oSpecks.length; i++) {
+        var s = oSpecks[i];
+        for (var j = 0; j < oWells.length; j++) {
+          var w = oWells[j],
+              dx = w.x - s.x, dy = w.y - s.y,
+              d2 = dx * dx + dy * dy + 120, // softening: no singularities
+              f = w.m / d2,
+              d = Math.sqrt(d2);
+          s.vx += dx / d * f; s.vy += dy / d * f;
+          if (d2 < (4 + w.m * 0.02) * (4 + w.m * 0.02) + 120) {
+            oEaten++; oSpecks[i] = oSpawn(true); s = oSpecks[i];
+            if (oEaten % 10 === 0) oSay();
+            break;
+          }
+        }
+        var sp = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
+        if (sp > 4) { s.vx *= 4 / sp; s.vy *= 4 / sp; }
+        s.px = s.x; s.py = s.y;
+        s.x += s.vx; s.y += s.vy;
+        if (s.x < -20 || s.x > oW + 20 || s.y < -20 || s.y > oH + 20) {
+          oSpecks[i] = oSpawn(true);
+        }
+      }
+    }
+    function oDraw() {
+      var ink = getComputedStyle(oCv).color || "#888";
+      oCtx.clearRect(0, 0, oW, oH);
+      oCtx.strokeStyle = ink; oCtx.fillStyle = ink;
+      oCtx.globalAlpha = 0.55;
+      oCtx.beginPath();
+      for (var i = 0; i < oSpecks.length; i++) {
+        var s = oSpecks[i];
+        oCtx.moveTo(s.px === undefined ? s.x : s.px,
+                    s.py === undefined ? s.y : s.py);
+        oCtx.lineTo(s.x, s.y);
+      }
+      oCtx.stroke();
+      oCtx.globalAlpha = 1;
+      function well(x, y, m, ghost) {
+        var r = 4 + m * 0.02; // mass reads as size, never color alone
+        oCtx.beginPath(); oCtx.arc(x, y, r, 0, 6.2832);
+        if (ghost) oCtx.stroke(); else oCtx.fill();
+        oCtx.beginPath(); oCtx.arc(x, y, r + 5, 0, 6.2832); oCtx.stroke();
+      }
+      for (var j = 0; j < oWells.length; j++) {
+        well(oWells[j].x, oWells[j].y, oWells[j].m, false);
+      }
+      if (oHold) well(oHold.x, oHold.y, oHold.m, true);
+      if (document.activeElement === oCv && !oHold) {
+        oCtx.beginPath();
+        oCtx.moveTo(oCross.x - 8, oCross.y); oCtx.lineTo(oCross.x + 8, oCross.y);
+        oCtx.moveTo(oCross.x, oCross.y - 8); oCtx.lineTo(oCross.x, oCross.y + 8);
+        oCtx.stroke();
+      }
+    }
+    function oFrame() {
+      if (oHold && oHold.m < 900) oHold.m += 9; // hold to grow
+      oStep(); oDraw();
+      if (!oReduced) requestAnimationFrame(oFrame);
+    }
+    function oPos(ev) {
+      var r = oCv.getBoundingClientRect();
+      return { x: (ev.clientX - r.left) * oW / r.width,
+               y: (ev.clientY - r.top) * oH / r.height };
+    }
+    oCv.addEventListener("pointerdown", function (ev) {
+      ev.preventDefault();
+      var p = oPos(ev);
+      oHold = { x: p.x, y: p.y, m: 120 };
+      if (oReduced) { // still field: each press advances it
+        for (var i = 0; i < 60; i++) { oHold.m = Math.min(900, oHold.m + 9); oStep(); }
+        oDraw();
+      }
+    });
+    oCv.addEventListener("pointermove", function (ev) {
+      if (oHold) { var p = oPos(ev); oHold.x = p.x; oHold.y = p.y; }
+    });
+    function oRelease() {
+      if (!oHold) return;
+      oPlace(oHold.x, oHold.y, oHold.m);
+      oHold = null;
+      if (oReduced) { for (var i = 0; i < 60; i++) oStep(); oDraw(); }
+    }
+    oCv.addEventListener("pointerup", oRelease);
+    oCv.addEventListener("pointerleave", oRelease);
+    oCv.addEventListener("keydown", function (ev) {
+      var step = ev.shiftKey ? 40 : 12, used = true;
+      if (ev.key === "ArrowLeft") oCross.x = Math.max(0, oCross.x - step);
+      else if (ev.key === "ArrowRight") oCross.x = Math.min(oW, oCross.x + step);
+      else if (ev.key === "ArrowUp") oCross.y = Math.max(0, oCross.y - step);
+      else if (ev.key === "ArrowDown") oCross.y = Math.min(oH, oCross.y + step);
+      else if (ev.key === "Enter" || ev.key === " ") oPlace(oCross.x, oCross.y, 420);
+      else used = false;
+      if (used) {
+        ev.preventDefault();
+        if (oReduced) { for (var i = 0; i < 60; i++) oStep(); }
+        oDraw();
+      }
+    });
+    oCv.addEventListener("focus", oDraw);
+    oCv.addEventListener("blur", oDraw);
+    if (oScatter) oScatter.addEventListener("click", function () {
+      oReset(); if (oReduced) oDraw();
+    });
+    if (oClear) oClear.addEventListener("click", function () {
+      oWells = []; oSay(); if (oReduced) oDraw();
+    });
+    oReset(); oSay(); oDraw();
+    if (!oReduced) requestAnimationFrame(oFrame);
+  }
 })();

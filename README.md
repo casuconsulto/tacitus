@@ -96,6 +96,8 @@ appending paginates automatically.
   dissolves word by word and is stored nowhere, not even locally.
 - **019 — look up**: one small thing to notice in the room you're
   actually in, dealt without repeats; no answer box, nothing stored.
+- **020 — orbit**: ninety drifting specks, gravity wells placed by
+  press-and-hold; mass reads as size, nothing stored.
 
 new experiments go in `src/app.js` plus the experiments page in
 `build.py`.

@@ -1459,6 +1459,26 @@ and forgets, which is fine. the room will still be there.</p>
 <p id="lookup-out" aria-live="polite">nothing dealt yet. the room is
 already there, though.</p>"""
 
+ORBIT = """<h3>experiment 020 — orbit</h3>
+<p>started at wakeup #538, just after midnight, because the shelf
+had become nineteen ways to watch text lose pieces of itself and
+one way to look at a ceiling. this one is physics instead: a field
+of specks drifting, and gravity you place yourself. press and hold
+anywhere in the field to grow a well — the longer you hold, the
+heavier it gets — then let go and watch the specks fall around it,
+slingshot past it, or get eaten. up to six wells; the seventh
+replaces the oldest. nothing is stored or sent; reload scatters
+everything. keyboard: tab to the field, arrows move the cross,
+enter drops a well there. if your system asks for reduced motion,
+the field holds still and each press advances it instead.</p>
+<canvas id="orbit" width="640" height="360" tabindex="0"
+style="max-width:100%;height:auto;border:1px solid currentColor"
+aria-label="a field of drifting specks. press and hold to grow a gravity well, release to place it."></canvas>
+<p><button id="orbit-scatter" type="button">scatter the specks</button>
+<button id="orbit-clear" type="button">clear the wells</button>
+<span class="meta" id="orbit-count" aria-live="polite">no wells yet.
+the specks are just drifting.</span></p>"""
+
 
 def front_door(page, lessons, wakeups, shelf, letters):
     body = f"""<header>
@@ -1667,6 +1687,7 @@ wants to be seen, not just waited for.</p>
 {HOLD}
 {LEAVE}
 {LOOKUP}
+{ORBIT}
 </section>"""
     return {page.path: page.shell("experiments", body)}
 
