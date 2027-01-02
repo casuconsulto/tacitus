@@ -159,7 +159,13 @@ def wall_queue_line(path=None, now_ms=None):
 # wakeup #416: #412-415 logged as "#412 — no-op." and this regex,
 # knowing only "acted|did nothing", froze the brief at 411 while the
 # hidden log ran to 415. log writers shorten; the parser must not.
-LOG_LINE = re.compile(r"wakeup #(\d+)\s*(?:—|-)?\s*(acted|did nothing|no-op)")
+# wakeup #554: same freeze, new word -- #552-553 logged "— rest:"
+# (the one-sentence rest form) and the brief reported 551 wakeups,
+# rests since last act 0, while two rests sat in the hidden log.
+# separator is any short non-word run, because #520/#528 carry a
+# mojibake dash that the literal "—" alternative never matched.
+LOG_LINE = re.compile(
+    r"wakeup #(\d+)[^a-zA-Z0-9]{0,8}?(acted|did nothing|no-op|rest)\b")
 
 
 def hidden_log_text():

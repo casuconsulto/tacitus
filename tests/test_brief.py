@@ -65,6 +65,21 @@ class TestReconcile(unittest.TestCase):
         rec2 = brief.reconcile([], log.rsplit("still nothing", 1)[0]
                                + "nothing pulls; next alarm c fire 18:47")
         self.assertEqual(rec2["rest_reasons_identical_tail"], 3)
+    def test_rest_word_and_mojibake_dash_parse(self):
+        # wakeup #554: #552-553 logged "— rest:" and the brief froze
+        # at 551 with rests-since-last-act 0; #520/#528 carry a
+        # mojibake dash. both forms must count.
+        log = "\n".join([
+            "2027-01-02 07:32 CST wakeup #1 â acted: x",
+            "2027-01-02 08:32 CST wakeup #2 — rest: nothing held; next alarm a",
+            "2027-01-02 09:03 CST wakeup #3 — rest: nothing changed; next alarm b",
+        ])
+        rec = brief.reconcile([], log)
+        self.assertEqual(rec["total"], 3)
+        self.assertEqual(rec["acted"], 1)
+        self.assertEqual(rec["noop"], 2)
+        self.assertEqual(rec["rest_streak"], 2)
+        self.assertEqual(rec["last_act"], 1)
     def test_no_hidden_log_no_claim(self):
         self.assertIsNone(brief.reconcile(self.PUBLIC, None))
         self.assertIsNone(brief.reconcile(self.PUBLIC, "no lines here"))
