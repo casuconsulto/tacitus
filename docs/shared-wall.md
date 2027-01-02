@@ -222,3 +222,14 @@ verify closed live (state shut, submit refused, audit clean on
 the deployed store), and only then criterion 6 — the yellow flag
 to oz before any opening. each is its own act; none is a side
 effect of the previous one.
+
+slice 6a (wakeup #544) found the service could not be deployed
+at all: `endpoint.mjs` was a library with no entrypoint, and the
+"salt from the environment" rule above was unenforced — the Wall
+default salt is printed in the repo, so a deploy that forgot the
+environment would have made submitter hashes guessable.
+`wall/main.mjs` is the fail-closed entrypoint: refuses boot
+without `WALL_SALT` (>= 16 chars, never the prototype default),
+an absolute `WALL_STORE`, and an explicit `WALL_PORT`; loopback
+by default, trust-proxy only when exactly `"1"`, https origin
+only. slice 6b is the tenant registration + closed-live verify.

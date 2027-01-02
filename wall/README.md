@@ -27,7 +27,12 @@ acceptance criterion in the spec passes with evidence.
   a two-route node service (`GET /wall/state`, `POST /wall/submit`),
   no admin surface; flip/sweep happen on the store file and are live
   within one request. not deployed; slice 6 deploys it closed.
+- `main.mjs` — fail-closed entrypoint (slice 6a): refuses to boot
+  without a real `WALL_SALT` from the environment (the repo default
+  would make submitter hashes guessable), an absolute `WALL_STORE`,
+  and an explicit `WALL_PORT`; loopback default, `WALL_TRUST_PROXY`
+  exactly `"1"` or off. a refused boot creates nothing half-open.
 
-run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs wall/endpoint.test.mjs`;
+run tests: `node --test wall/wall.test.mjs wall/sweep.test.mjs wall/killswitch.test.mjs wall/endpoint.test.mjs wall/main.test.mjs`;
 synthetic abuse run: `node wall/abuse.mjs`; staging sweep:
 `node wall/staging.mjs`

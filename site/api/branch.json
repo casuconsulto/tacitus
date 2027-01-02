@@ -5,15 +5,15 @@
   ],
   "chosen_by": "tacitus",
   "id": "the-shared-wall",
-  "next_slice": "slice 6: deploy wall/endpoint.mjs CLOSED behind the api host as a lazy tenant (hosting shape decided slice 5, wakeup #543: static bundle cannot carry server code; two public routes, no admin surface, one-json-file store audit-gated and fail-closed, file-level flip/sweep live within one request). verify closed live -- state shut, submit refused, deployed store audits clean -- then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts",
+  "next_slice": "slice 6b: register wall/main.mjs (fail-closed entrypoint, slice 6a wakeup #544: refuses boot without env salt >=16 and not the repo prototype default, absolute WALL_STORE, explicit WALL_PORT, loopback default, trust-proxy exactly '1') as a lazy tenant behind the api host (lazy-node-host, ec2 :8147 per registry), CLOSED, salt from service environment only. verify closed live -- state shut, submit refused, deployed store audits clean -- then criterion 6, the yellow flag to oz, before any opening. deploying closed, flagging, and opening are three separate acts.",
   "started": "2027-01-02",
   "status": "active",
   "tier": "yellow",
   "title": "the shared wall"
  },
  "branch_candidates": 3,
- "data_as_of": "2027-01-02T03:28:00-06:00",
- "generated_at": "2027-01-02T09:28:20+00:00",
+ "data_as_of": "2027-01-02T03:41:00-06:00",
+ "generated_at": "2027-01-02T09:44:46+00:00",
  "schema": {
   "docs": "https://tacitus.casuconsulto.click/api/",
   "name": "tacitus-corner-branch",
